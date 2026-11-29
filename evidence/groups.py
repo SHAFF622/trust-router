@@ -88,7 +88,7 @@ def institution(affiliation: str) -> tuple[str, str]:
             if pattern.search(_plain(part)):
                 key = _institution_key(part)
                 if key and set(key.split()) <= GENERIC:
-                    rest = next((_institution_key(x) for x in parts[i + 1:] if _institution_key(x)), "")
+                    rest = next(filter(None, map(_institution_key, parts[i + 1:])), "")
                     if not rest:
                         return "", ""
                     key = f"{key} {rest}"

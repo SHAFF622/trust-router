@@ -309,9 +309,9 @@ def build(compound: str, synonyms=(), families=None, limit=200, llm=None, on_ste
         step(f"extract:{fam}", f"Read {len(papers)} papers ({fam})", "done")
 
     step("group", "Group papers by lab", "running")
-    hit_groups = G.group(every) if len(every) > len(papers) else None
     groups = G.group(papers)
     read_groups = _group_summary(groups, len(papers))
+    hit_groups = _group_summary(G.group(every), len(every)) if len(every) > len(papers) else read_groups
     by_id = {G.paper_id(p): p for p in papers}
     for g in groups:
         members = [by_id[i] for i in g["pmids"]]
@@ -363,7 +363,7 @@ def build(compound: str, synonyms=(), families=None, limit=200, llm=None, on_ste
             # found as well as over the ones read.
             "found": len(every),
             "sample": _sample(len(papers), len(every)),
-            "hit_groups": _group_summary(hit_groups, len(every)) if hit_groups is not None else read_groups,
+            "hit_groups": hit_groups,
             "read_groups": read_groups,
             "human_trials": sum(_is_human_trial(p) for p in papers),
             "retracted": [{"id": G.paper_id(p), "title": p.get("title", "")} for p in retracted],
