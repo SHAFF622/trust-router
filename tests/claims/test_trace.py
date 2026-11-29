@@ -382,3 +382,12 @@ def test_no_abstract_paper_is_closest_only_when_nothing_else_was_read(monkeypatc
     monkeypatch.setattr(T, "search", lambda compound, **kw: [bare])
     out = T.trace("BPC-157 heals tendons in humans", FakeLLM({}))
     assert out["closest"]["paper"]["pmid"] == "10" and out["closest"]["reason"] == "no abstract to read"
+
+
+def test_a_trial_design_alone_does_not_make_an_animal_claim_human():   # ruling B
+    assert T.claim_population("Does BPC-157 heal tendons in a clinical trial in rats?") == ("animal", {"rat"})
+    assert T.claim_population("A randomized study of BPC-157 in mice") == ("animal", {"mouse"})
+    assert T.claim_population("BPC-157 heals tendons in animals in a randomized trial") == ("animal", set())
+    # With no animal named, a trial is still a trial in people; a person word still wins over an animal.
+    assert T.claim_population("A clinical trial of BPC-157 for tendons")[0] == "human"
+    assert T.claim_population("BPC-157 heals tendons in rats and in patients")[0] == "human"

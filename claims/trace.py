@@ -47,7 +47,10 @@ MAX_CHECKS = 25       # model calls for one claim, so a bad claim cannot run for
 KNOWN_COMPOUNDS = ["BPC-157", "TB-500", "GHK-Cu", "semaglutide", "tirzepatide", "retatrutide",
                    "ipamorelin", "CJC-1295", "thymosin beta-4", "melanotan", "epitalon", "MOTS-c"]
 
-HUMAN_WORDS = r"humans?|patients?|participants?|volunteers?|men|women|people|clinical trial|randomi[sz]ed|adults?|children"
+STRONG_HUMAN_WORDS = r"humans?|patients?|participants?|volunteers?|men|women|people|adults?|children"
+# A trial design names no population: "a clinical trial in rats" is about rats.
+TRIAL_WORDS = r"clinical trials?|randomi[sz]ed"
+HUMAN_WORDS = rf"{STRONG_HUMAN_WORDS}|{TRIAL_WORDS}"
 # "has not been tested in humans" must not count as a human study. Digits stop the match so
 # "not stimulated ... in 20 patients" keeps its patients.
 NEGATED_HUMAN = re.compile(rf"\b(?:not|no|never|yet|lack|lacks|lacking|without|absence|untested)\b[^.\d]{{0,40}}?\b(?:{HUMAN_WORDS})\b", re.I)
@@ -118,10 +121,12 @@ def system(text: str) -> str:
 def claim_population(claim: str) -> tuple[str | None, set[str]]:
     """What a claim says it is about: ("human" | "animal" | None, species named)."""
     clean = NEGATED_HUMAN.sub(" ", claim or "")
-    if re.search(rf"\b(?:{HUMAN_WORDS})\b", clean, re.I):
-        return "human", set()
     species = species_in(claim)
-    if species or ANIMAL_RE.search(claim or ""):
+    animal = bool(species) or bool(ANIMAL_RE.search(claim or ""))
+    if re.search(rf"\b(?:{STRONG_HUMAN_WORDS})\b", clean, re.I) or \
+            (not animal and re.search(rf"\b(?:{TRIAL_WORDS})\b", clean, re.I)):
+        return "human", set()
+    if animal:
         return "animal", species
     return None, set()
 
