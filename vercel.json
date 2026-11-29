@@ -7,12 +7,12 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 300,
-      "includeFiles": "{app.py,knowledge.py,explain.py,vendor/**,evidence/*.py,safety/**,data/topics/*.json}"
+      "includeFiles": "{app.py,knowledge.py,explain.py,vendor/**,evidence/*.py,safety/**,claims/*.py,workspace/*.py,data/topics/*.json}"
     }
   },
   "routes": [
     {
-      "src": "/(app\\.py|knowledge\\.py|explain\\.py|router\\.py|llm\\.py|requirements\\.txt|vendor/.*|evidence/.*|safety/.*|skills/.*|data/topics/.*|api/index\\.py|vercel\\.json)",
+      "src": "/(app\\.py|knowledge\\.py|explain\\.py|router\\.py|llm\\.py|requirements\\.txt|vendor/.*|evidence/.*|safety/.*|claims/.*|workspace/.*|skills/.*|data/topics/.*|api/index\\.py|vercel\\.json)",
       "status": 404
     },
     {
