@@ -1,6 +1,6 @@
-<!doctype html><html><head><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ask the panel</title>
+<title>Research workspace</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root{
@@ -150,7 +150,7 @@ footer{color:var(--muted);font-size:.78rem}
 .modebar button{padding:6px 12px;font-size:.85rem}
 .modebar .link{background:none;color:var(--accent);padding:0;font-weight:700;text-decoration:underline}
 /* Which mode the page is in: the panel on one question, or one peptide's papers */
-.modes{max-width:1240px;margin:0 auto 14px}
+.modes{max-width:1500px;margin:0 auto 14px}
 .modes .tabs{margin:0}
 .wrap[hidden]{display:none}
 .nokey{margin:9px 0 0;padding:8px 11px;border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size:.85rem}
@@ -221,13 +221,193 @@ a.cite,span.cite{font-family:var(--mono);font-size:.7rem;white-space:nowrap;padd
 background:var(--surface);border:1px solid var(--line);color:var(--accent);text-decoration:none}
 span.cite{color:var(--muted)}
 .chat textarea{min-height:64px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- Workspace: sessions | the conversation | notebook, run log and files ----
+   Three columns that scroll on their own on a wide screen; one stacked column on a phone. */
+.ws{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:232px minmax(0,1fr) 400px;
+  grid-template-rows:4px minmax(0,1fr);gap:14px 16px;height:calc(100vh - 96px);min-height:540px}
+.ws::before{content:"";grid-column:1/-1;border-radius:4px;background:var(--trust)}
+.ws[hidden]{display:none}
+.ws>*{min-height:0;min-width:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.ws-side{display:flex;flex-direction:column;padding:14px;gap:10px}
+.ws-side h1{font-size:1.25rem}
+.ws-side .new{width:100%}
+.slist{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.slist button{width:100%;text-align:left;background:transparent;color:var(--ink);border:1px solid transparent;
+  border-radius:9px;padding:7px 10px;font:400 .85rem/1.35 var(--body)}
+.slist button:hover{background:var(--raised)}
+.slist button[aria-current=true]{background:var(--accent-soft);border-color:var(--accent)}
+.slist .when{display:block;font-family:var(--mono);font-size:.66rem;color:var(--muted);margin-top:2px}
+.slist .none{color:var(--muted);font-size:.82rem;padding:4px 2px}
+.ws-main{display:flex;flex-direction:column;gap:10px}
+.convo{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 6px 10px 2px}
+.composer{padding:12px 14px}
+.composer textarea{min-height:52px;max-height:200px}
+.composer .row{margin-top:8px}
+.composer .hint{color:var(--muted);font-size:.78rem}
+.hero{padding:22px 22px 20px}
+.hero h2{font-size:1.45rem;margin:4px 0 6px}
+.hero .chips{margin-top:14px}
+.hero .chip{text-align:left}
+.hero .label+.chips{margin-top:6px}
+.hero .sect{margin-top:16px}
+.qbub{align-self:flex-end;max-width:min(78%,640px);background:var(--accent-soft);border-radius:14px 14px 4px 14px;
+  padding:9px 14px;font-size:.95rem;overflow-wrap:anywhere}
+.qbub .label{display:block;font-size:10px;margin-bottom:2px}
+/* a step card: icon, label, state, time; a summary line; progress; details on demand */
+.scard{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:12px;
+  padding:10px 14px;box-shadow:var(--shadow);scroll-margin:16px}
+.scard.running{border-left-color:var(--accent);animation:breathe 1.8s ease-in-out infinite}
+.scard.done{border-left-color:var(--go)}
+.scard.failed{border-left-color:var(--stop);background:linear-gradient(var(--stop-soft),var(--stop-soft)) left/100% 100% no-repeat,var(--surface)}
+.scard.skipped,.scard.pending{border-left-style:dashed}
+.scard.pending .sname,.scard.skipped .sname{color:var(--muted)}
+.scard.flash{animation:flash 1.4s ease-out}
+@keyframes breathe{50%{box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:var(--shadow)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sh{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center}
+.ticon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.failed .ticon{background:var(--stop-soft);color:var(--stop)}
+.sname{font-weight:700;font-size:.93rem;line-height:1.3}
+.sname .tool{font-family:var(--mono);font-weight:400;font-size:.7rem;color:var(--muted);margin-left:6px}
+.sstate{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.72rem;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--raised);color:var(--muted)}
+.badge.done{color:var(--go);background:var(--go-soft)}
+.badge.failed{color:var(--stop);background:var(--stop-soft)}
+.badge.running{color:var(--accent);background:var(--accent-soft)}
+.ms{color:var(--muted)}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--accent-soft);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .8s linear infinite;flex:none}
+.sbody{margin-left:40px}
+.ssum{color:var(--muted);font-size:.87rem;margin:4px 0 0;overflow-wrap:anywhere}
+.serr{color:var(--stop);font-size:.85rem;margin:4px 0 0;overflow-wrap:anywhere}
+.pbar{height:5px;background:var(--raised);border-radius:4px;overflow:hidden;margin:8px 0 2px}
+.pbar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.pnum{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+details.sd{margin-top:6px}
+details.sd>summary{cursor:pointer;color:var(--accent);font-size:.8rem;width:fit-content}
+.io{margin-top:8px}
+.io .label{font-size:10px}
+pre.io-pre{font:12px/1.45 var(--mono);background:var(--raised);border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.flist{margin:4px 0 0;padding-left:18px;font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+.flist a,.fpath a{color:var(--accent)}
+.plancard .sname{font-weight:400}
+.plancard .sname b{font-family:var(--display)}
+.plancard ol{margin:6px 0 0;padding-left:20px;font-size:.84rem;color:var(--muted)}
+.plancard ol b{color:var(--ink);font-family:var(--mono);font-weight:500;font-size:.8rem}
+.working{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.86rem;padding:2px 4px}
+.ans{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);
+  border-top:4px solid var(--idle)}
+.ans.ACT_ON{border-top-color:var(--go)} .ans.CHECK{border-top-color:var(--warn)} .ans.SET_ASIDE{border-top-color:var(--stop)}
+.ans .atext{margin:10px 0 0;font-size:.97rem;line-height:1.6;overflow-wrap:anywhere}
+.ans .cites{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ans .who{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-top:12px}
+.ans .votes{margin-top:10px}
+.ans .votes .v:first-of-type{margin-top:4px}
+.banner{border:1px solid var(--stop);background:var(--stop-soft);color:var(--stop);border-radius:12px;padding:10px 14px;font-size:.88rem}
+.banner.warn{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.banner button{margin-left:8px;padding:4px 12px;font-size:.8rem}
+/* the right panel: Notebook, Run log, Files */
+.ws-panel{display:flex;flex-direction:column;overflow:hidden}
+.ptabs{display:flex;gap:4px;align-items:center;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.ptabs [role=tab]{background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;border-radius:0;
+  padding:8px 10px;font:500 .74rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.ptabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.ptabs a{margin-left:auto;font-size:.82rem;font-weight:700;color:var(--accent);text-decoration:none;padding:0 4px 6px}
+.pbody{flex:1;overflow:auto;padding:12px 14px 16px}
+.pbody .desc{color:var(--muted);font-size:.8rem;margin:0 0 10px}
+.nbturn{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.nbturn:first-of-type{margin-top:0}
+button.nb{display:block;width:100%;text-align:left;background:var(--raised);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:8px 11px;margin-bottom:7px;font:400 .85rem/1.45 var(--body)}
+button.nb:hover{border-color:var(--accent)}
+button.nb b{display:block;font-family:var(--mono);font-weight:500;font-size:.68rem;color:var(--accent);margin-bottom:2px}
+.chain{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.76rem;padding:3px 10px;border-radius:999px;
+  background:var(--raised);color:var(--muted)}
+.chain.ok{color:var(--go);background:var(--go-soft)} .chain.bad{color:var(--stop);background:var(--stop-soft)}
+.loghead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px;font-size:.8rem;color:var(--muted)}
+.lrow{display:grid;grid-template-columns:2.4em 6.4em 3.4em minmax(0,1fr) 4.6em 5.2em;gap:6px;
+  font:11px/1.6 var(--mono);padding:3px 4px;border-bottom:1px solid var(--line);align-items:baseline}
+.lrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .r{text-align:right}
+.lhead{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+details.lr>summary{list-style:none;cursor:pointer}
+details.lr>summary::-webkit-details-marker{display:none}
+details.lr>summary:hover{background:var(--raised)}
+details.lr[open]>summary{background:var(--accent-soft)}
+.ev-fail{color:var(--stop)} .ev-end{color:var(--go)} .ev-skip{color:var(--muted)}
+.lturn{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding:10px 4px 4px}
+.fpath{border:1px solid var(--line);border-radius:10px;background:var(--raised);padding:8px 11px;margin-bottom:7px}
+.fpath code{font:12px var(--mono);overflow-wrap:anywhere;display:block}
+.fpath .fby{font-size:.76rem;color:var(--muted);margin-top:3px}
+.fpath .flinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;font-size:.8rem}
+.topback{background:none;border:0;padding:0;color:var(--accent);font:700 .85rem var(--body);cursor:pointer;margin-bottom:8px}
+@media(max-width:1180px){.ws{grid-template-columns:210px minmax(0,1fr) 340px}}
+@media(max-width:940px){
+  .ws{grid-template-columns:1fr;grid-template-rows:auto;height:auto;min-height:0}
+  .ws::before{height:4px}
+  .convo{overflow:visible;padding:0}
+  .slist{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .slist li{flex:0 0 190px}
+  .ws-panel{overflow:visible}
+  .pbody{overflow:visible;max-height:none}
+  .qbub{max-width:92%}
+}
+@media(max-width:640px){
+  body{padding:16px 16px 40px}
+  .sbody{margin-left:0}
+  .sh{grid-template-columns:30px minmax(0,1fr)}
+  .sstate{grid-column:2}
+  .hero{padding:16px}
+  .lrow{grid-template-columns:2.2em 5.6em 3.2em minmax(0,1fr) 4.4em}
+  .lrow .h{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}
+  .scard.running,.scard.flash{animation:none}
+  .scard.flash{outline:3px solid var(--accent);outline-offset:2px}
+  .spin{animation:none;border-color:var(--accent);border-right-color:transparent}
+  .convo{scroll-behavior:auto}}
 </style></head><body>
 <nav class="modes"><div class="tabs" id="modes" role="group" aria-label="Mode">
-  <button data-m="panel" aria-pressed="true">Ask the panel</button>
-  <button data-m="peptide" aria-pressed="false">Peptide</button>
-</div></nav>
-<div class="wrap" id="panelwrap">
+  <button data-m="workspace" aria-pressed="true">Workspace</button>
+  <button data-m="panel" aria-pressed="false">Ask the panel</button>
+</div><div class="modebar" id="modebar" hidden></div></nav>
+
+<div class="ws" id="wswrap">
+  <aside class="ws-side card" aria-label="Sessions">
+    <div><p class="label">Trust router</p><h1>Workspace</h1></div>
+    <button type="button" class="new" id="wsnew">New question</button>
+    <ul class="slist" id="wslist" aria-label="Past sessions"></ul>
+  </aside>
+
+  <main class="ws-main" aria-label="Conversation">
+    <div class="convo" id="convo" role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <form class="composer card" id="wsform">
+      <label class="label" for="wsq">Your question</label>
+      <textarea id="wsq" rows="2" placeholder="Ask in plain words. Example: Is BPC-157 safe, and does it work for tendons in people?"></textarea>
+      <div class="row">
+        <button type="submit" id="wssend">Ask</button>
+        <span class="hint">Enter sends. Shift+Enter adds a new line.</span>
+      </div>
+      <p class="err" id="wserr" role="alert"></p>
+    </form>
+  </main>
+
+  <aside class="ws-panel card" aria-label="Notebook, run log and files">
+    <div class="ptabs" role="tablist" aria-label="What this session recorded" id="ptabs">
+      <button type="button" role="tab" id="tab-notebook" data-t="notebook" aria-controls="wspanel" aria-selected="true">Notebook</button>
+      <button type="button" role="tab" id="tab-log" data-t="log" aria-controls="wspanel" aria-selected="false" tabindex="-1">Run log</button>
+      <button type="button" role="tab" id="tab-files" data-t="files" aria-controls="wspanel" aria-selected="false" tabindex="-1">Files</button>
+      <a href="/brain" id="wsbrain" target="_blank" rel="noopener">Brain view ↗</a>
+    </div>
+    <div class="pbody" id="wspanel" role="tabpanel" aria-labelledby="tab-notebook" tabindex="0"></div>
+  </aside>
+</div>
+<div class="wrap" id="panelwrap" hidden>
 <div class="col">
   <header>
     <p class="label">Trust router</p>
@@ -235,7 +415,6 @@ span.cite{color:var(--muted)}
     <p class="sub">The analyst writes findings. The librarian checks each finding against
       the papers. The critic checks if the evidence supports it. Then the Jev router, which is
       plain code, gives each finding a verdict. No AI model chooses the verdict.</p>
-    <div class="modebar" id="modebar" hidden></div>
   </header>
 
   <section>
@@ -282,6 +461,7 @@ span.cite{color:var(--muted)}
 <div class="wrap topicwrap" id="topicwrap" hidden>
 <div class="col">
   <header>
+    <button type="button" class="topback" id="topback">&larr; Back to the workspace</button>
     <p class="label">Trust router &middot; Peptide</p>
     <h1>What the papers on a peptide add up to</h1>
     <p class="sub">Pick a compound. Every paper about it is sorted by the lab that wrote it. A model
@@ -928,12 +1108,16 @@ const pubmed = id => `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(id)}/
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 const plural = (n, one, many) => `${esc(n)} ${n === 1 ? one : (many || one + "s")}`;
 
+// Three pages share this file: the Workspace (the default), Ask the panel, and the
+// evidence page for one compound, which the Workspace opens from a saved topic.
 function setMode(m){
+  $("wswrap").hidden = m !== "workspace";
   $("panelwrap").hidden = m !== "panel";
   $("topicwrap").hidden = m !== "peptide";
   [...$("modes").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
-  history.replaceState(null, "", location.pathname + location.search + (m === "peptide" ? "#peptide" : ""));
-  document.title = m === "peptide" ? "Peptide evidence" : "Ask the panel";
+  const hash = m === "workspace" ? (WS.id ? "#session=" + encodeURIComponent(WS.id) : "") : "#" + m;
+  history.replaceState(null, "", location.pathname + location.search + hash);
+  document.title = {workspace:"Research workspace", panel:"Ask the panel", peptide:"Peptide evidence"}[m];
   if (m === "peptide" && !$("tchips").children.length) loadTopics();
 }
 $("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
@@ -1178,7 +1362,7 @@ async function sendQ(){
 $("send").onclick = sendQ;
 $("ask").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendQ(); } };
 if (TR.mode !== "local") $("rebuild").hidden = true;   // building needs the laptop server
-if (location.hash === "#peptide") setMode("peptide");
+$("topback").onclick = () => setMode("workspace");
 
 let clickErr = "";   // an error from the last click; stays until the next click
 $("go").onclick = async () => {
@@ -1203,7 +1387,7 @@ function setupMode(){
   $("brainlink").href = TR.brain;
   if (TR.mode === "demo") {
     bar.hidden = false;
-    bar.innerHTML = `<b>Recorded run.</b> This page shows a real run that we saved. You can
+    bar.innerHTML = `<b>Recorded site.</b> Ask the panel shows a real run that we saved. You can
       look at each step, but you cannot ask a new question here.
       <a href="/live">Open the live app</a>. It needs a password.
       <a href="/results">See the benchmark results</a>.`;
@@ -1217,7 +1401,7 @@ function setupMode(){
       if (TR.password()) {
         bar.innerHTML = `<b>Live mode.</b> You are signed in. Each run uses the site owner's AI
           key and can spend up to $2. <button class="link" id="signout">Sign out</button>`;
-        $("signout").onclick = () => { TR.signOut(); draw(); };
+        $("signout").onclick = () => { TR.signOut(); draw(); wsLoadList(); };
       } else {
         bar.innerHTML = `<b>Live mode.</b> Type the password to ask questions. Each run uses the
           site owner's AI key. <a href="/">See the recorded run</a> instead.
@@ -1225,7 +1409,7 @@ function setupMode(){
           <button id="signin">Sign in</button></div><p class="err" id="pwerr"></p>`;
         const go = async () => {
           $("pwerr").textContent = "";
-          try { await TR.signIn($("pw").value); draw(); }
+          try { await TR.signIn($("pw").value); draw(); wsLoadList(); }
           catch (e) { $("pwerr").textContent = e.message; }
         };
         $("signin").onclick = go;
@@ -1274,4 +1458,449 @@ async function poll(){
   } catch (e) { /* server restarting; next tick will catch up */ }
 }
 poll(); setInterval(poll, 1500);
+
+// ---- Workspace --------------------------------------------------------------
+// The researcher asks in plain words. The server's agent plans which of our tools
+// to run and saves the session as each step changes; this page polls it every
+// 500 ms while a step is still to finish, and draws each tool call as a card.
+// Every string from the server goes through esc().
+const WS = {id: null, session: null, snap: "", changedAt: 0, timer: null, fails: 0, error: "",
+            stopped: false, stale: false, busy: false, asking: null, list: [], tab: "notebook",
+            open: new Set(), verify: null, verifiedLen: -1, verifying: false, topics: []};
+const POLL_MS = 500, STALE_MS = 120000, SETTLE_MS = 5000;
+const STARTERS = ["Audit the evidence for BPC-157", "Is it true that BPC-157 heals tendons in humans?",
+                  "What adverse events are reported for BPC-157?"];
+const ICON_PATH = {
+  evidence: '<path d="M4 4h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',
+  claim:    '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  safety:   '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  predict:  '<path d="M4 20V11M10 20V5M16 20v-7M2 20h20"/>',
+  chat:     '<path d="M4 5h16v11H9l-5 4z"/>',
+  answer:   '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
+  plan:     '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  other:    '<circle cx="12" cy="12" r="7"/>',
+};
+const icon = t => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATH[t] || ICON_PATH.other}</svg>`;
+const STATES = {pending:["·","Waiting"], running:["","Running"], done:["✓","Done"], failed:["✕","Failed"],
+                skipped:["–","Skipped"]};
+const RUNNING = st => st.state === "pending" || st.state === "running";
+// Times may come as epoch seconds, epoch milliseconds or ISO strings.
+const secs = t => t == null || t === "" ? null : typeof t === "number" ? (t > 1e12 ? t / 1000 : t)
+  : (Date.parse(t) / 1000 || null);
+const fmtMs = ms => ms == null || !isFinite(ms) ? "" : ms < 10000 ? `${Math.round(ms).toLocaleString()} ms`
+  : `${(ms / 1000).toFixed(1)} s`;
+const clock = t => { const s = secs(t); return s ? new Date(s * 1000).toLocaleTimeString([], {hour12:false}) : ""; };
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lastTurn = () => { const t = (WS.session && WS.session.turns) || []; return t[t.length - 1] || null; };
+const stepKey = (ti, st) => `t${ti}-${st.id}`;
+// The agent's first step (s0, tool "plan") is the planning itself; it is drawn as the Plan card.
+const isPlan = st => st.tool === "plan";
+const toolSteps = t => (t.steps || []).filter(st => !isPlan(st));
+
+// Is the last turn still working? The same rule as app.turn_state, plus a few
+// seconds for the answer to be written after the last step, and a cut-off so a
+// turn whose server died does not look busy forever.
+function wsActive(){
+  const t = lastTurn();
+  if (!t) return !!WS.asking;
+  if (WS.asking && (WS.session.turns || []).length < WS.asking.n) return true;
+  if (WS.session.interrupted) return false;
+  const quiet = Date.now() - WS.changedAt;
+  if (t.state) { WS.stale = t.state === "running" && quiet > STALE_MS; return t.state === "running" && !WS.stale; }
+  const steps = t.steps || [];
+  if (!steps.length || steps.some(RUNNING)) { WS.stale = quiet > STALE_MS; return !WS.stale; }
+  return !t.answer && quiet < SETTLE_MS;
+}
+
+function stepCard(ti, st){
+  const key = stepKey(ti, st), state = STATES[st.state] ? st.state : "pending";
+  const [mark, word] = STATES[state];
+  const ms = st.ms != null ? fmtMs(st.ms) : "";
+  const since = state === "running" && secs(st.started) ? ` data-since="${secs(st.started)}"` : "";
+  const prog = st.progress && st.progress.total ? st.progress : null;
+  const files = st.files || [];
+  const hasIo = (st.input != null && st.input !== "") || st.output_preview || files.length;
+  const io = (label, body) => `<div class="io"><span class="label">${label}</span><pre class="io-pre">${esc(body)}</pre></div>`;
+  const dk = key + "-d";
+  return `<article class="scard ${state}" id="${esc(key)}" tabindex="-1" aria-label="${esc(st.label || st.tool)}: ${word}">
+    <div class="sh"><span class="ticon">${icon(st.tool)}</span>
+      <div class="sname">${esc(st.label || st.tool)}<span class="tool">${esc(st.tool)}</span></div>
+      <div class="sstate"><span class="badge ${state}">${state === "running" ? '<span class="spin" aria-hidden="true"></span>' : esc(mark)} ${word}</span>
+        <span class="ms"${since}>${ms}</span></div></div>
+    <div class="sbody">
+      ${st.summary ? `<p class="ssum">${esc(st.summary)}</p>` : ""}
+      ${st.error ? `<p class="serr">${esc(st.error)}</p>` : ""}
+      ${prog ? `<div class="pbar" role="progressbar" aria-label="${esc(st.label || st.tool)} progress"
+          aria-valuemin="0" aria-valuemax="${esc(prog.total)}" aria-valuenow="${esc(prog.done)}">
+          <i style="width:${Math.max(0, Math.min(100, 100 * prog.done / prog.total)).toFixed(1)}%"></i></div>
+        <span class="pnum">${esc(prog.done)} of ${esc(prog.total)}</span>` : ""}
+      ${st.cached ? `<div class="tags"><span class="tag on" title="Loaded from a result saved earlier, not run again">saved result</span></div>` : ""}
+      ${hasIo ? `<details class="sd" data-k="${esc(dk)}"${WS.open.has(dk) ? " open" : ""}><summary>Input, output and files</summary>
+        ${st.input != null && st.input !== "" ? io("Input", typeof st.input === "string" ? st.input : JSON.stringify(st.input, null, 1)) : ""}
+        ${st.output_preview ? io("Output preview", typeof st.output_preview === "string" ? st.output_preview : JSON.stringify(st.output_preview, null, 1)) : ""}
+        ${files.length ? `<div class="io"><span class="label">Files</span><ul class="flist">${files.map(f => `<li>${fileLink(f)}</li>`).join("")}</ul></div>` : ""}
+      </details>` : ""}
+    </div></article>`;
+}
+
+function planCard(ti, t){
+  const plan = t.plan || {}, tools = plan.tools || [];
+  const s0 = (t.steps || []).find(isPlan), id = s0 ? ` id="${esc(stepKey(ti, s0))}" tabindex="-1"` : "";
+  const ms = s0 && s0.ms != null ? `<span class="ms">${fmtMs(s0.ms)}</span>` : "";
+  const dk = `t${ti}-plan-d`;
+  if (s0 && s0.state === "failed") return `<article class="scard plancard failed"${id}><div class="sh"><span class="ticon">${icon("plan")}</span>
+    <div class="sname"><b>Plan</b></div><div class="sstate"><span class="badge failed">✕ Failed</span>${ms}</div></div>
+    <div class="sbody">${s0.error || s0.summary ? `<p class="serr">${esc(s0.error || s0.summary)}</p>` : ""}</div></article>`;
+  if (!tools.length && !plan.source) return `<article class="scard plancard running"${id}><div class="sh"><span class="ticon">${icon("plan")}</span>
+    <div class="sname"><b>Plan</b>: choosing which tools to run…</div>
+    <div class="sstate"><span class="badge running"><span class="spin" aria-hidden="true"></span> Planning</span></div></div></article>`;
+  return `<article class="scard plancard done"${id}><div class="sh"><span class="ticon">${icon("plan")}</span>
+    <div class="sname"><b>Plan</b>: ${tools.map(x => esc(x.tool)).join(" &rarr; ")}</div>
+    <div class="sstate"><span class="tag${plan.source === "fallback" ? "" : " on"}">${plan.source === "fallback" ? "planned by code" : "planned by the model"}</span>${ms}</div></div>
+    <div class="sbody"><details class="sd" data-k="${dk}"${WS.open.has(dk) ? " open" : ""}><summary>Why these steps</summary>
+      <ol>${tools.map(x => `<li><b>${esc(x.tool)}</b> ${esc(x.why || "")}</li>`).join("")}</ol>
+      ${plan.source === "fallback" ? `<p class="ssum">The model's plan could not be used${plan.reason ? ` (${esc(plan.reason)})` : ""}, so plain code chose the steps from the words of the question.</p>` : ""}
+    </details></div></article>`;
+}
+
+function answerCard(t){
+  const a = t.answer, tier = LABEL[a.tier] ? a.tier : "";
+  const votes = (a.votes || []).map(v => ({name: v.name ?? v.n, vote: v.vote ?? v.v, detail: v.detail ?? v.d}));
+  const spend = typeof t.spend === "number" ? ` · spent $${t.spend.toFixed(4)}` : "";
+  return `<article class="ans ${tier}" aria-label="Answer">
+    <div class="verdict">${tier ? `<span class="pill p-${tier}">${LABEL[tier]}</span>` : '<span class="pill" style="background:var(--raised);color:var(--muted)">No tier</span>'}
+      ${a.trust != null ? `<span class="trust">trust ${esc(a.trust)}</span>` : ""}
+      <span class="sub" style="margin:0">The tier comes from the router, which is plain code. No model chose it.</span></div>
+    <div class="atext">${withCites(a.text || "")}</div>
+    ${(a.cited || []).length ? `<div class="cites" aria-label="Cited papers">${a.cited.map(id =>
+      `<a class="cite" href="${pubmed(id)}" target="_blank" rel="noopener">PMID ${esc(id)}</a>`).join("")}</div>` : ""}
+    ${votes.length ? `<div class="votes">${votes.map(v => `<div class="v">
+      <span class="m ${v.vote > 0 ? "up" : v.vote < 0 ? "down" : "flat"}">${v.vote > 0 ? "+" : v.vote < 0 ? "−" : "·"}</span>
+      <span><b>${esc(v.name)}</b><br><span class="d">${esc(v.detail)}</span></span></div>`).join("")}</div>` : ""}
+    <div class="who">Answered by ${esc(a.model || "a model")}${(a.cited || []).length ? "" : " · cites no paper"}${spend}</div>
+  </article>`;
+}
+
+function emptyHero(){
+  const demo = TR.mode === "demo";
+  const chip = (q, label) => `<button type="button" class="chip" data-ask="${esc(q)}"${demo ? " disabled" : ""}>${esc(label || q)}</button>`;
+  const topics = WS.topics.map(t => chip(`Open ${t.compound}`,
+    `Open ${t.compound}${t.tier ? " · " + (LABEL[t.tier] || t.tier) : ""}`)).join("");
+  return `<section class="hero card">
+    <p class="label">Research workspace</p>
+    <h2>Ask a research question in plain words</h2>
+    <p class="sub">An agent plans which of our tools to run: read the evidence, trace a claim, check safety,
+      answer. Each step shows here while it works. The notebook beside it keeps the agent's reasoning, and the
+      run log is written by code, so you can check what really ran. The verdict comes from the router, not a model.</p>
+    ${demo ? `<p class="nokey">This is the recorded site. <a href="/live">Open the live app</a> to ask questions.</p>` : ""}
+    <div class="sect"><p class="label">Start with</p><div class="chips">${STARTERS.map(q => chip(q)).join("")}</div></div>
+    ${topics ? `<div class="sect"><p class="label">Saved compounds</p><div class="chips">${topics}</div>
+      <p class="note">Each one opens a session on its saved evidence graph. The full evidence page:
+      ${WS.topics.map(t => `<a href="#peptide" data-topic="${esc(t.slug)}" style="color:var(--accent)">${esc(t.compound)}</a>`).join(", ")}.</p></div>` : ""}
+  </section>`;
+}
+
+// Replace only the cards whose HTML changed, so open details, focus and the screen
+// reader's place survive a poll, and aria-live announces just what is new.
+function patch(box, items){
+  const have = new Map([...box.children].map(el => [el.dataset.key, el]));
+  let prev = null;
+  for (const {key, html} of items) {
+    let el = have.get(key);
+    if (!el || el._html !== html) {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = html.trim();
+      const fresh = tpl.content.firstElementChild;
+      fresh.dataset.key = key; fresh._html = html;
+      if (el) el.replaceWith(fresh);
+      el = fresh;
+    }
+    const want = prev ? prev.nextElementSibling : box.firstElementChild;
+    if (want !== el) box.insertBefore(el, want);
+    have.delete(key); prev = el;
+  }
+  for (const el of have.values()) el.remove();
+}
+
+function wsRenderConvo(){
+  const items = [], s = WS.session, turns = (s && s.turns) || [];
+  if (!WS.id && !WS.asking) items.push({key: "empty", html: emptyHero()});
+  turns.forEach((t, ti) => {
+    items.push({key: `t${ti}-q`, html: `<div class="qbub"><span class="label">Question ${ti + 1}</span>${esc(t.question)}</div>`});
+    items.push({key: `t${ti}-plan`, html: planCard(ti, t)});
+    toolSteps(t).forEach(st => items.push({key: stepKey(ti, st), html: stepCard(ti, st)}));
+    if (t.answer) items.push({key: `t${ti}-ans`, html: answerCard(t)});
+  });
+  if (WS.asking && turns.length < WS.asking.n)
+    items.push({key: "asking", html: `<div class="qbub"><span class="label">Question ${WS.asking.n}</span>${esc(WS.asking.q)}</div>`});
+  if (wsActive()) {
+    const t = lastTurn(), steps = (t && turns.length >= (WS.asking ? WS.asking.n : 0) && toolSteps(t)) || [];
+    const at = steps.findIndex(RUNNING);
+    items.push({key: "working", html: `<div class="working" role="status"><span class="spin" aria-hidden="true"></span>${
+      !steps.length ? "Planning…" : at >= 0 ? `Working: step ${at + 1} of ${steps.length}` : "Writing the answer…"}</div>`});
+  }
+  if (s && s.interrupted) items.push({key: "interrupted", html: `<div class="banner warn">This question was
+    interrupted: the server stopped before it finished, so the steps still marked waiting or running will not
+    finish. Ask it again to run it in full.</div>`});
+  const last = lastTurn();
+  if (last && last.state === "failed" && !last.answer) items.push({key: "failedturn", html: `<div class="banner">This
+    question stopped with an error before it could be answered. The failed step above says why.</div>`});
+  if (WS.stale) items.push({key: "stale", html: `<div class="banner warn">Nothing has changed for two minutes, so
+    the turn may have stopped on the server. <button type="button" data-retry>Check again</button></div>`});
+  if (WS.error) items.push({key: "error", html: `<div class="banner" role="alert">${esc(WS.error)}${
+    WS.stopped ? ' <button type="button" data-retry>Try again</button>' : " Trying again…"}</div>`});
+  const box = $("convo"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  patch(box, items);
+  if (atEnd) box.scrollTop = box.scrollHeight;   // follow new steps unless the reader scrolled up
+  wsTick();
+}
+
+// The elapsed time on running steps, every poll, without redrawing the card.
+function wsTick(){
+  const now = Date.now() / 1000;
+  document.querySelectorAll("#convo [data-since]").forEach(el => {
+    el.textContent = fmtMs((now - +el.dataset.since) * 1000);
+  });
+}
+
+function wsRenderList(){
+  const list = [...WS.list].sort((a, b) => (secs(b.created) || 0) - (secs(a.created) || 0));
+  $("wslist").innerHTML = list.length ? list.map(x => `<li><button type="button" data-s="${esc(x.id)}"
+      aria-current="${x.id === WS.id}">${esc(trunc(x.title || "Untitled", 70))}<span class="when">${
+      secs(x.created) ? esc(new Date(secs(x.created) * 1000).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"})) : ""}</span></button></li>`).join("")
+    : `<li class="none">${TR.mode === "live" && !TR.password() ? "Sign in to see your sessions." : "No sessions yet."}</li>`;
+}
+
+// Where a file the tools wrote can be opened from this page, if anywhere.
+function fileLink(path){
+  const p = String(path), topic = /^data\/topics\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(p);
+  if (topic) return `<a href="/api/topic/${encodeURIComponent(topic[1])}" target="_blank" rel="noopener">${esc(p)}</a>`;
+  const sess = /^data\/sessions\/([a-z0-9_-]+)\.json$/.exec(p);
+  if (sess && TR.mode === "local") return `<a href="/api/session/${encodeURIComponent(sess[1])}" target="_blank" rel="noopener">${esc(p)}</a>`;
+  return esc(p);
+}
+
+function wsRenderPanel(){
+  const s = WS.session, turns = (s && s.turns) || [], box = $("wspanel");
+  const top = box.scrollTop;
+  $("wsbrain").href = TR.brain + (WS.id ? "?session=" + encodeURIComponent(WS.id) : "");
+  let h = "";
+  if (WS.tab === "notebook") {
+    h = `<p class="desc">The agent's reasoning, one entry per step. Click an entry to see its step.</p>`;
+    const any = turns.some(t => (t.notebook || []).length);
+    if (!any) h += `<p class="sub">${s ? "No notes yet." : "Ask a question. The notes show here as the agent works."}</p>`;
+    turns.forEach((t, ti) => {
+      if (!(t.notebook || []).length) return;
+      const label = Object.fromEntries((t.steps || []).map(st => [st.id, st.label || st.tool]));
+      h += `<p class="nbturn">Question ${ti + 1}</p>` + t.notebook.map(n => `<button type="button" class="nb"
+        data-step="${esc(`t${ti}-${n.step_id}`)}"><b>${esc(label[n.step_id] || n.step_id || "Note")}${
+        n.by ? ` · ${n.by === "model" ? "the model's reasoning" : "written by code"}` : ""}</b>${esc(n.text)}</button>`).join("");
+    });
+  } else if (WS.tab === "log") {
+    const log = (s && s.log) || [], v = WS.verify;
+    const chain = !log.length ? "" : WS.verifying && !v ? '<span class="chain">Checking the chain…</span>'
+      : v && v.error ? `<span class="chain bad">Could not check the chain: ${esc(v.error)}</span>`
+      : v && v.ok ? '<span class="chain ok">Chain verified ✓</span>'
+      : v ? `<span class="chain bad">Broken at #${esc(v.broken_at)}</span>` : "";
+    const spent = turns.reduce((a, t) => a + (typeof t.spend === "number" ? t.spend : 0), 0);
+    const capEntry = [...log].reverse().find(e => e.args && typeof e.args.spend_cap === "number");
+    const cap = capEntry ? ` (cap $${capEntry.args.spend_cap.toFixed(2)} a question)` : "";
+    h = `<p class="desc">Written by code, not by the model: each tool call with its inputs, timings, outputs and
+      files. Each entry's hash covers the one before it, so an edit made later shows here.</p>
+      <div class="loghead">${chain}<span>${log.length} entr${log.length === 1 ? "y" : "ies"}</span>${
+        turns.length ? `<span>spent $${spent.toFixed(4)}${cap}</span>` : ""}</div>`;
+    if (!log.length) h += `<p class="sub">${s ? "Nothing logged yet." : "Ask a question. Each tool call is logged here."}</p>`;
+    else {
+      h += `<div class="lrow lhead" aria-hidden="true"><span>#</span><span>time</span><span>event</span><span>tool</span><span class="r">ms</span><span class="h">hash</span></div>`;
+      let turn = null;
+      for (const e of log) {
+        if (e.turn !== turn && e.turn != null) { turn = e.turn; h += `<div class="lturn">Question ${+turn + 1}</div>`; }
+        const dk = `log-${e.seq}`;
+        const bad = v && !v.ok && v.broken_at === e.seq;
+        h += `<details class="lr" data-k="${esc(dk)}"${WS.open.has(dk) ? " open" : ""}><summary class="lrow"${bad ? ' style="color:var(--stop)"' : ""}>
+          <span>${esc(e.seq)}</span><span>${esc(clock(e.time))}</span><span class="ev-${esc(e.event)}">${esc(e.event)}</span>
+          <span>${esc(e.tool || "")}</span><span class="r">${e.ms != null ? esc(Math.round(e.ms)) : ""}</span>
+          <span class="h">${esc(String(e.hash || "").slice(0, 8))}</span></summary>
+          <pre class="io-pre">${esc(trunc(JSON.stringify({step: e.step_id, args: e.args, result: e.result, files: e.files,
+            prev: e.prev, hash: e.hash}, null, 1), 4000))}</pre></details>`;
+      }
+    }
+  } else {
+    const files = new Map();
+    turns.forEach(t => (t.steps || []).forEach(st => (st.files || []).forEach(f => files.set(String(f), st.label || st.tool))));
+    ((s && s.log) || []).forEach(e => (e.files || []).forEach(f => { if (!files.has(String(f))) files.set(String(f), e.tool || ""); }));
+    h = `<p class="desc">Files the tools read or wrote. A link opens the ones this page can show.</p>`;
+    if (WS.id) files.set(`data/sessions/${WS.id}.json`, "this session");
+    h += files.size ? [...files].map(([f, by]) => {
+      const topic = /^data\/topics\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(f);
+      return `<div class="fpath"><code>${fileLink(f)}</code><div class="fby">from ${esc(by)}</div>${
+        topic ? `<div class="flinks"><a href="#peptide" data-topic="${esc(topic[1])}">Open the evidence page</a></div>` : ""}</div>`;
+    }).join("") : `<p class="sub">No files yet.</p>`;
+  }
+  box.innerHTML = h;
+  box.scrollTop = top;
+}
+
+function wsRender(){ wsRenderConvo(); wsRenderPanel(); wsRenderList();
+  $("wssend").disabled = WS.busy || wsActive() || TR.mode === "demo";
+  $("wsq").disabled = TR.mode === "demo"; }
+
+// Ask the server to check the run log's hash chain whenever the log grows.
+async function wsVerify(){
+  const s = WS.session, n = ((s && s.log) || []).length;
+  if (!s || !n || n === WS.verifiedLen || WS.verifying) return;
+  WS.verifying = true; const id = WS.id;
+  try { const v = await TR.verify(id); if (id === WS.id) { WS.verify = v; WS.verifiedLen = n; } }
+  catch (e) { if (id === WS.id) { WS.verify = {error: e.message}; WS.verifiedLen = n; } }
+  WS.verifying = false;
+  if (id === WS.id && WS.tab === "log") wsRenderPanel();
+  if (id === WS.id && ((WS.session && WS.session.log) || []).length !== n) wsVerify();
+}
+
+function wsSet(s){
+  const snap = JSON.stringify(s);
+  if (snap === WS.snap) return;
+  WS.snap = snap; WS.session = s; WS.changedAt = Date.now(); WS.stale = false;
+  if (WS.asking && (s.turns || []).length >= WS.asking.n) WS.asking = null;
+  wsRender(); wsVerify();
+}
+
+async function wsPoll(){
+  clearTimeout(WS.timer);
+  const id = WS.id;
+  if (!id || WS.streaming) return;
+  try {
+    const s = await TR.session(id);
+    if (id !== WS.id) return;
+    WS.fails = 0; WS.error = ""; WS.stopped = false;
+    wsSet(s);
+  } catch (e) {
+    if (id !== WS.id) return;
+    WS.fails++;
+    WS.stopped = e.status === 404 || e.status === 401 || e.status === 503 || WS.fails >= 5;
+    WS.error = `Could not load this session: ${e.message}`;
+  }
+  wsRender();
+  if (!WS.stopped && wsActive()) WS.timer = setTimeout(wsPoll, POLL_MS);
+  else if (!WS.stopped) wsLoadList();
+}
+
+async function wsLoadList(){
+  try { WS.list = (await TR.sessions()).sessions || []; }
+  catch (e) { WS.list = []; }
+  wsRenderList();
+}
+
+function wsOpen(id){
+  clearTimeout(WS.timer);
+  Object.assign(WS, {id, session: null, snap: "", error: "", stopped: false, stale: false, fails: 0,
+                     verify: null, verifiedLen: -1, asking: null});
+  setMode("workspace");
+  wsRender();
+  if (id) wsPoll();
+}
+
+async function wsAsk(q){
+  q = String(q || "").trim();
+  if (!q || WS.busy || wsActive() || TR.mode === "demo") return;
+  $("wserr").textContent = "";
+  const n = WS.id && WS.session ? (WS.session.turns || []).length + 1 : 1;
+  WS.asking = {q, n}; WS.busy = true; WS.error = ""; WS.stopped = false;
+  $("wsq").value = "";
+  wsRender();
+  $("convo").scrollTop = $("convo").scrollHeight;
+  try {
+    if (TR.mode === "live") {
+      // The server streams the session until the turn ends; there is nothing to poll.
+      WS.streaming = true;
+      const id = await TR.ask(WS.id, q, s => { if (s.id && s.id !== WS.id) { WS.id = s.id; setMode("workspace"); } wsSet(s); });
+      WS.streaming = false; WS.id = id;
+      if (wsActive()) { WS.error = "The connection stopped before the turn ended."; WS.stopped = true; }
+    } else {
+      WS.id = await TR.ask(WS.id, q);
+      WS.changedAt = Date.now();
+      setMode("workspace");
+      wsPoll();
+    }
+    wsLoadList();
+  } catch (e) {
+    WS.streaming = false; WS.asking = null;
+    if (!$("wsq").value) $("wsq").value = q;
+    $("wserr").textContent = e.message;
+  }
+  WS.busy = false;
+  wsRender();
+}
+
+$("wsform").addEventListener("submit", e => { e.preventDefault(); wsAsk($("wsq").value); });
+$("wsq").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); wsAsk($("wsq").value); }
+});
+$("wsnew").onclick = () => { wsOpen(null); $("wsq").focus(); };
+$("wslist").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) wsOpen(b.dataset.s); });
+// Details stay open across polls: the cards are redrawn with the ones the reader opened.
+document.addEventListener("toggle", e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  if (e.target.open) WS.open.add(k); else WS.open.delete(k);
+  const card = e.target.closest("#convo > *");
+  if (card) card._html = null;   // its saved HTML no longer matches what is on screen
+}, true);
+
+function openTopicPage(slug){
+  const t = WS.topics.find(x => x.slug === slug);
+  setMode("peptide");
+  $("compound").value = t ? t.compound : slug;
+  openTopic(t ? t.compound : slug);
+}
+document.addEventListener("click", e => {
+  const ask = e.target.closest("#convo [data-ask]");
+  if (ask) { wsAsk(ask.dataset.ask); return; }
+  if (e.target.closest("#convo [data-retry]")) { WS.error = ""; WS.stopped = false; WS.fails = 0; WS.changedAt = Date.now(); wsPoll(); return; }
+  const topic = e.target.closest("[data-topic]");
+  if (topic) { e.preventDefault(); openTopicPage(topic.dataset.topic); return; }
+  const nb = e.target.closest("button.nb[data-step]");
+  if (nb) {
+    const card = document.getElementById(nb.dataset.step);
+    if (!card) return;
+    card.scrollIntoView({block: "center", behavior: reduced() ? "auto" : "smooth"});
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+    card.focus({preventScroll: true});
+  }
+});
+
+// The right panel's tabs, with arrow keys between them.
+const TABS = [...$("ptabs").querySelectorAll("[role=tab]")];
+function wsTab(name, focus){
+  WS.tab = name;
+  TABS.forEach(b => { const on = b.dataset.t === name;
+    b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+  $("wspanel").setAttribute("aria-labelledby", "tab-" + name);
+  $("wspanel").scrollTop = 0;
+  wsRenderPanel();
+  if (name === "log") wsVerify();
+}
+$("ptabs").addEventListener("click", e => { const b = e.target.closest("[role=tab]"); if (b) wsTab(b.dataset.t); });
+$("ptabs").addEventListener("keydown", e => {
+  const i = TABS.findIndex(b => b.dataset.t === WS.tab);
+  const j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : null;
+  if (j == null) return;
+  e.preventDefault(); wsTab(TABS[(j + TABS.length) % TABS.length].dataset.t, true);
+});
+
+setInterval(() => { if (WS.id && wsActive()) wsTick(); }, POLL_MS);
+
+// Saved compounds become quick-start chips on an empty workspace.
+TR.topics().then(r => { WS.topics = r.topics || []; if (!WS.id) wsRenderConvo(); }).catch(() => {});
+
+// Which page to open: #panel, #peptide, or the workspace (with #session=<id> to reopen one).
+function route(){
+  const h = location.hash, sid = /^#session=([a-z0-9_-]{1,80})$/.exec(h);
+  if (h === "#panel") setMode("panel");
+  else if (h === "#peptide") setMode("peptide");
+  else if (!sid || sid[1] !== WS.id) wsOpen(sid ? sid[1] : null);
+  else setMode("workspace");
+}
+addEventListener("hashchange", route);
+route(); wsLoadList();
 </script></body></html>

@@ -50,8 +50,8 @@
   }
   function saveLive(s) { liveMemory = s; store.set(KEY_STATE, JSON.stringify(s)); }
 
-  // Read the server's stream: one full copy of the run per line.
-  async function stream(path, body, onUpdate) {
+  // Read a server stream: one full JSON copy per line. Returns the last one.
+  async function lines(path, body, onLine) {
     const r = await fetch(path, {method: "POST",
       headers: {"Content-Type": "application/json", "X-Live-Password": TR.password() || ""},
       body: JSON.stringify(body)});
@@ -70,10 +70,15 @@
       while ((nl = buf.indexOf("\n")) >= 0) {
         const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
         if (!line) continue;
-        last = JSON.parse(line);
-        saveLive(last); if (onUpdate) onUpdate(last);
+        last = JSON.parse(line); onLine(last);
       }
     }
+    return last;
+  }
+
+  // The panel's run, streamed in live mode; this browser keeps it.
+  async function stream(path, body, onUpdate) {
+    const last = await lines(path, body, s => { saveLive(s); if (onUpdate) onUpdate(s); });
     // If the line dropped mid-run, say so, rather than look busy forever.
     if (last && (last.status === "running" || last.fixing != null)) {
       last.status = "error"; last.fixing = null;
@@ -82,6 +87,16 @@
     }
     return last;
   }
+
+  // A GET that answers JSON or throws the server's own error message.
+  async function getJSON(path, password) {
+    const r = await fetch(path, {cache: "no-store",
+      headers: password ? {"X-Live-Password": TR.password() || ""} : {}});
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(b.error || `The server said ${r.status}.`); e.status = r.status; throw e; }
+    return b;
+  }
+  const wsSeen = {};   // live mode: the sessions streamed to this browser, if another server copy has lost them
 
   const post = async (path, body) =>
     (await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
@@ -158,6 +173,36 @@
       const b = await r.json().catch(() => ({error: `The server said ${r.status}.`}));
       return r.ok ? b : {error: b.error || `The server said ${r.status}.`};
     },
+
+    // The Workspace tab. A turn runs on the server and saves its session; the page
+    // reads it back. Locally the page polls; in live mode the ask streams it,
+    // because the next request may reach a server copy that does not have it.
+    // Sessions hold the asker's questions, so live mode needs the password to read them.
+    async ask(session, question, onUpdate) {
+      if (mode === "demo") throw new Error("This is the recorded site. Open the live app at /live to ask questions.");
+      if (mode === "local") {
+        const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({session, question})});
+        const b = await r.json().catch(() => ({}));
+        if (!r.ok || b.error) throw new Error(b.error || `The server said ${r.status}.`);
+        return b.session;
+      }
+      if (!TR.password()) throw new Error("Sign in with the live password at the top of the page first.");
+      let id = session;
+      await lines("/api/live/ask", {session, question}, s => {
+        id = s.id || id; if (id) wsSeen[id] = s; if (onUpdate) onUpdate(s);
+      });
+      return id;
+    },
+    async sessions() {
+      if (mode === "demo" || (mode === "live" && !TR.password())) return {sessions: []};
+      return getJSON("/api/sessions", mode === "live");
+    },
+    async session(id) {
+      try { return await getJSON(`/api/session/${encodeURIComponent(id)}`, mode === "live"); }
+      catch (e) { if (e.status === 404 && wsSeen[id]) return wsSeen[id]; throw e; }
+    },
+    async verify(id) { return getJSON(`/api/session/${encodeURIComponent(id)}/verify`, mode === "live"); },
 
     // The live password stays in this browser only.
     password() { return store.get(KEY_PW) || TR._pw || ""; },

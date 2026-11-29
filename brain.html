@@ -17,8 +17,12 @@
   the papers, read them (one dot per model family), group them by lab, tier
   the compound. A build in progress lights each step as graph.build reports it.
 
-  All data comes from /api/state on the same server (app.py). Nothing here is
-  made up.
+  Opened from the Workspace (/brain?session=<id>), it draws that session's last
+  turn instead: the question, the plan, each tool the agent ran in order, and
+  the answer, each lit as its step starts and ends. A failed step is red.
+
+  All data comes from /api/state or /api/session/<id> on the same server
+  (app.py). Nothing here is made up.
 -->
 <style>
   :root{
@@ -110,6 +114,11 @@ function roleOf(agent){agent=(agent||'').toLowerCase();
   if(agent.startsWith('librarian'))return 'librarian';if(agent.startsWith('critic'))return 'critic';
   if(agent.startsWith('analyst'))return 'analyst';return 'code';}
 
+// A workspace session, when the page was opened for one (?session=<id>).
+const WSID=(/^[a-z0-9_-]{1,80}$/.exec(new URLSearchParams(location.search).get('session')||'')||[])[0]||null;
+const wsSecs=t=>t==null||t===''?null:typeof t==='number'?(t>1e12?t/1000:t):(Date.parse(t)/1000||null);
+const WSROLE={evidence:'librarian',claim:'critic',safety:'paper',predict:'world',chat:'analyst',answer:'analyst'};
+
 // ---------- turning the server's record of the run into dots and lines ----------
 // Every dot gets a fixed position from what it is, so the picture does not jump
 // around as new steps arrive. "t" is when it happened, in seconds since the run began.
@@ -122,6 +131,7 @@ function build(s){
   const sh=Object.fromEntries((tr.shared||[]).map(n=>[n.key,n]));
   const lanes=(tr.lanes||[]).filter(l=>l.claim);
   const problems=lanes.filter(l=>l.problem&&!l.dismissed);
+  if(s.ws){wsChain(s.ws,add,edges);G={nodes,edges,byKey,problems:0,lanes:[],panel:false,topic:null,ws:s.ws};return;}
   const tp=s.topic&&(s.topic.steps||[]).length?s.topic:null;
   const panel=!!(lanes.length||(tr.shared||[]).length||s.status==='running')||!tp;
   // With only a compound open, the panel's question dot would be an empty circle, so it is left out.
@@ -180,6 +190,37 @@ function build(s){
   });
   if(tp)topicChain(tp,panel?560:0,add,edges);
   G={nodes,edges,byKey,problems:problems.length,lanes,panel,topic:tp};
+}
+
+// A workspace turn: question, plan, each tool in the order it ran, then the answer.
+// The dots zigzag so their labels do not run into each other. A step with no
+// timings (it has not started) stays dark until it does.
+function wsChain(sess,add,edges){
+  const turns=sess.turns||[], turn=turns[turns.length-1];
+  if(!turn)return;
+  // The first step (tool "plan") is the planning itself, drawn as the plan dot.
+  const steps=(turn.steps||[]).filter(x=>x.tool!=='plan'), plan=turn.plan||{}, tools=(plan.tools||[]).map(x=>x.tool);
+  const base=started, x0=-90*(steps.length+2);
+  const Q=add({key:'q',lvl:0,role:'router',x:x0,y:0,r:13,label:short(turn.question,48),t:0,info:{kind:'question',text:turn.question}});
+  let prev=add({key:'plan',lvl:1,stage:true,role:plan.source==='fallback'?'code':'analyst',x:x0+180,y:-60,r:7,
+    label:tools.length?'Plan: '+tools.join(' → '):plan.source?'Plan: no tools':'Planning…',t:0,doneT:tools.length||plan.source?.3:Infinity,info:{kind:'wsplan',plan}},Q);
+  let lastDone=.3;
+  steps.forEach((st,j)=>{
+    const s0=wsSecs(st.started), t=st.state==='pending'?Infinity:s0?Math.max(0,s0-base):lastDone+.1;
+    const end=st.state==='done'||st.state==='failed'||st.state==='skipped'
+      ?(s0&&st.ms!=null?t+st.ms/1000:t+.4):Infinity;
+    if(end!==Infinity)lastDone=Math.max(lastDone,end);
+    const N=add({key:'ws-'+st.id,lvl:1,stage:true,role:st.state==='skipped'?'code':WSROLE[st.tool]||'code',
+      x:x0+180*(j+2),y:j%2?-60:60,r:st.tool==='answer'?9:7,
+      label:(st.label||st.tool)+(st.state==='skipped'?' (skipped)':st.state==='failed'?' (failed)':''),
+      sub:st.summary||'',t,doneT:end,info:{kind:'wsstep',st}},prev);
+    if(st.state==='failed'){N.err=true;N.errT=end;}
+    prev=N;
+  });
+  const a=turn.answer;
+  if(a){const N=add({key:'ws-answer',lvl:0,role:'router',x:x0+180*(steps.length+2),y:0,r:12,
+      label:`${TLABEL[a.tier]||a.tier||'Answer'}${a.trust!=null?' · trust '+a.trust:''}`,t:lastDone+.2,
+      info:{kind:'wsanswer',a}},prev);edges.push([N,Q,'back']);}
 }
 
 // The compound's build: search, read (one dot per model family), group, tier.
@@ -243,6 +284,13 @@ function captionAt(t){let best=null;
     if(n.err)ev.push([disp(n.errT),n,'err']);
     for(const e of ev)if(e[0]<=t&&(!best||e[0]>=best[0])&&n.lvl<=2)best=e;}
   if(!best)return null;
+  if(G.ws){const [,n,kind]=best,I=n.info;
+    if(I.kind==='wsanswer')return [COL.router,`Answer: ${n.label}. Click a dot to see each step.`];
+    if(kind==='err')return [RED,`Failed: ${I.st.label||I.st.tool}${I.st.error?' — '+short(I.st.error,70):''}`];
+    if(I.kind==='wsstep')return [COL[n.role],kind==='start'&&I.st.state==='running'?`${I.st.label||I.st.tool}…`
+      :`${I.st.label||I.st.tool}${I.st.summary?': '+short(I.st.summary,80):''}`];
+    if(I.kind==='wsplan')return [COL[n.role],n.label];
+    return [COL.router,'Question asked: '+short(S.question,110)];}
   if(!G.panel&&G.topic&&G.topic.status==='done'&&G.topic.summary&&t>=disp(lastTime())+.3)
     return [COL.router,`${G.topic.compound}: ${TLABEL[G.topic.summary.tier]||G.topic.summary.tier}. Click a dot to see why.`];
   if(G.panel&&S.status==='done'&&S.fixing==null&&t>=disp(lastTime())+.3)
@@ -313,6 +361,10 @@ function pulse(a,b,k,col){if(k<0||k>1)return;const [x,y]=toS(a.x+(b.x-a.x)*k,a.y
   const g=ctx.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,`rgba(${hex(col)},.95)`);g.addColorStop(1,`rgba(${hex(col)},0)`);
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*4,0,7);ctx.fill();}
 function statusText(){
+  if(G.ws){const t=(G.ws.turns||[]).slice(-1)[0]||{},st=t.steps||[],at=st.findIndex(x=>x.state==='pending'||x.state==='running');
+    if(S.status==='running')return at>=0?`Working: step ${at+1} of ${st.length}`:'Working…';
+    if(mode==='replay'&&playing)return `Replaying… ${Math.min(100,Math.round(sim/disp(lastTime())*100))}%`;
+    return t.answer?`${TLABEL[t.answer.tier]||'Answered'}${t.answer.trust!=null?' · trust '+t.answer.trust:''}`:'Finished';}
   if(!G.panel&&G.topic){const tp=G.topic;
     if(tp.status==='running')return `Building ${tp.compound}…`;
     if(tp.status==='error')return 'The build stopped: '+short(tp.error,60);
@@ -327,16 +379,25 @@ function statusText(){
 requestAnimationFrame(frame);
 
 // ---------- keeping up with the server ----------
+// A workspace session, read as a run: running while a step is still to finish.
+async function wsState(){
+  const sess=await TR.session(WSID), turns=sess.turns||[], t=turns[turns.length-1]||{}, steps=t.steps||[];
+  const running=t.state?t.state==='running'&&!sess.interrupted:!!turns.length&&(!steps.length||steps.some(x=>x.state==='pending'||x.state==='running')||!t.answer&&
+    Date.now()/1000-Math.max(0,...steps.map(x=>(wsSecs(x.started)||0)+(x.ms||0)/1000))<5);
+  const t0=wsSecs(t.asked)||Math.min(...steps.map(x=>wsSecs(x.started)||Infinity))||Date.now()/1000;
+  return {ws:sess,status:running?'running':'done',question:t.question||'',started:isFinite(t0)?t0:Date.now()/1000,
+    now:Date.now()/1000,trace:{shared:[],lanes:[]},steps:[],turnN:turns.length};
+}
 async function poll(){
-  try{const s=await TR.getState();
+  try{const s=WSID?await wsState():await TR.getState();
     if(s.demoMissing)document.getElementById('emptymsg').textContent='The recorded run is not ready yet.';
     const first=!S;S=s;offset=(s.now||Date.now()/1000)-Date.now()/1000;
     const tp=s.topic&&(s.topic.steps||[]).length?s.topic:null, building=!!tp&&tp.status==='running';
     // The live clock counts from whichever is running: a compound build or the panel's run.
     started=building?tp.started:(s.started||(tp&&tp.started)||0);
-    const hasRun=!!(s.trace&&s.trace.lanes&&s.trace.lanes.length)||s.status==='running'||!!tp;
+    const hasRun=!!(s.trace&&s.trace.lanes&&s.trace.lanes.length)||s.status==='running'||!!tp||!!(s.ws&&s.turnN);
     document.getElementById('empty').style.display=hasRun?'none':'flex';
-    const key=`${s.started||''}|${tp?tp.started:''}`;
+    const key=`${s.started||''}|${tp?tp.started:''}|${s.turnN||''}`;
     build(s);
     if(key!==runKey){runKey=key;fitted=false;
       // a finished run plays back once; a run in progress is shown live
@@ -344,10 +405,10 @@ async function poll(){
     if(!fitted&&G.nodes.length>3){fit();fitted=true;}
     if((s.status==='running'||s.fixing!=null||building)&&mode!=='live')goLive();
     if(sel){const again=G.byKey[sel.key];if(again){sel=again;if(panel.classList.contains('open')&&!typing())openPanel(again);}}
-  }catch(e){statusEl.textContent='The app does not respond. Make sure app.py is running.';}
+  }catch(e){statusEl.textContent=WSID?'This session could not be loaded: '+short(e.message,60):'The app does not respond. Make sure app.py is running.';}
 }
 const typing=()=>document.activeElement&&document.activeElement.tagName==='TEXTAREA';
-poll();setInterval(poll,1500);
+poll();setInterval(poll,WSID?500:1500);
 
 // ---------- controls ----------
 const playBtn=document.getElementById('play');
@@ -412,6 +473,21 @@ function openPanel(n){
       ${n.dep?box('','This verdict uses a finding that failed a check.','warn'):''}`;
   } else if(I.kind==='finding'){
     h=findingPanel(n,I.ln,I.i);
+  } else if(I.kind==='wsplan'){const tools=I.plan.tools||[];
+    h=`<h3>Plan</h3><div class="who">${I.plan.source==='fallback'?'Planned by code: the model\'s plan could not be used':'Planned by the model'}</div>
+      ${tools.map(x=>box(esc(x.tool),esc(x.why||''))).join('')||box('','Choosing which tools to run.')}`;
+  } else if(I.kind==='wsstep'){const st=I.st,io=v=>esc(typeof v==='string'?v:JSON.stringify(v,null,1));
+    h=`<h3>${esc(st.label||st.tool)}</h3><div class="who">Tool ${esc(st.tool)} · ${esc(st.state)}${st.ms!=null?` · ${Math.round(st.ms)} ms`:''}${st.cached?' · saved result':''}</div>
+      ${st.summary?box('Result',esc(st.summary),st.state==='failed'?'err':''):''}
+      ${st.error?box('Error',esc(st.error),'err'):''}
+      ${st.progress&&st.progress.total?box('Progress',`${esc(st.progress.done)} of ${esc(st.progress.total)}`):''}
+      ${st.input!=null&&st.input!==''?box('Input',`<pre style="white-space:pre-wrap;margin:0">${io(st.input)}</pre>`):''}
+      ${st.output_preview?box('Output preview',`<pre style="white-space:pre-wrap;margin:0">${io(st.output_preview)}</pre>`):''}
+      ${(st.files||[]).length?box('Files',st.files.map(esc).join('<br>')):''}`;
+  } else if(I.kind==='wsanswer'){const a=I.a;
+    h=`<h3>${esc(TLABEL[a.tier]||a.tier||'Answer')}${a.trust!=null?' · trust '+esc(a.trust):''}</h3><div class="who">Answered by ${esc(a.model||'a model')} · the tier comes from the router, plain code</div>
+      ${box('',esc(a.text||'').replace(/\[PMID:(\d+)\]/g,(_,id)=>`<a style="color:var(--link)" href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noopener">PMID ${id}</a>`))}
+      ${(a.votes||[]).map(v=>{const n=v.name??v.n,x=v.vote??v.v,d=v.detail??v.d;return box('',`${x>0?'✓':x<0?'✗':'–'} <b>${esc(n)}</b><br>${esc(d)}`)}).join('')}`;
   } else if(I.kind==='topic'||I.kind==='tstep'){
     h=topicPanel(I);
   }
