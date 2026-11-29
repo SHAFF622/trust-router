@@ -228,10 +228,9 @@ def test_two_families_must_agree_before_a_trial_counts(monkeypatch):
     assert v["vote"] == 0 and "agree on only 0" in v["detail"]
 
 
-def test_unplaced_population_is_not_original_data(monkeypatch):
-    use_papers(monkeypatch, three_labs(pub_types=("Journal Article",)))
-    unsure = {**HUMAN_RCT, "population": None, "study_type": "other"}
-    g = graph.build("X", families=["local"], llm=FakeLLM({"local": unsure}))
+def test_only_reviews_and_commentary_is_no_original_data(monkeypatch):
+    use_papers(monkeypatch, three_labs(pub_types=("Review",)))
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": HUMAN_RCT}))
     assert g["stats"]["groups"] == 0
     assert vote(g, "No original data")["vote"] == -1
 
@@ -308,3 +307,29 @@ def test_two_agreeing_families_can_raise_a_papers_tier_only_for_people_counted_w
     unquoted = {**quoted, "_quotes": {}}
     p = {"pmid": "1", "pub_types": ["Journal Article"], "extract": _read(unquoted, ["claude", "local"], True)}
     assert "Large sample" not in {v["name"] for v in graph.paper_votes(p) if v["vote"] > 0}
+
+
+def test_lab_count_takes_original_data_from_publication_types_not_the_reader(monkeypatch):
+    # Three labs' journal articles: the reader's "other" cannot remove a lab, and its "human"
+    # cannot add one that PubMed types as a review. The count rests on metadata alone.
+    papers = three_labs(pub_types=("Journal Article",))
+    papers[2]["pub_types"] = ["Review"]
+    use_papers(monkeypatch, papers)
+    unsure = {**HUMAN_RCT, "population": "other", "study_type": "other"}
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": unsure}))
+    assert g["stats"]["groups"] == 2
+    assert vote(g, "Two independent groups")["vote"] == 0
+    papers[2]["pub_types"] = ["Journal Article"]
+    use_papers(monkeypatch, papers)
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": unsure}))
+    v = vote(g, "Three or more independent groups")
+    assert v["vote"] == 1 and "publication types" in v["detail"]
+    for t in (["Letter"], ["Editorial"], ["Comment"]):
+        papers[2]["pub_types"] = t
+        use_papers(monkeypatch, papers)
+        assert graph.build("X", families=["local"], llm=FakeLLM({"local": HUMAN_RCT}))["stats"]["groups"] == 2
+
+
+def test_a_retracted_paper_is_not_original_data():
+    assert not graph._is_original({"pub_types": ["Journal Article", "Retracted Publication"]})
+    assert graph._is_original({"pub_types": ["Journal Article"]})

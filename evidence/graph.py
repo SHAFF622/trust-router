@@ -74,17 +74,13 @@ def _key_agreement(ex: dict) -> tuple[int, int]:
     return sum(vals), len(vals)
 
 
-def _is_primary(p: dict) -> bool:
+def _is_original(p: dict) -> bool:
     """
-    Original research (people, animals, cells), not a review or commentary. A
-    paper a reader looked at but could not place is not counted. Only when no
-    model gave a reading (none available, or every one failed) does the
-    publication type stand in, so a timeout never removes a lab.
+    Original research by PubMed's publication types: not a review, letter,
+    editorial or comment, and not retracted. No model reading is used, so the
+    lab count that can raise trust never rests on one model's word.
     """
-    pop = p["extract"]["fields"].get("population")
-    if pop is None and all(r.get("_failed") for r in p["extract"]["by_family"].values()):
-        return not (X.is_review(p) or X.is_not_research(p))
-    return pop in PRIMARY
+    return not (X.is_review(p) or X.is_not_research(p) or _is_retracted(p))
 
 
 def _quotes(ex: dict) -> dict:
@@ -176,11 +172,10 @@ def compound_votes(papers: list[dict], groups: list[dict], families: list[str]) 
 
     two = len(families) >= 2
     by_id = {G.paper_id(p): p for p in papers}
-    primary_groups = [g for g in groups if any(_is_primary(by_id[i]) for i in g["pmids"])]
+    primary_groups = [g for g in groups if any(_is_original(by_id[i]) for i in g["pmids"])]
     k = len(primary_groups)
     biggest = primary_groups[0]["label"] if primary_groups else ""
-    what = ("original data (people, animals or cells)" if families
-            else "papers that are not reviews or commentary (no model read them to confirm original data)")
+    what = "original data (by PubMed's publication types: not a review, letter, editorial or comment)"
     if k >= 3:
         votes.append({"name": "Three or more independent groups", "vote": 1,
                       "detail": f"{k} separate labs published {what}."})
@@ -192,8 +187,7 @@ def compound_votes(papers: list[dict], groups: list[dict], families: list[str]) 
                       "detail": f"Two separate labs published {what}."})
     else:
         votes.append({"name": "No original data", "vote": -1,
-                      "detail": "No paper the readers could place reports original data; the rest are "
-                                "reviews, commentary or unclear."})
+                      "detail": "Every paper is typed as a review, letter, editorial or comment."})
 
     trials = [p for p in papers if _is_human_trial(p)]
     pilots = [p for p in papers if p["extract"]["fields"].get("population") == "human"
@@ -328,7 +322,7 @@ def build(compound: str, synonyms=(), families=None, limit=200, llm=None, on_ste
         members = [by_id[i] for i in g["pmids"]]
         pops = [m["extract"]["fields"].get("population") for m in members]
         g.update(papers=len(members), human=pops.count("human"), animal=pops.count("animal"),
-                 primary=sum(_is_primary(m) for m in members))
+                 primary=sum(_is_original(m) for m in members))
     step("group", f"{len(groups)} groups", "done")
 
     step("tier", "Tier the evidence", "running")
