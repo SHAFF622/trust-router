@@ -202,6 +202,14 @@ def search(compound: str, synonyms: list[str] = (), limit: int = 500) -> list[di
     return merge(_pubmed(query, limit), _epmc(query, limit))[:limit]
 
 
+def count(compound: str, synonyms: list[str] = ()) -> int:
+    """How many PubMed papers name the compound, without fetching any of them."""
+    body = cache.get(f"{EUTILS}/esearch.fcgi",
+                     {"db": "pubmed", "term": _query(compound, synonyms), "retmode": "json",
+                      "retmax": 0, **NCBI_TOOL})
+    return int(json.loads(body).get("esearchresult", {}).get("count") or 0)
+
+
 def references(pmid: str) -> list[dict]:
     """The papers a PubMed paper cites, as Europe PMC lists them. Authors come without affiliations."""
     body = cache.get(f"{EUROPE_PMC}/MED/{pmid}/references", {"format": "json", "pageSize": 1000})

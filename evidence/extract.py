@@ -181,7 +181,10 @@ def extract(llm, paper: dict, families: list[str]) -> dict:
     """
     by_family = {fam: extract_one(llm, paper, fam) for fam in families}
     good = [fam for fam in families if not by_family[fam].get("_failed")]
-    first = by_family[good[0]] if good else _empty()
+    if good:
+        first = by_family[good[0]]
+    else:  # no reader answered (or none was available); a review is still known from its metadata
+        first = _empty(population="review", study_type="review") if is_review(paper) else _empty()
     fields = {f: first.get(f) for f in FIELDS}
     if len(families) < 2 or is_review(paper):
         agree = {f: None for f in FIELDS}  # one reader, or read from the metadata and not by a model
