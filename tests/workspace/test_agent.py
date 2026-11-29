@@ -1,0 +1,262 @@
+"""Planner and agent loop with a fake model and fake tools: no network, sessions and topics in tmp."""
+
+import dataclasses
+import json
+import time
+
+import pytest
+
+from ws_fakes import SAVED, FakeLLM, topics_in
+
+from evidence import chat  # noqa: E402
+from workspace import agent, runlog, store  # noqa: E402
+from workspace import tools as T  # noqa: E402
+
+Q = "Is BPC-157 safe and does it work for tendons in people?"
+PMID = str(SAVED["papers"][0]["pmid"])
+GOOD_PLAN = {"tools": [
+    {"tool": "evidence", "args": {"compound": "BPC-157"}, "why": "Get the tiered papers."},
+    {"tool": "claim", "args": {"text": "BPC-157 heals tendons in humans"}, "why": "Check the tendon claim."},
+    {"tool": "safety", "args": {"compound": "BPC-157"}, "why": "Check the harms."},
+    {"tool": "answer", "args": {"question": Q, "compound": "BPC-157"}, "why": "Answer from the papers."}]}
+
+
+def _trace(text, llm, family):
+    return {"claim": text, "primary": None, "quote": "", "chain": [], "verdict": "UNSUPPORTED",
+            "is_review_only": True, "population_match": None, "quote_system": "unknown",
+            "abstract_system": "unknown", "closest": None, "reason": "no primary study backs the claim"}
+
+
+def _llm(plan=GOOD_PLAN, cost=0.0, note="The papers are mostly one lab's rat studies."):
+    def reply(family, prompt, system):
+        if system == agent.NOTE_SYSTEM:
+            return note
+        if system == chat.SYSTEM:
+            return f"Only animal studies show tendon healing [PMID:{PMID}]."
+        return "?"
+    return FakeLLM(reply=reply, json_reply=lambda family, prompt: plan, cost=cost)
+
+
+@pytest.fixture
+def ws(tmp_path, monkeypatch):
+    """Sessions and topics in tmp, claims and safety offline, no local model."""
+    monkeypatch.setattr(store, "DIR", tmp_path / "sessions")
+    topics_in(tmp_path, monkeypatch)
+    monkeypatch.setattr(T, "trace", _trace)
+    monkeypatch.setattr(T, "safety_record", lambda *a, **k: pytest.fail("the saved safety record is used"))
+    monkeypatch.setattr(T, "available_families", lambda: [])
+    monkeypatch.setattr(agent, "available_families", lambda: [])
+    return tmp_path
+
+
+def _run(session, question=Q, llm=None, hosted=False, **kw):
+    agent.run_turn(session, question, llm if llm is not None else _llm(), hosted, family="openai", **kw)
+    return session["turns"][-1]
+
+
+def _states(turn):
+    return {s["tool"]: s["state"] for s in turn["steps"]}
+
+
+# --- planner -----------------------------------------------------------------------
+
+def test_model_plan_is_used_when_valid():
+    p = agent.plan(Q, _llm(), "openai")
+    assert p["source"] == "model" and [s["tool"] for s in p["tools"]] == ["evidence", "claim", "safety", "answer"]
+
+
+@pytest.mark.parametrize("reply, reason", [
+    (None, "not a JSON plan"),                                   # prose: ask_json found no object
+    ({"tools": []}, "empty"),
+    ({"tools": [{"tool": "shell", "args": {"cmd": "rm -rf /"}, "why": "x"}]}, "unknown tool 'shell'"),
+    ({"tools": [{"tool": "evidence", "args": {"compound": "BPC-157", "x": "1"}}, {"tool": "answer",
+      "args": {"question": Q}}]}, "wrong arguments"),
+    ({"tools": [{"tool": "evidence", "args": {"compound": "BPC-157"}}]}, "did not end with one answer"),
+    ({"tools": [{"tool": "answer", "args": {"question": ""}}]}, "empty or overlong"),
+    ({"tools": "evidence then answer"}, "empty"),
+    ({"tools": [{"tool": ["evidence"], "args": {}}]}, "unknown tool"),
+    ({"tools": [{"tool": "answer", "args": {"question": Q}, "why": None}]}, "malformed"),
+])
+def test_bad_plans_fall_back(reply, reason):   # Review Focus 1
+    p = agent.plan(Q, _llm(plan=reply), "openai")
+    assert p["source"] == "fallback" and reason in p["reason"]
+    assert [s["tool"] for s in p["tools"]] == ["evidence", "claim", "safety", "answer"]
+    assert p["tools"][-1]["args"] == {"question": Q, "compound": "BPC-157"}
+
+
+def test_planner_failure_or_no_model_falls_back():
+    p = agent.plan(Q, FakeLLM(json_reply=lambda f, pr: (_ for _ in ()).throw(TimeoutError("slow"))), "openai")
+    assert p["source"] == "fallback" and "planner call failed (TimeoutError: slow)" in p["reason"]
+    assert agent.plan(Q, None, None)["source"] == "fallback"
+
+
+def test_fallback_rules():
+    names = lambda q: [s["tool"] for s in agent.fallback_plan(q, "")["tools"]]  # noqa: E731
+    assert names("What is the weather like?") == ["answer"]
+    assert names("Is semaglutide safe?") == ["evidence", "safety", "answer"]
+    assert names("Does TB-500 heal muscle in rats?") == ["evidence", "claim", "answer"]
+    assert names("Grade predict/data/hemopi2.csv") == ["predict", "answer"]
+    assert names("Grade /etc/hosts.csv") == ["answer"]
+
+
+def test_prose_plan_runs_the_fallback_without_crashing(ws):   # Review Focus 1, end to end
+    s = store.new_session(Q)
+    turn = _run(s, llm=_llm(plan=None))
+    assert turn["plan"]["source"] == "fallback" and turn["state"] == "done"
+    assert "Fallback plan" in turn["steps"][0]["summary"]
+
+
+# --- the loop ------------------------------------------------------------------------
+
+def test_a_full_turn(ws):
+    s = store.new_session(Q)
+    turn = _run(s)
+    assert _states(turn) == {"plan": "done", "evidence": "done", "claim": "done", "safety": "done", "answer": "done"}
+    ev = turn["steps"][1]
+    assert ev["cached"] and ev["id"] == "t1-s1" and ev["ms"] is not None and ev["input"] == {"compound": "BPC-157"}
+    assert json.loads(ev["output_preview"])["tier"] == SAVED["tier"]
+    a = turn["answer"]
+    assert a["cited"] == [PMID] and a["tier"] == SAVED["tier"] and a["votes"] == SAVED["votes"]
+    assert "Not used" not in a["text"]
+    assert [n["step_id"] for n in turn["notebook"]] == [f"t1-s{i}" for i in range(5)]
+    assert {n["by"] for n in turn["notebook"][1:]} == {"model"}
+    saved = store.load(s["id"])
+    assert saved == s and runlog.verify(saved["log"]) is None
+    events = [(e["tool"], e["event"]) for e in saved["log"]]
+    assert events[:2] == [("plan", "start"), ("plan", "end")] and events[-1] == ("answer", "end")
+    assert saved["log"][0]["args"]["spend_cap"] == agent.SPEND_CAP
+
+
+def test_every_state_change_is_saved(ws, monkeypatch):
+    seen = []
+    real = store.save
+
+    def spy(session, folder=None):
+        if session["turns"] and len(session["turns"][-1]["steps"]) > 2:
+            seen.append(session["turns"][-1]["steps"][2]["state"])
+        return real(session, folder)
+    monkeypatch.setattr(store, "save", spy)
+    _run(store.new_session(Q))
+    order = [x for i, x in enumerate(seen) if i == 0 or seen[i - 1] != x]
+    assert order == ["pending", "running", "done"]
+
+
+def test_a_failing_tool_fails_its_step_and_the_rest_still_run(ws, monkeypatch):   # Review Focus 2
+    def broken(*a, **k):
+        raise ConnectionError("PubMed is down")
+    monkeypatch.setattr(T, "trace", broken)
+    s = store.new_session(Q)
+    turn = _run(s)
+    claim = turn["steps"][2]
+    assert claim["state"] == "failed" and claim["error"] == "ConnectionError: PubMed is down"
+    assert _states(turn)["safety"] == "done" and _states(turn)["answer"] == "done"
+    assert 'step "Trace a claim: BPC-157 heals tendons in humans" failed (ConnectionError: PubMed is down)' \
+        in turn["answer"]["text"]
+    assert turn["answer"]["cited"] == [PMID]
+    assert ("claim", "fail") in [(e["tool"], e["event"]) for e in s["log"]]
+    assert "failed" in turn["notebook"][2]["text"] and turn["notebook"][2]["by"] == "code"
+
+
+def test_two_questions_in_one_session(ws):   # Review Focus 5
+    s = store.new_session(Q)
+    llm = _llm()
+    _run(s, llm=llm)
+    end_of_first = s["log"][-1]
+    _run(s, "And what dose was used?", llm=llm)
+    assert len(s["turns"]) == 2 and s["turns"][1]["steps"][0]["id"] == "t2-s0"
+    first_of_second = s["log"][len([e for e in s["log"] if e["turn"] == 1])]
+    assert first_of_second["turn"] == 2 and first_of_second["prev"] == end_of_first["hash"]
+    assert runlog.verify(store.load(s["id"])["log"]) is None
+    # The second answer was asked with the first question and answer as history.
+    answer_prompts = [p for f, sy, p in llm.asked if sy == chat.SYSTEM]
+    assert "conversation so far" not in answer_prompts[0]
+    assert f"The conversation so far:\nQuestion: {Q}" in answer_prompts[-1]
+
+
+def test_hosted_never_starts_reading(ws, monkeypatch):   # Review Focus 4
+    from evidence import graph
+    monkeypatch.setattr(graph, "build", lambda *a, **k: pytest.fail("no paper reading on the hosted site"))
+    plan = {"tools": [{"tool": "evidence", "args": {"compound": "TB-500"}, "why": "Read its papers."},
+                      {"tool": "predict", "args": {"path": "predict/data/hemopi2.csv"}, "why": "Grade."},
+                      {"tool": "answer", "args": {"question": "Does TB-500 work?", "compound": "TB-500"},
+                       "why": "Answer."}]}
+    llm = _llm(plan=plan)
+    turn = _run(store.new_session("x"), "Does TB-500 work?", llm=llm, hosted=True)
+    ev, pr, an = turn["steps"][1:]
+    assert ev["state"] == "skipped" and ev["summary"].startswith("needs the laptop app")
+    assert pr["state"] == "skipped" and pr["summary"].startswith("needs the laptop app")
+    assert an["state"] == "skipped" and "no evidence graph for TB-500" in an["summary"]
+    assert [n["by"] for n in turn["notebook"][1:]] == ["code", "code", "code"]
+    assert [sy for f, sy, p in llm.asked] == [agent.PLANNER_SYSTEM]   # only the plan asked a model
+    assert turn["answer"]["text"].startswith("No answer from the papers")
+    assert "needs the laptop app" in turn["answer"]["text"]
+
+
+def test_spend_cap_skips_the_paid_steps_left(ws):
+    llm = _llm(cost=0.6)   # the plan costs 0.60, the first notebook line takes it to 1.20
+    turn = _run(store.new_session(Q), llm=llm)
+    assert _states(turn) == {"plan": "done", "evidence": "done", "claim": "skipped", "safety": "done",
+                             "answer": "skipped"}
+    assert turn["steps"][2]["summary"] == "spend cap reached ($1.20 of $1.00)"
+    assert turn["spend"] == pytest.approx(1.2)
+    assert "spend cap reached" in turn["answer"]["text"]
+
+
+def test_a_crash_outside_any_tool_is_recorded(ws, monkeypatch):
+    monkeypatch.setattr(agent, "_final_answer", lambda *a: (_ for _ in ()).throw(KeyError("boom")))
+    s = store.new_session(Q)
+    turn = _run(s)
+    assert turn["state"] == "failed" and "The run stopped: KeyError" in turn["answer"]["text"]
+    assert s["log"][-1]["event"] == "fail" and runlog.verify(store.load(s["id"])["log"]) is None
+
+
+def test_errors_never_keep_a_key(ws, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-abcdefghijklmnop")
+
+    def leaky(*a, **k):
+        raise PermissionError("Incorrect API key provided: sk-test-abcdefghijklmnop and sk-proj-****wxyz")
+    monkeypatch.setattr(T, "trace", leaky)
+    s = store.new_session(Q)
+    _run(s)
+    text = (store.DIR / f"{s['id']}.json").read_text()
+    assert "abcdefghijklmnop" not in text and "wxyz" not in text and "[hidden]" in text
+
+
+def test_start_turn_runs_in_the_background(ws, monkeypatch):
+    monkeypatch.setattr(agent, "LLM", lambda **kw: _llm())
+    monkeypatch.setattr(agent, "_families", lambda hosted: ("openai", None))
+    with pytest.raises(ValueError):
+        agent.start_turn(None, "   ", False)
+    with pytest.raises(LookupError):
+        agent.start_turn("20990101-000000-abcdef", Q, False)
+    sid = agent.start_turn(None, Q, False)
+    assert store.load(sid)["turns"][0]["question"] == Q   # there before the thread gets far
+    for _ in range(200):
+        if not agent.running(sid):
+            break
+        time.sleep(0.02)
+    s = store.load(sid)
+    assert s["turns"][0]["state"] == "done" and s["turns"][0]["answer"]["cited"] == [PMID]
+    assert store.list_sessions()[0]["id"] == sid
+
+
+def test_start_turn_refuses_a_second_question_while_one_runs(ws, monkeypatch):
+    gate = __import__("threading").Event()
+    monkeypatch.setattr(agent, "LLM", lambda **kw: _llm())
+    monkeypatch.setattr(agent, "_families", lambda hosted: (gate.wait(5), ("openai", None))[1])
+    sid = agent.start_turn(None, Q, False)
+    with pytest.raises(RuntimeError):
+        agent.start_turn(sid, "again?", False)
+    gate.set()
+    for _ in range(200):
+        if not agent.running(sid):
+            break
+        time.sleep(0.02)
+    assert not agent.running(sid)
+
+
+def test_tool_menu_lists_every_tool_and_is_fixed():
+    m = agent.menu()
+    assert all(f"- {name}: " in m for name in T.TOOLS)
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        T.TOOLS["claim"].hosted_ok = False

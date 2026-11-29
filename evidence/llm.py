@@ -133,26 +133,29 @@ class LLM:
         """The model name a family's calls go to."""
         return {"claude": self.claude_model, "openai": self.openai_model}.get(family, LOCAL_MODEL)
 
-    def ask(self, family: str, prompt: str, max_tokens: int = 900, system: str = "") -> str:
+    def ask(self, family: str, prompt: str, max_tokens: int = 900, system: str = "",
+            temperature: float | None = None) -> str:
+        """The reply's text. `temperature` is sent only when given; otherwise the API's default."""
         if family not in FAMILIES:
             raise ValueError(f"Unknown model family {family!r}")
         if family in PAID and self.spend >= self.cap:
             raise RuntimeError(f"Budget cap of ${self.cap:.2f} reached.")
         api = self._api(family)
+        temp = {} if temperature is None else {"temperature": temperature}
         for attempt in range(1, self.TRIES + 1):
             try:
                 if family == "claude":
                     kw = {"system": system} if system else {}
                     r = api.messages.create(
                         model=self.claude_model, max_tokens=max_tokens,
-                        messages=[{"role": "user", "content": prompt}], **kw)
+                        messages=[{"role": "user", "content": prompt}], **kw, **temp)
                 else:
                     msgs = ([{"role": "system", "content": system}] if system else []) + \
                            [{"role": "user", "content": prompt}]
                     local = family == "local"  # only the local model thinks before it answers
                     r = api.chat.completions.create(
                         model=self.model(family), messages=msgs,
-                        max_tokens=max_tokens + (THINKING_HEADROOM if local else 0))
+                        max_tokens=max_tokens + (THINKING_HEADROOM if local else 0), **temp)
                 break
             except Exception as e:  # noqa: BLE001 - judged by name, not by type
                 name = e.__class__.__name__
@@ -178,10 +181,11 @@ class LLM:
         return text.strip()
 
     def ask_json(self, family: str, prompt: str, schema_keys: list[str],
-                 max_tokens: int = 900, system: str = "") -> dict | None:
+                 max_tokens: int = 900, system: str = "", temperature: float | None = None) -> dict | None:
         """A dict with every key in `schema_keys`, asking twice at most; None if both replies are malformed."""
         for _ in range(2):
-            got = parse_json(self.ask(family, prompt, max_tokens=max_tokens, system=system), schema_keys)
+            got = parse_json(self.ask(family, prompt, max_tokens=max_tokens, system=system,
+                                      temperature=temperature), schema_keys)
             if got is not None:
                 return got
         return None
