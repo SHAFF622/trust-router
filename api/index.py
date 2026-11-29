@@ -19,6 +19,12 @@ Routes (vercel.json sends /api/live/*, /api/topics and /api/topic/* here):
   POST /api/live/fix     {state, i, claim}           streams the re-check
   GET  /api/topics, /api/topic/<slug>                a saved peptide graph (public, costs nothing)
   POST /api/live/topic/<slug>/chat  {question}       one chat answer about it (needs the password)
+  POST /api/live/ask  {session?, question}           a workspace turn; streams the session
+  GET  /api/sessions, /api/session/<id>[/verify]     workspace sessions (need the password:
+                                                     they hold the asker's questions)
+
+A workspace turn streams too, for the same reason as a run: the session file is
+in this server copy's /tmp, and the next request may reach another copy.
 """
 
 from __future__ import annotations
@@ -34,10 +40,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+try:  # keys from .env.local, if one was deployed; never overrides a Vercel secret
+    from workspace import env as _ws_env
+    _ws_env.load(str(ROOT / ".env.local"))
+except ImportError:
+    pass
 import app as core  # noqa: E402 - the same run logic the laptop app uses
 
 RUN_CAP, FIX_CAP = 2.0, 0.5          # dollars
 MAX_QUESTION, MAX_PASSAGES = 500, 20000  # characters
+STREAM_FOR = 280                     # seconds a workspace turn may stream (maxDuration is 300)
 BUSY = threading.Lock()              # one run at a time in this server copy
 
 
@@ -143,16 +155,52 @@ async def _stream(send, thread: threading.Thread) -> None:
             BUSY.release()
 
 
+async def _stream_session(send, sid: str) -> None:
+    """Send the session as one JSON line each time it changes, until its last turn is finished."""
+    await send({"type": "http.response.start", "status": 200,
+                "headers": [(b"content-type", b"application/x-ndjson"),
+                            (b"cache-control", b"no-store"),
+                            (b"x-accel-buffering", b"no")]})
+    path, last, quiet = f"/api/session/{sid}", "", 0
+    started = changed = time.time()
+    while True:
+        status, session = await asyncio.to_thread(core.session_get, path)
+        snap = json.dumps(session if status == 200 else {"id": sid, "turns": []})
+        if snap != last:
+            changed = time.time()
+        if snap != last or quiet >= 20:   # a heartbeat every ~10s keeps the line open
+            await send({"type": "http.response.body", "body": (snap + "\n").encode(), "more_body": True})
+            last, quiet = snap, 0
+        else:
+            quiet += 1
+        # Done when every step has finished and the answer is written (or has had time to be).
+        settled = status == 200 and core.turn_state(session) == "settled"
+        answered = settled and (session["turns"][-1].get("answer") is not None
+                                or time.time() - changed > core.SETTLED_WAIT)
+        if answered or time.time() - started > STREAM_FOR:
+            break
+        await asyncio.sleep(0.5)
+    await send({"type": "http.response.body", "body": b""})
+
+
 async def app(scope, receive, send):
     if scope["type"] != "http":
         return
     path, method = scope.get("path", ""), scope.get("method", "")
+    headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
     if method == "GET" and (path == "/api/topics" or path.startswith("/api/topic/")):
         status, out = await asyncio.to_thread(core.topic_get, path)
         return await _reply(send, status, out)
+    # Sessions hold the asker's questions, so reading them needs the password too.
+    if method == "GET" and (path == "/api/sessions" or path.startswith("/api/session/")):
+        if not os.environ.get("LIVE_PASSWORD"):
+            return await _reply(send, 503, {"error": _setup_problem()})
+        if not _password_ok(headers.get("x-live-password", "")):
+            return await _reply(send, 401, {"error": "The password is wrong."})
+        status, out = await asyncio.to_thread(core.session_get, path)
+        return await _reply(send, status, out)
     if method != "POST" or not path.startswith("/api/live/"):
         return await _reply(send, 404, {"error": "Not found."})
-    headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
     body, bad, why = await _read_body(receive)
     if bad:
         return await _reply(send, bad, {"error": why})
@@ -168,6 +216,13 @@ async def app(scope, receive, send):
     if path.startswith("/api/live/topic/") and path.endswith("/chat"):
         status, out = await asyncio.to_thread(core.topic_post, "/api" + path[len("/api/live"):], body)
         return await _reply(send, status, out)
+    # A workspace turn: the agent runs in a thread and saves the session; this request
+    # streams it until the turn is finished. Fresh paper reading is skipped (hosted=True).
+    if path == "/api/live/ask":
+        status, out = await asyncio.to_thread(core.ask_post, body, True)
+        if status != 200:
+            return await _reply(send, status, out)
+        return await _stream_session(send, out["session"])
     route = path.rsplit("/", 1)[-1]
     if route == "check":
         return await _reply(send, 200, {"ok": True})

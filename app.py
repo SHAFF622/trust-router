@@ -21,7 +21,11 @@ No model assigns a tier; a referee can lower trust but never raise it.
 
 Everything streams to the page as it happens.
 
-The Peptide tab works on one compound instead of one question: its papers,
+The Workspace tab (the default) takes a question in plain words: an agent plans
+which of our tools to run (workspace/agent.py), each tool call shows as a step
+while it works, and the answer comes last with its tier and cited papers.
+
+The Peptide page works on one compound instead of one question: its papers,
 grouped into independent labs and tiered (evidence/graph.py), and a side chat
 that answers only from those papers (evidence/chat.py). It runs on the local
 model alone, so with no Anthropic or OpenAI key the server still starts, with
@@ -45,6 +49,13 @@ from urllib.parse import urlparse
 
 HERE = Path(__file__).resolve().parent
 PORT = int(os.environ.get("PORT", "8800"))
+# Keys from .env.local (workspace/env.py), before anything below reads the environment.
+# It sets only names that are not set already, and never prints a value.
+try:
+    from workspace import env as _ws_env
+    _ws_env.load(str(HERE / ".env.local"))
+except ImportError:
+    pass
 LABELS = {"ACT_ON": "Act on it", "CHECK": "Check first", "SET_ASIDE": "Set aside"}
 # Which AI service to use. If there is an Anthropic key, the agents run on
 # Claude, as before. If there is only an OpenAI key, they run on three
@@ -713,6 +724,110 @@ def topic_post(path: str, body) -> tuple[int, dict]:
         return 502, {"error": f"The answer failed: {e.__class__.__name__}: {e}"}
 
 
+# ---- The workspace ----------------------------------------------------------
+# A question in plain words; the agent (workspace/agent.py) plans which of our
+# tools to run and saves the session as each step changes. The page polls it.
+
+MAX_ASK = 2000   # characters of one workspace question
+SESSION_ID = re.compile(r"[a-z0-9]+(?:[-_][a-z0-9]+)*")   # like a topic slug; "_" allowed too
+WS_MISSING = (503, {"error": "The workspace backend is missing from this server."})
+SETTLED_WAIT = 5   # seconds a finished turn may still be writing its answer
+
+
+def workspace():
+    """(agent, store, runlog) from the workspace package, or None when it is not installed."""
+    try:
+        from workspace import agent, runlog, store
+    except ImportError:
+        return None
+    return agent, store, runlog
+
+
+def valid_session(s, store=None) -> bool:
+    """Only plain ids: no dots, slashes or other ways out of the sessions folder. The store's own rule wins."""
+    if store is not None and hasattr(store, "valid_id"):
+        return bool(store.valid_id(s))
+    return isinstance(s, str) and len(s) <= 80 and SESSION_ID.fullmatch(s) is not None
+
+
+def turn_state(session: dict) -> str:
+    """The last turn: "idle" (none), "running" (still working) or "settled"."""
+    turns = (session or {}).get("turns") or []
+    if not turns:
+        return "idle"
+    if "state" in turns[-1]:   # the agent says so itself: running, done or failed
+        return "running" if turns[-1]["state"] == "running" else "settled"
+    steps = turns[-1].get("steps") or []
+    if not steps or any(st.get("state") in ("pending", "running") for st in steps):
+        return "running"
+    return "settled"
+
+
+def _load_session(store, sid: str) -> dict | None:
+    try:
+        return store.load(sid)
+    except (FileNotFoundError, LookupError):
+        return None
+
+
+def session_get(path: str) -> tuple[int, dict]:
+    """GET /api/sessions, /api/session/<id> and /api/session/<id>/verify, as (HTTP status, body)."""
+    ws = workspace()
+    if ws is None:
+        return WS_MISSING
+    agent, store, runlog = ws
+    if path == "/api/sessions":
+        return 200, {"sessions": store.list_sessions()}
+    m = re.fullmatch(r"/api/session/([^/]+)(/verify)?", path)
+    if not m or not valid_session(m.group(1), store):
+        return 400, {"error": "That is not a session id."}
+    try:
+        session = _load_session(store, m.group(1))
+    except ValueError as e:
+        return 400, {"error": str(e)}
+    if session is None:
+        return 404, {"error": "There is no session with that id.", "missing": True}
+    if m.group(2):
+        broken = runlog.verify(session.get("log") or [])
+        return 200, {"ok": broken is None, "broken_at": broken}
+    # Saved as running, but no thread here runs it: the server stopped mid-turn.
+    if turn_state(session) == "running" and hasattr(agent, "running") and not agent.running(m.group(1)):
+        session = {**session, "interrupted": True}
+    return 200, session
+
+
+def ask_post(body, hosted: bool = False) -> tuple[int, dict]:
+    """POST /api/ask {session?, question}: start a turn in a thread, answer {session} at once."""
+    if not isinstance(body, dict):
+        return 400, {"error": "The request body must be a JSON object."}
+    ws = workspace()
+    if ws is None:
+        return WS_MISSING
+    agent, store, _ = ws
+    question = str(body.get("question") or "").strip()
+    if not question:
+        return 400, {"error": "Type a question first."}
+    if len(question) > MAX_ASK:
+        return 400, {"error": f"The question is too long. Keep it under {MAX_ASK} characters."}
+    sid = body.get("session") or None
+    if sid is not None:
+        if not valid_session(sid, store):
+            return 400, {"error": "That is not a session id."}
+        if _load_session(store, sid) is None:
+            return 404, {"error": "There is no session with that id.", "missing": True}
+    try:
+        return 200, {"session": agent.start_turn(sid, question, hosted)}
+    except ValueError as e:
+        return 400, {"error": str(e)}
+    except LookupError as e:
+        return 404, {"error": str(e), "missing": True}
+    except RuntimeError as e:   # a question is still running in this session
+        return 409, {"error": str(e)}
+    except Exception as e:  # noqa: BLE001 - say what failed rather than drop the connection
+        traceback.print_exc()
+        return 500, {"error": f"The question could not start: {e.__class__.__name__}: {e}"}
+
+
 def page(name: str = "app.html") -> str:
     """
     Read the page from disk on every request.
@@ -746,6 +861,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/topics" or path.startswith("/api/topic/"):
             status, out = topic_get(path)
             self._send(json.dumps(out).encode(), "application/json", status)
+        elif path == "/api/sessions" or path.startswith("/api/session/"):
+            status, out = session_get(path)
+            self._send(json.dumps(out).encode(), "application/json", status)
         elif path == "/source.js":
             self._send(page("source.js").encode(), "text/javascript; charset=utf-8")
         elif path == "/brain":
@@ -773,7 +891,7 @@ class Handler(BaseHTTPRequestHandler):
                               "application/json", 413 if n > 0 else 400)
         raw = self.rfile.read(n)
         is_topic = path == "/api/topic" or path.startswith("/api/topic/")
-        if is_topic and not self._same_origin():
+        if (is_topic or path == "/api/ask") and not self._same_origin():
             return self._send(b'{"error": "Not allowed from here."}', "application/json", 403)
         try:
             body = json.loads(raw or b"{}")
@@ -785,6 +903,9 @@ class Handler(BaseHTTPRequestHandler):
         reply = lambda d: self._send(json.dumps(d).encode(), "application/json")
         if is_topic:
             status, out = topic_post(path, body)
+            return self._send(json.dumps(out).encode(), "application/json", status)
+        if path == "/api/ask":
+            status, out = ask_post(body)
             return self._send(json.dumps(out).encode(), "application/json", status)
         if path in ("/api/fix", "/api/dismiss"):
             i = int(body.get("i", -1))
