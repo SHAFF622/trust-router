@@ -130,7 +130,7 @@ def test_context_has_the_counts_the_groups_and_at_most_twelve_papers():
     prompt = sent[1]["content"]
     assert "Controlled trials in people: 0" in prompt
     assert "Sikiric P lab, University of Zagreb with 177 papers (55% of all papers found)" in prompt
-    assert "Group 1: Skrtic A lab, University of Zagreb" in prompt
+    assert "Group 1: Sikiric P lab, University of Zagreb" in prompt  # one name for the lab everywhere
     assert f"[PMID:{PILOT}]" in prompt          # the human pilot is among the papers chosen
     assert prompt.count("\nAbstract: ") <= chat.TOP
     assert "earlier question" in prompt and "earlier answer" in prompt
