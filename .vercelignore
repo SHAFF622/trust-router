@@ -8,6 +8,8 @@
 /data/*
 !/data/topics/
 /data/topics/*.chat.json
+# Workspace sessions are the asker's; the hosted site writes its own to /tmp.
+/data/sessions/
 bixdata/
 runs/
 .superpowers/

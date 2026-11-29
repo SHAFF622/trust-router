@@ -105,6 +105,7 @@ def test_saved_topics_are_uploaded_but_chat_history_is_not():
     assert ignored("data/topics/bpc-157.chat.json")
     assert ignored("data/world.sqlite")
     assert ignored("bixdata/x.csv")
+    assert ignored("data/sessions/20261129-000000-abcdef.json")
 
 
 def test_the_matcher_follows_gitignore_rules():
@@ -127,3 +128,7 @@ def test_hosted_function_only_bundles_what_it_imports():
 
 def test_chat_history_is_never_committed():
     assert "data/topics/*.chat.json" in (ROOT / ".gitignore").read_text().split()
+
+
+def test_workspace_sessions_are_never_committed():
+    assert "data/sessions/" in (ROOT / ".gitignore").read_text().split()
