@@ -376,6 +376,10 @@ def trace(claim: str, llm, max_depth: int = 2, family: str = "local") -> dict:
     {"paper", "quote", "verdict", "reason"}, so the caller can see why it falls
     short; both are empty when nothing relevant was found. `chain` lists PMIDs
     from the first review followed down to the primary (or the near-miss).
+
+    A paper with no abstract cannot be checked, so it costs nothing from the
+    MAX_CHECKS budget and is shown as `closest` only when no paper with an
+    abstract was read at all.
     """
     result = {"claim": claim, "primary": None, "quote": "", "chain": [], "verdict": "UNSUPPORTED",
               "is_review_only": False, "population_match": None, "quote_system": "unknown",
@@ -389,9 +393,10 @@ def trace(claim: str, llm, max_depth: int = 2, family: str = "local") -> dict:
     budget = [MAX_CHECKS]
     near: list[tuple[dict, dict, list[str]]] = []  # (paper, check, chain) for primaries that fell short
     saw_review = False
+    read_any = False  # a paper with an abstract was checked
 
     def read(papers: list[dict], chain: list[str], depth: int):
-        nonlocal saw_review
+        nonlocal saw_review, read_any
         for p in papers:
             if budget[0] <= 0:
                 return None  # out of model calls: stop the whole walk, not just this list
@@ -411,7 +416,9 @@ def trace(claim: str, llm, max_depth: int = 2, family: str = "local") -> dict:
                     if found:
                         return found
                 continue
-            budget[0] -= 1
+            if p.get("abstract"):
+                budget[0] -= 1  # check() asks the model only when there is an abstract
+                read_any = True
             res = check(claim, p, llm, family)
             if res["verdict"] == "SUPPORTED":
                 return p, res, chain + [pmid]
@@ -426,6 +433,8 @@ def trace(claim: str, llm, max_depth: int = 2, family: str = "local") -> dict:
                       population_match=res["population_match"], quote_system=res["quote_system"],
                       abstract_system=res["abstract_system"], reason=res["reason"])
         return result
+    if read_any:
+        near = [t for t in near if t[0].get("abstract")]
     if near:
         # Prefer the unclear ones (maybe true) over ones that clearly fail.
         near.sort(key=lambda t: t[1]["verdict"] != "UNCLEAR")

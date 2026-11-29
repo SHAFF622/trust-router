@@ -150,3 +150,16 @@ def test_answer_without_a_graph_is_skipped(tmp_path, monkeypatch):
     ctx, _ = _ctx(llm=FakeLLM(), family="openai")
     r = tools.TOOLS["answer"].run({"question": "Is TB-500 safe?", "compound": "TB-500"}, ctx)
     assert "no evidence graph for TB-500" in r.skipped
+
+
+def test_claim_whose_closest_paper_has_no_abstract_says_so(monkeypatch):   # G
+    def fake_trace(text, llm, family):
+        return {"claim": text, "primary": None, "quote": "", "chain": ["9"], "verdict": "UNCLEAR",
+                "is_review_only": False, "population_match": None, "quote_system": "unknown",
+                "abstract_system": "unknown", "reason": "no abstract to read",
+                "closest": {"paper": {"pmid": "9", "title": "Tendon"}, "quote": "", "verdict": "UNCLEAR",
+                            "reason": "no abstract to read"}}
+    monkeypatch.setattr(tools, "trace", fake_trace)
+    ctx, _ = _ctx(llm=FakeLLM(), family="openai")
+    r = tools.TOOLS["claim"].run({"text": "BPC-157 heals tendons in humans"}, ctx)
+    assert r.summary == "UNCLEAR: no paper with an abstract could be checked against the claim"

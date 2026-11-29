@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PREDICT_DATA = ROOT / "predict" / "data"
 UPLOADS = store.DIR / "uploads"
 LAPTOP = "needs the laptop app"
+NO_ABSTRACT = "no abstract to read"   # claims.trace's reason when the closest paper could not be read
 READ_LIMIT = 200          # papers read by a fresh build, graph.build's default
 PREDICT_TIMEOUT = 600     # seconds
 LABELS = chat.LABELS
@@ -243,6 +244,8 @@ def _claim(args: dict, ctx: Ctx) -> Result:
                            "quote": closest.get("quote")} if closest else None}
     if out["primary"]:
         summary = f"SUPPORTED by PMID {out['primary'].get('pmid')}: {out['reason'] or 'quote found'}"
+    elif closest.get("reason") == NO_ABSTRACT:
+        summary = f"{out['verdict']}: no paper with an abstract could be checked against the claim"
     elif closest:
         summary = (f"{out['verdict']}: the closest paper, PMID {closest['paper'].get('pmid')}, "
                    f"falls short ({out['reason']})")
