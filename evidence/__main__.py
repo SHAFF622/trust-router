@@ -20,7 +20,8 @@ from evidence.llm import LLM, LOCAL_MODEL, LOCAL_URL, available_families
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m evidence")
     ap.add_argument("compound")
-    ap.add_argument("--limit", type=int, default=200, help="at most this many papers")
+    ap.add_argument("--limit", type=int, default=200,
+                    help="read at most this many papers (every paper found is still grouped)")
     ap.add_argument("--out", help="where to save the JSON (default data/topics/<slug>.json)")
     ap.add_argument("--families", help="comma-separated: claude,local, or none to search and group "
                          "without reading (default: whatever is available)")
@@ -50,11 +51,20 @@ def main() -> int:
     out.write_text(json.dumps(g, indent=1, ensure_ascii=False))
 
     s = g["stats"]
-    print(f"\n{g['compound']}: {s['papers']} papers ({s['pubmed_hits']} in PubMed alone), "
+    print(f"\n{g['compound']}: {s['papers']} papers read of {s['found']} found ({s['pubmed_hits']} in PubMed alone)")
+    print(f"  {s['sample']}")
+    for name, key in (("all papers found", "hit_groups"), ("papers read", "read_groups")):
+        sg = s[key]
+        top = "; ".join(f"{t['label']} ({t['papers']})" for t in sg["top"][:3])
+        print(f"  groups over {name}: {sg['groups']}, largest holds {sg['top_group_share']}: {top}")
+    if s["retracted"]:
+        print(f"  left out as retracted: {', '.join(r['id'] for r in s['retracted'])}")
+    print(f"  {s['papers']} papers read: "
           f"{s['groups']} independent group(s) with original data, "
           f"largest group holds {s['top_group_share']} of the original-data papers")
     print(f"  human papers {s['human_papers']}, animal papers {s['animal_papers']}, "
-          f"people studied {s['human_n']}, reader agreement {s['agreement']}")
+          f"controlled human trials {s['human_trials']}, people studied {s['human_n']}, "
+          f"reader agreement {s['agreement']}")
     for grp in g["groups"][:8]:
         print(f"  group {grp['id']:3d}  {grp['papers']:3d} papers  ({grp['human']} human, "
               f"{grp['animal']} animal)  {grp['label']}")

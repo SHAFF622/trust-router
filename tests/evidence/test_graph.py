@@ -80,19 +80,29 @@ def test_one_family_reports_agreement_unavailable(monkeypatch):
     assert v == {"name": "Reader agreement unavailable", "vote": 0, "detail": "Only one model family available"}
 
 
-def test_many_groups_with_human_trials_can_reach_act_on(monkeypatch):
+HUMAN_RCT = {"population": "human", "species": "human", "study_type": "rct", "n": 60, "dose": 5,
+             "dose_unit": "mg", "route": "oral", "outcome": "less pain",
+             "quotes": {"population": "60 adults", "n": "60 adults"}}
+
+
+def three_labs(abstract="A randomized trial in 60 adults.", pub_types=("Randomized Controlled Trial",)):
     papers = []
     for i, (last, uni) in enumerate([("Smith", "Stanford University"), ("Tanaka", "University of Tokyo"),
                                      ("Müller", "University of Munich")], 1):
         papers.append({"pmid": str(i), "doi": None, "pmcid": None, "title": f"Trial {i}", "year": 2024,
-                       "journal": "J", "abstract": "A randomized trial in 60 adults.",
-                       "pub_types": ["Randomized Controlled Trial"],
+                       "journal": "J", "abstract": abstract, "pub_types": list(pub_types),
                        "authors": [{"name": last, "last": last, "initials": "J", "affiliation": f"Dept, {uni}, USA"}]})
-    use_papers(monkeypatch, papers)
-    human = {"population": "human", "species": "human", "study_type": "rct", "n": 60, "dose": 5,
-             "dose_unit": "mg", "route": "oral", "outcome": "less pain", "quotes": {}}
-    g = graph.build("X", families=["local", "claude"], llm=FakeLLM({"local": human, "claude": human}))
-    assert g["stats"]["groups"] == 3 and g["stats"]["human_n"] == 180
+    return papers
+
+
+def vote(g, *names):
+    return next(v for v in g["votes"] if v["name"] in names)
+
+
+def test_many_groups_with_human_trials_can_reach_act_on(monkeypatch):
+    use_papers(monkeypatch, three_labs())
+    g = graph.build("X", families=["local", "claude"], llm=FakeLLM({"local": HUMAN_RCT, "claude": HUMAN_RCT}))
+    assert g["stats"]["groups"] == 3 and g["stats"]["human_n"] == 180 and g["stats"]["human_trials"] == 3
     assert [v["vote"] for v in g["votes"]] == [1, 1, 1, 1]
     assert g["tier"] == "ACT_ON"
 
@@ -136,3 +146,126 @@ def test_human_n_counts_only_studies_of_people(monkeypatch):
     g = graph.build("X", families=["local"], llm=FakeLLM({"local": careless}))
     assert g["stats"]["human_papers"] == 1 and g["stats"]["human_n"] == 0
     assert any(v["name"] == "Few people studied" for v in g["votes"])
+
+
+def human_paper(pmid, abstract, last="Lee", pub_types=("Journal Article",)):
+    return {"pmid": pmid, "doi": None, "pmcid": None, "title": f"Paper {pmid}", "year": 2025, "journal": "J",
+            "abstract": abstract, "pub_types": list(pub_types),
+            "authors": [{"name": last, "last": last, "initials": "E", "affiliation": ""}]}
+
+
+def test_human_n_drops_website_counts_and_observational_studies(monkeypatch):
+    # The live misreads: a GLP-1 website survey read as 188 people, and a review read as an n=1 cohort.
+    survey = human_paper("39776466", "Websites of 188 physical locations throughout Colorado were reviewed.", "Rao")
+    review = human_paper("42937313", "Evidence is limited to one small retrospective uncontrolled case series.", "Kim")
+    pilot = human_paper("39325560", "BPC-157 10 mg was injected in 12 women with interstitial cystitis.", "Lee")
+    use_papers(monkeypatch, [survey, review, pilot])
+    readings = {
+        "39776466": {"study_type": "observational", "n": 188, "quotes": {"n": "188 physical locations throughout Colorado"}},
+        "39325560": {"study_type": "uncontrolled_trial", "n": 12, "quotes": {"n": "12 women"}},
+        "42937313": {"study_type": "observational", "n": 1, "quotes": {"n": "one small retrospective"}},
+    }
+
+    def reader(prompt):
+        pmid = next(k for k in readings if f"Paper {k}" in prompt)
+        return {"population": "human", "species": "human", "dose": None, "dose_unit": None, "route": None,
+                "outcome": None, **readings[pmid]}
+
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": reader}))
+    assert g["stats"]["human_n"] == 12
+    assert vote(g, "Few people studied", "Over 100 people studied")["vote"] == 0
+
+
+def test_n_without_a_quote_or_quoting_things_does_not_count(monkeypatch):
+    use_papers(monkeypatch, [human_paper("1", "We treated 120 patients and 300 samples.")])
+    base = {"population": "human", "species": "human", "study_type": "case_report", "dose": None,
+            "dose_unit": None, "route": None, "outcome": None}
+    for n, quotes in ((120, {}), (300, {"n": "300 samples"})):
+        g = graph.build("X", families=["local"], llm=FakeLLM({"local": {**base, "n": n, "quotes": quotes}}))
+        assert g["stats"]["human_n"] == 0
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": {**base, "n": 120, "quotes": {"n": "120 patients"}}}))
+    assert g["stats"]["human_n"] == 120
+
+
+def test_ex_vivo_human_tissue_is_not_a_human_trial(monkeypatch):
+    # 42123221: artery rings from 12 bypass patients, tested in a bath. Nobody was dosed.
+    abstract = "Residual IMA segments obtained from elective coronary artery bypass graft surgeries (n = 12) were used."
+    use_papers(monkeypatch, [human_paper("42123221", abstract, "Pehlivanoglu")])
+    rings = {"population": "human", "species": "human", "study_type": "controlled_trial", "n": 12, "dose": None,
+             "dose_unit": None, "route": None, "outcome": None,
+             "quotes": {"population": "Residual IMA segments obtained from elective coronary artery bypass "
+                                      "graft surgeries (n = 12)", "n": "n = 12"}}
+    g = graph.build("X", families=["local", "claude"], llm=FakeLLM({"local": rings, "claude": rings}))
+    assert g["stats"]["human_trials"] == 0
+    assert vote(g, "No human trial", "Human trial found")["vote"] == -1
+
+
+def test_uncontrolled_pilots_are_listed_but_earn_nothing(monkeypatch):
+    use_papers(monkeypatch, three_labs(abstract="Two adults received 10 mg in 60 adults.", pub_types=("Journal Article",)))
+    pilot = {**HUMAN_RCT, "study_type": "uncontrolled_trial"}
+    g = graph.build("X", families=["local", "claude"], llm=FakeLLM({"local": pilot, "claude": pilot}))
+    v = vote(g, "No human trial", "Human trial found")
+    assert v["vote"] == -1 and "3 uncontrolled" in v["detail"]
+
+
+def test_one_family_cannot_raise_trust_on_fields_it_read(monkeypatch):
+    use_papers(monkeypatch, three_labs())
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": HUMAN_RCT}))
+    assert g["stats"]["human_trials"] == 3 and g["stats"]["human_n"] == 180
+    for name in ("Human trial found", "Over 100 people studied"):
+        v = vote(g, name)
+        assert v["vote"] == 0
+        assert "Only one model family read the papers, so this can lower trust but not raise it." in v["detail"]
+    assert g["tier"] != "ACT_ON"
+
+
+def test_two_families_must_agree_before_a_trial_counts(monkeypatch):
+    use_papers(monkeypatch, three_labs())
+    other = {**HUMAN_RCT, "study_type": "observational", "n": 6}
+    g = graph.build("X", families=["local", "claude"], llm=FakeLLM({"local": other, "claude": HUMAN_RCT}))  # Claude is shown first
+    assert vote(g, "Human trial unconfirmed")["vote"] == 0
+    v = vote(g, "Over 100 people studied")
+    assert v["vote"] == 0 and "agree on only 0" in v["detail"]
+
+
+def test_unplaced_population_is_not_original_data(monkeypatch):
+    use_papers(monkeypatch, three_labs(pub_types=("Journal Article",)))
+    unsure = {**HUMAN_RCT, "population": None, "study_type": "other"}
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": unsure}))
+    assert g["stats"]["groups"] == 0
+    assert vote(g, "No original data")["vote"] == -1
+
+
+def test_failed_reader_is_left_out_of_compound_agreement(monkeypatch):
+    use_papers(monkeypatch, ZAGREB)
+    flaky = lambda p: None if "model 1 " in p else animal_reading(p)  # noqa: E731 - fails on one paper
+    g = graph.build("BPC-157", families=["local", "claude"],
+                    llm=FakeLLM({"local": animal_reading, "claude": flaky}))
+    failed = next(p for p in g["papers"] if p["pmid"] == "9001")
+    assert failed["extract"]["agree"]["n"] is False  # the paper itself still shows the gap
+    assert g["stats"]["agreement"] == 1.0
+    assert not any(v["name"] == "Readers disagree" for v in g["votes"])
+
+
+def test_every_hit_is_grouped_but_only_the_limit_is_read(monkeypatch):
+    others = three_labs()
+    use_papers(monkeypatch, others + ZAGREB)
+    llm = FakeLLM({"local": HUMAN_RCT})
+    g = graph.build("X", families=["local"], llm=llm, limit=3)
+    s = g["stats"]
+    assert len(llm.asked) == 3 and s["papers"] == 3 and s["found"] == 9
+    assert s["read_groups"]["groups"] == 3
+    assert s["hit_groups"]["groups"] == 4
+    assert s["hit_groups"]["top"][0] == {"label": "Sikirić P lab, University of Zagreb", "papers": 6}
+    assert s["hit_groups"]["top_group_share"] == round(6 / 9, 3)
+    assert "first 3" in s["sample"] and "All 9 papers found were grouped" in s["sample"]
+
+
+def test_retracted_papers_are_left_out_and_listed(monkeypatch):
+    papers = copy.deepcopy(ZAGREB)
+    papers[0]["pub_types"] = ["Journal Article", "Retracted Publication"]
+    use_papers(monkeypatch, papers)
+    g = graph.build("BPC-157", families=["local"], llm=FakeLLM({"local": animal_reading}))
+    assert "9001" not in {p["pmid"] for p in g["papers"]}
+    assert g["stats"]["papers"] == 5
+    assert g["stats"]["retracted"] == [{"id": "9001", "title": papers[0]["title"]}]
