@@ -333,3 +333,19 @@ def test_lab_count_takes_original_data_from_publication_types_not_the_reader(mon
 def test_a_retracted_paper_is_not_original_data():
     assert not graph._is_original({"pub_types": ["Journal Article", "Retracted Publication"]})
     assert graph._is_original({"pub_types": ["Journal Article"]})
+
+
+def test_a_read_group_takes_the_name_of_its_lab_over_every_paper(monkeypatch):
+    # Read alone, the newest Zagreb paper names its own last author; over every paper found it
+    # belongs to the Sikirić lab, and the page must call it that everywhere.
+    def paper(pmid, last):
+        return {"pmid": pmid, "doi": None, "pmcid": None, "title": f"P{pmid}", "year": 2024, "journal": "J",
+                "abstract": "Rats were given 10 µg/kg.", "pub_types": ["Journal Article"],
+                "authors": [{"name": last, "last": last, "initials": "A" if last == "Skrtic" else "P",
+                             "affiliation": "Department of Pharmacology, University of Zagreb, Croatia"}]}
+    use_papers(monkeypatch, [paper("1", "Skrtic"), paper("2", "Sikirić"), paper("3", "Sikirić")])
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": animal_reading}), limit=1)
+    want = "Sikirić P lab, University of Zagreb"
+    assert g["groups"][0]["label"] == want
+    assert g["stats"]["read_groups"]["top"][0]["label"] == want
+    assert g["stats"]["hit_groups"]["top"][0]["label"] == want

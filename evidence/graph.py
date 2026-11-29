@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -312,11 +313,37 @@ def build(compound: str, synonyms=(), families=None, limit=200, llm=None, on_ste
         p["extract"] = extracts[i]
     for fam in families:
         step(f"extract:{fam}", f"Read {len(papers)} papers ({fam})", "done")
+    retracted = [{"id": G.paper_id(p), "title": p.get("title", "")} for p in retracted]
+    return assemble(compound, synonyms, families, papers, every, retracted, hits, step)
 
+
+def _name_by_every_paper(groups: list[dict], every_groups: list[dict]) -> None:
+    """
+    Give each group of read papers the label of the group its papers fall in
+    over every paper found, so one lab has one name on the page. Joining more
+    papers only ever merges groups, so a read group sits inside one of them.
+    """
+    label = {i: g["label"] for g in every_groups for i in g["pmids"]}
+    for g in groups:
+        names = Counter(label[i] for i in g["pmids"] if i in label)
+        if names:
+            g["label"] = names.most_common(1)[0][0]
+
+
+def assemble(compound: str, synonyms: list[str], families: list[str], papers: list[dict],
+             every: list[dict], retracted: list[dict], hits: int, on_step=None) -> dict:
+    """
+    Group, vote and tier papers that have already been read (each carries
+    "extract"). `every` is every non-retracted paper found, of which `papers`
+    are the first; `retracted` is [{"id", "title"}]. No model is called.
+    """
+    step = on_step or (lambda key, label, state: None)
     step("group", "Group papers by lab", "running")
     groups = G.group(papers)
+    every_groups = G.group(every) if len(every) > len(papers) else groups
+    _name_by_every_paper(groups, every_groups)
     read_groups = _group_summary(groups, len(papers))
-    hit_groups = _group_summary(G.group(every), len(every)) if len(every) > len(papers) else read_groups
+    hit_groups = _group_summary(every_groups, len(every))
     by_id = {G.paper_id(p): p for p in papers}
     for g in groups:
         members = [by_id[i] for i in g["pmids"]]
@@ -371,6 +398,7 @@ def build(compound: str, synonyms=(), families=None, limit=200, llm=None, on_ste
             "hit_groups": hit_groups,
             "read_groups": read_groups,
             "human_trials": sum(_is_human_trial(p) for p in papers),
-            "retracted": [{"id": G.paper_id(p), "title": p.get("title", "")} for p in retracted],
+            "retracted": retracted,
         },
     }
+
