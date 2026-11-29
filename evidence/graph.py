@@ -145,7 +145,8 @@ def paper_votes(p: dict) -> list[dict]:
                           "detail": "The abstract reports human subjects, read that way by both model families."})
         else:
             why = ONE_FAMILY if not compared else "The model families did not both read it that way."
-            votes.append({"name": "Studied in people", "vote": 0, "detail": f"The abstract reports human subjects. {why}"})
+            votes.append({"name": "Studied in people", "vote": 0,
+                          "detail": f"The abstract reports human subjects. {why}"})
     elif pop in ("animal", "in_vitro"):
         votes.append({"name": "Animal or cell study", "vote": 0,
                       "detail": "Results in animals or cells often do not carry over to people."})
@@ -155,7 +156,8 @@ def paper_votes(p: dict) -> list[dict]:
     n = f.get("n")
     if _counts_people(p) and n >= 100:
         if _both_read(p["extract"], ("population", "n")):
-            votes.append({"name": "Large sample", "vote": 1, "detail": f"{n} people, a count both model families read."})
+            votes.append({"name": "Large sample", "vote": 1,
+                          "detail": f"{n} people, a count both model families read."})
         else:
             why = ONE_FAMILY if not compared else "The model families did not both read it that way."
             votes.append({"name": "Large sample", "vote": 0, "detail": f"{n} people. {why}"})
@@ -404,7 +406,6 @@ def assemble(compound: str, synonyms: list[str], families: list[str], papers: li
             "retracted": retracted,
         },
     }
-
 
 
 def retier(topic: dict, every: list[dict] | None = None) -> dict:
