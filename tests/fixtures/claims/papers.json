@@ -1,0 +1,78 @@
+{
+ "hits": [
+  {
+   "pmid": "100",
+   "doi": null,
+   "pmcid": null,
+   "title": "BPC-157 and tendon healing: a review",
+   "year": 2020,
+   "journal": "J Test",
+   "abstract": "Reviews BPC-157 effects on tendon healing in preclinical and clinical settings.",
+   "pub_types": [
+    "Review"
+   ],
+   "authors": []
+  },
+  {
+   "pmid": "101",
+   "doi": null,
+   "pmcid": null,
+   "title": "BPC-157 and gut inflammation",
+   "year": 2020,
+   "journal": "J Test",
+   "abstract": "BPC-157 reduced colitis scores in mice.",
+   "pub_types": [
+    "Journal Article"
+   ],
+   "authors": []
+  }
+ ],
+ "references": [
+  {
+   "pmid": "200",
+   "title": "BPC-157 tendon healing in patients",
+   "year": 2019,
+   "doi": null,
+   "journal": "",
+   "authors": []
+  },
+  {
+   "pmid": "201",
+   "title": "Unrelated kinase assay",
+   "year": 2010,
+   "doi": null,
+   "journal": "",
+   "authors": []
+  }
+ ],
+ "fetched": [
+  {
+   "pmid": "200",
+   "doi": null,
+   "pmcid": null,
+   "title": "BPC-157 tendon healing in patients",
+   "year": 2020,
+   "journal": "J Test",
+   "abstract": "In 40 patients with chronic tendinopathy, BPC-157 injection improved tendon healing versus placebo. Pain scores fell by half.",
+   "pub_types": [
+    "Journal Article"
+   ],
+   "authors": []
+  }
+ ],
+ "rat_hits": [
+  {
+   "pmid": "300",
+   "doi": null,
+   "pmcid": null,
+   "title": "BPC-157 and Achilles tendon healing in rats",
+   "year": 2020,
+   "journal": "J Test",
+   "abstract": "Wistar rats with transected Achilles tendon were given BPC-157. Tendon healing improved in rats given BPC-157. No human data were collected.",
+   "pub_types": [
+    "Journal Article"
+   ],
+   "authors": []
+  }
+ ]
+}
