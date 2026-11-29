@@ -344,3 +344,41 @@ def test_unknown_quote_takes_earlier_sentence_system_not_next(offline, monkeypat
     llm = FakeLLM({"Gastric pentadecapeptide": {"verdict": "SUPPORTED", "quote": BPC_RECOVERY, "reason": "x"}})
     out = T.trace("BPC-157 accelerates tendon healing in rats", llm)
     assert out["verdict"] == "SUPPORTED" and out["quote_system"] == "animal_in_vivo"
+
+
+# --- papers with no abstract (G) ------------------------------------------------
+
+UNCLEAR = {"verdict": "UNCLEAR", "quote": "", "reason": "too thin to tell"}
+
+
+def test_no_abstract_papers_do_not_use_the_check_budget(monkeypatch):
+    bare = [_paper(str(i), abstract="") for i in range(10, 14)]
+    read = _paper("20")
+    _graph(monkeypatch, bare + [read], {})
+    monkeypatch.setattr(T, "search", lambda compound, **kw: bare + [read])
+    monkeypatch.setattr(T, "MAX_CHECKS", 1)
+    llm = FakeLLM({"BPC-157 tendon healing 20": SUPPORT})
+    out = T.trace("BPC-157 heals tendons in humans", llm)
+    assert out["primary"]["pmid"] == "20" and len(llm.asked) == 1
+
+
+def test_a_paper_with_an_abstract_beats_one_without_as_closest(monkeypatch):
+    # The bare paper's title matches the claim best, so it is ranked and reached first.
+    bare = _paper("10", abstract="", title="BPC-157 heals tendons: tendon healing in humans")
+    read = _paper("20")
+    _graph(monkeypatch, [bare, read], {})
+    monkeypatch.setattr(T, "search", lambda compound, **kw: [bare, read])
+    out = T.trace("BPC-157 heals tendons in humans", FakeLLM({"BPC-157 tendon healing 20": UNCLEAR}))
+    assert out["closest"]["paper"]["pmid"] == "20" and out["reason"] == "too thin to tell"
+
+
+def test_no_abstract_paper_is_closest_only_when_nothing_else_was_read(monkeypatch):
+    bare, read = _paper("10", abstract=""), _paper("20")
+    _graph(monkeypatch, [bare, read], {})
+    monkeypatch.setattr(T, "search", lambda compound, **kw: [bare, read])
+    # The paper with an abstract was read and clearly fails: the unread one is not shown as closest.
+    out = T.trace("BPC-157 heals tendons in humans", FakeLLM({}))
+    assert out["closest"] is None and out["reason"] == "no primary study backs the claim"
+    monkeypatch.setattr(T, "search", lambda compound, **kw: [bare])
+    out = T.trace("BPC-157 heals tendons in humans", FakeLLM({}))
+    assert out["closest"]["paper"]["pmid"] == "10" and out["closest"]["reason"] == "no abstract to read"

@@ -26,3 +26,6 @@ data/topics/*.chat.json
 
 # The world model, built up locally by runs (knowledge.py)
 data/world.sqlite*
+
+# Workspace sessions: the asker's questions and the run log, kept local
+data/sessions/
