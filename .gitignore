@@ -21,5 +21,8 @@ data/*_protein.pdb
 # Paper cache written by the copied paper search
 vendor/data_cache/
 
+# Chat history about a saved peptide graph: the asker's questions, kept local
+data/topics/*.chat.json
+
 # The world model, built up locally by runs (knowledge.py)
 data/world.sqlite*

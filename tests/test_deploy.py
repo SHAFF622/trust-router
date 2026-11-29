@@ -123,3 +123,7 @@ def test_hosted_function_only_bundles_what_it_imports():
     # The hosted site never builds a graph, so it never reaches router.py, the skills or root llm.py.
     for unused in ("router.py", "llm.py", "skills/**"):
         assert unused not in globs
+
+
+def test_chat_history_is_never_committed():
+    assert "data/topics/*.chat.json" in (ROOT / ".gitignore").read_text().split()

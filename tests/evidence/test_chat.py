@@ -176,10 +176,12 @@ def test_ask_saves_both_turns_atomically(tmp_path):
     dirs = _tmp_topic(tmp_path)
     llm, _ = llm_saying(f"Twelve patients [PMID:{PILOT}].")
     got = topics.ask("bpc-157", "interstitial cystitis?", llm, "local", folder=tmp_path, read_dirs=dirs)
-    saved = topics.load("bpc-157", dirs)
-    assert [t["role"] for t in saved["chat"]] == ["user", "assistant"]
-    assert saved["chat"][1]["cited"] == [PILOT] and saved["chat"][1]["model"] == got["model"]
-    assert saved["papers"] == BPC["papers"]
+    history = topics.load_chat("bpc-157", dirs)
+    assert [t["role"] for t in history] == ["user", "assistant"] and got["chat"] == history
+    assert history[1]["cited"] == [PILOT] and history[1]["model"] == got["model"]
+    # The history sits beside the graph, in bpc-157.chat.json; the graph file is untouched.
+    assert (tmp_path / "bpc-157.chat.json").exists()
+    assert "chat" not in topics.load("bpc-157", dirs) and topics.load("bpc-157", dirs)["papers"] == BPC["papers"]
     assert not list(tmp_path.glob(".*.tmp"))
 
 
@@ -198,7 +200,7 @@ def test_two_questions_at_once_both_kept(tmp_path):
     [t.start() for t in threads]
     [t.join() for t in threads]
     assert not errors
-    assert len(topics.load("bpc-157", dirs)["chat"]) == 12
+    assert len(topics.load_chat("bpc-157", dirs)) == 12
 
 
 def test_ask_refuses_an_empty_question_and_a_missing_topic(tmp_path):
@@ -284,7 +286,7 @@ def test_get_topic_refuses_a_path_outside_the_folder(app_mod):
 def test_chat_endpoint_answers_and_appends_history(app_mod, tmp_path):
     got = call(app_mod, "POST", "/api/topic/bpc-157/chat", {"question": "interstitial cystitis?"})
     assert got["cited"] == [PILOT] and got["model"].endswith("(local)")
-    assert len(topics.load("bpc-157", (tmp_path,))["chat"]) == 2
+    assert len(topics.load_chat("bpc-157", (tmp_path,))) == 2 and len(got["chat"]) == 2
     assert "error" in call(app_mod, "POST", "/api/topic/bpc-157/chat", {"question": ""})
     assert "error" in call(app_mod, "POST", "/api/topic/..%2Fx/chat", {"question": "q"})
 
@@ -422,8 +424,9 @@ def test_hosted_api_body_checks_and_status_codes(app_mod, monkeypatch):
 
 def test_rebuild_searches_again_and_keeps_the_safety_record_and_chat(app_mod, monkeypatch, tmp_path):
     from evidence import graph
-    old = {**BPC, "safety": {"summary": {"reported": ["kept"]}}, "chat": [{"role": "user", "content": "hi"}]}
+    old = {**BPC, "safety": {"summary": {"reported": ["kept"]}}}
     topics.save("bpc-157", old, tmp_path)
+    topics.save_chat("bpc-157", [{"role": "user", "content": "hi"}], tmp_path)
     asked = {}
 
     def build(compound, llm=None, on_step=None, fresh=False):
@@ -435,4 +438,26 @@ def test_rebuild_searches_again_and_keeps_the_safety_record_and_chat(app_mod, mo
     app_mod.build_topic("BPC-157", "bpc-157")
     assert asked == {"fresh": True}
     saved = topics.load("bpc-157", (tmp_path,))
-    assert saved["tier"] == "SET_ASIDE" and saved["safety"] == old["safety"] and saved["chat"] == old["chat"]
+    assert saved["tier"] == "SET_ASIDE" and saved["safety"] == old["safety"] and "chat" not in saved
+    assert topics.load_chat("bpc-157", (tmp_path,)) == [{"role": "user", "content": "hi"}]
+
+
+def test_chat_kept_in_an_old_topic_file_moves_out_on_first_load(tmp_path):
+    turns = [{"role": "user", "content": "old"}, {"role": "assistant", "content": "answer", "cited": []}]
+    (tmp_path / "bpc-157.json").write_text(json.dumps({**BPC, "chat": turns}))   # as the old code saved it
+    t = topics.load("bpc-157", (tmp_path,))
+    assert "chat" not in t and "chat" not in json.loads((tmp_path / "bpc-157.json").read_text())
+    assert topics.load_chat("bpc-157", (tmp_path,)) == turns
+    assert [x["slug"] for x in topics.listing((tmp_path,))] == ["bpc-157"]   # the .chat.json is not a topic
+
+
+def test_local_get_merges_the_history_and_hosted_get_never_shows_it(app_mod, monkeypatch, tmp_path):
+    turns = [{"role": "user", "content": "private question"}]
+    topics.save_chat("bpc-157", turns, tmp_path)
+    assert app_mod.topic_get("/api/topic/bpc-157")[1]["chat"] == turns
+    monkeypatch.setenv("VERCEL", "1")
+    code, out = app_mod.topic_get("/api/topic/bpc-157")
+    assert code == 200 and "chat" not in out
+    # Only the password holder's POST gets the history back.
+    code, out = app_mod.topic_post("/api/topic/bpc-157/chat", {"question": "interstitial cystitis?"})
+    assert code == 200 and out["chat"][0] == turns[0] and len(out["chat"]) == 3

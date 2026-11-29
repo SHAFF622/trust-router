@@ -640,10 +640,9 @@ def build_topic(compound: str, slug: str) -> None:
                       "spend": round(llm.spend, 4), "at": time.strftime("%Y-%m-%d %H:%M")}
         with topics.LOCK:
             old = topics.load(slug) or {}
-            for kept in ("safety", "chat"):   # fetched or asked before; a rebuild does not redo them
-                if old.get(kept):
-                    g[kept] = old[kept]
-            topics.save(slug, g)
+            if old.get("safety"):
+                g["safety"] = old["safety"]   # fetched before; a rebuild does not fetch it again
+            topics.save(slug, g)   # the chat lives in its own file and is left as it is
         with LOCK:
             STATE["topic"].update(status="done", summary=topic_summary(g))
     except Exception as e:  # noqa: BLE001 - show the failure on the page
@@ -662,10 +661,14 @@ def topic_get(path: str) -> tuple[int, dict]:
     topic = topics.load(slug)
     if topic is None:
         return 404, {"error": "There is no saved graph for this compound yet.", "missing": True}
-    if not os.environ.get("VERCEL"):   # a hosted request must not go out to FDA and PubMed; show what is saved
-        topic = topics.with_safety(slug, topic, safety.record)
+    if os.environ.get("VERCEL"):
+        # A hosted request must not go out to FDA and PubMed, and this GET is public: the chat
+        # history goes only to the password holder, in the reply to their question.
+        show_topic(slug, topic)
+        return 200, {**topic, "slug": slug}
+    topic = topics.with_safety(slug, topic, safety.record)
     show_topic(slug, topic)
-    return 200, {**topic, "slug": slug}
+    return 200, {**topic, "slug": slug, "chat": topics.load_chat(slug)}
 
 
 def topic_post(path: str, body) -> tuple[int, dict]:
