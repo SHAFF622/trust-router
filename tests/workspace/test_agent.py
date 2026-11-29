@@ -501,3 +501,12 @@ def test_a_follow_up_that_names_no_compound_uses_the_earlier_one(ws):
     assert f"<earlier>{Q}</earlier>" in [pr for f, sy, pr in llm.asked if sy == agent.PLANNER_SYSTEM][0]
     assert turn["plan"]["source"] == "fallback" and _states(turn)["safety"] == "done"
     assert turn["answer"]["cited"] == [PMID]
+
+
+def test_the_answer_notes_are_written_from_the_answer_itself(ws):
+    # Written from "Answered citing 6 papers" alone, a live note said six papers reported harms they did not.
+    llm = _llm()
+    _run(store.new_session(Q), llm=llm)
+    notes = [p for f, sy, p in llm.asked if sy == agent.NOTE_SYSTEM]
+    assert f"<answer>Only animal studies show tendon healing [PMID:{PMID}].</answer>" in notes[-1]
+    assert all("<answer>" not in p for p in notes[:-1])
