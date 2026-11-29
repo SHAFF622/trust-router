@@ -90,17 +90,23 @@ def _start_fix(state: dict, i: int, claim: str) -> threading.Thread:
     return t
 
 
-async def _read_body(receive) -> dict:
+async def _read_body(receive) -> tuple[dict, int, str]:
+    """(the JSON object sent, 0, "") or ({}, the HTTP status to answer with, why)."""
     body = b""
     while True:
         msg = await receive()
         body += msg.get("body", b"")
+        if len(body) > core.MAX_BODY:
+            return {}, 413, "The request is too large."
         if not msg.get("more_body"):
             break
     try:
-        return json.loads(body or b"{}")
-    except json.JSONDecodeError:
-        return {}
+        data = json.loads(body or b"{}")
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return {}, 400, "The request body must be a JSON object."
+    return data, 0, ""
 
 
 async def _reply(send, status: int, data: dict) -> None:
@@ -141,11 +147,14 @@ async def app(scope, receive, send):
         return
     path, method = scope.get("path", ""), scope.get("method", "")
     if method == "GET" and (path == "/api/topics" or path.startswith("/api/topic/")):
-        return await _reply(send, 200, await asyncio.to_thread(core.topic_get, path))
+        status, out = await asyncio.to_thread(core.topic_get, path)
+        return await _reply(send, status, out)
     if method != "POST" or not path.startswith("/api/live/"):
         return await _reply(send, 404, {"error": "Not found."})
     headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
-    body = await _read_body(receive)
+    body, bad, why = await _read_body(receive)
+    if bad:
+        return await _reply(send, bad, {"error": why})
 
     problem = _setup_problem()
     if problem:
@@ -156,7 +165,8 @@ async def app(scope, receive, send):
     # A chat answer: one short model call, no run lock. Only /chat: a build (POST /api/topic)
     # takes minutes and is for the laptop app, never the hosted site.
     if path.startswith("/api/live/topic/") and path.endswith("/chat"):
-        return await _reply(send, 200, await asyncio.to_thread(core.topic_post, path[len("/api/live"):], body))
+        status, out = await asyncio.to_thread(core.topic_post, "/api" + path[len("/api/live"):], body)
+        return await _reply(send, status, out)
     route = path.rsplit("/", 1)[-1]
     if route == "check":
         return await _reply(send, 200, {"ok": True})

@@ -12,7 +12,7 @@
   },
   "routes": [
     {
-      "src": "/(app\\.py|knowledge\\.py|explain\\.py|router\\.py|llm\\.py|requirements\\.txt|vendor/.*|evidence/.*|safety/.*|data/topics/.*|api/index\\.py|vercel\\.json)",
+      "src": "/(app\\.py|knowledge\\.py|explain\\.py|router\\.py|llm\\.py|requirements\\.txt|vendor/.*|evidence/.*|safety/.*|skills/.*|data/topics/.*|api/index\\.py|vercel\\.json)",
       "status": 404
     },
     {

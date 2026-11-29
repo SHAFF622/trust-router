@@ -122,13 +122,13 @@ def with_safety(s: str, topic: dict, record, folder: Path | None = None) -> dict
 
 
 def ask(s: str, question: str, llm, family: str, folder: Path | None = None,
-        read_dirs: tuple[Path, ...] | None = None) -> dict:
+        read_dirs: tuple[Path, ...] | None = None, fallback: str | None = None) -> dict:
     """
     Answer a question about topic `s` and add both turns to its history.
 
     The model call happens outside the lock; only reading and writing the file
     is inside it, and the file is read again there so a turn saved meanwhile
-    is kept.
+    is kept. `fallback` is the family to retry on once if `family` raises.
     """
     question = (question or "").strip()[:MAX_QUESTION]
     if not question:
@@ -136,7 +136,7 @@ def ask(s: str, question: str, llm, family: str, folder: Path | None = None,
     topic = load(s, read_dirs)
     if topic is None:
         raise LookupError("There is no saved graph for this compound.")
-    got = chat.answer(topic, topic.get("chat") or [], question, llm, family=family)
+    got = chat.answer(topic, topic.get("chat") or [], question, llm, family=family, fallback=fallback)
     now = time.time()
     turns = [{"role": "user", "content": question, "at": now},
              {"role": "assistant", "content": got["answer"], "cited": got["cited"],

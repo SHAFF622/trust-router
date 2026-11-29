@@ -553,6 +553,7 @@ def fix_claim(i: int, claim: str, cap: float) -> None:
 
 # ---- The Peptide tab --------------------------------------------------------
 
+MAX_BODY = 64 * 1024   # bytes of request body either server will read
 CHAT_CAP = 0.5   # dollars of Claude per chat answer, at most
 _family_seen = (0.0, None)   # (when, family): asking the local server every question is slow
 
@@ -562,6 +563,8 @@ def chat_family() -> str | None:
     global _family_seen
     if os.environ.get("ANTHROPIC_API_KEY"):
         return "claude"
+    if os.environ.get("VERCEL"):
+        return None   # a hosted server has no local model to ask
     when, fam = _family_seen
     if time.time() - when > 30:
         fam = "local" if "local" in available_families() else None
@@ -642,50 +645,61 @@ def build_topic(compound: str, slug: str) -> None:
             STATE["topic"].update(status="error", error=f"{e.__class__.__name__}: {e}")
 
 
-def topic_get(path: str) -> dict:
-    """GET /api/topics and GET /api/topic/<slug>."""
+def topic_get(path: str) -> tuple[int, dict]:
+    """GET /api/topics and GET /api/topic/<slug>, as (HTTP status, body)."""
     if path == "/api/topics":
-        return {"topics": topics.listing()}
+        return 200, {"topics": topics.listing()}
     slug = path[len("/api/topic/"):]
     if not topics.valid_slug(slug):
-        return {"error": "That is not a topic name."}
+        return 400, {"error": "That is not a topic name."}
     topic = topics.load(slug)
     if topic is None:
-        return {"error": "There is no saved graph for this compound yet.", "missing": True}
-    topic = topics.with_safety(slug, topic, safety.record)
+        return 404, {"error": "There is no saved graph for this compound yet.", "missing": True}
+    if not os.environ.get("VERCEL"):   # a hosted request must not go out to FDA and PubMed; show what is saved
+        topic = topics.with_safety(slug, topic, safety.record)
     show_topic(slug, topic)
-    return {**topic, "slug": slug}
+    return 200, {**topic, "slug": slug}
 
 
-def topic_post(path: str, body: dict) -> dict:
+def topic_post(path: str, body) -> tuple[int, dict]:
     """POST /api/topic {compound} starts a build; POST /api/topic/<slug>/chat {question} answers one."""
+    if not isinstance(body, dict):
+        return 400, {"error": "The request body must be a JSON object."}
     if path == "/api/topic":
         try:
             slug = topics.slug(str(body.get("compound") or ""))
         except ValueError as e:
-            return {"error": str(e)}
+            return 400, {"error": str(e)}
         with LOCK:
             if (STATE.get("topic") or {}).get("status") == "running":
-                return {"error": "A compound is being built. Wait until it stops."}
+                return 409, {"error": "A compound is being built. Wait until it stops."}
             compound = str(body["compound"]).strip()
             STATE["topic"] = {"status": "running", "compound": compound, "slug": slug,
                               "started": time.time(), "saved": False, "steps": [], "error": "",
                               "summary": None}
         threading.Thread(target=build_topic, args=(compound, slug), daemon=True).start()
-        return {"ok": True, "slug": slug}
+        return 200, {"ok": True, "slug": slug}
     m = re.fullmatch(r"/api/topic/([^/]+)/chat", path)
     if not m or not topics.valid_slug(m.group(1)):
-        return {"error": "That is not a topic name."}
+        return 400, {"error": "That is not a topic name."}
     family = chat_family()
     if family is None:
-        return {"error": "No model is available to answer. Start the local model or set ANTHROPIC_API_KEY."}
+        if os.environ.get("VERCEL"):
+            return 503, {"error": "Chat needs ANTHROPIC_API_KEY. The site owner must set it."}
+        return 503, {"error": "No model is available to answer. Start the local model or set ANTHROPIC_API_KEY."}
+    # If Claude fails, the local model gets one try; the answer says which one answered.
+    fallback = "local" if family == "claude" and not os.environ.get("VERCEL") \
+        and "local" in available_families() else None
     try:
-        return topics.ask(m.group(1), str(body.get("question") or ""), LLM(cap=CHAT_CAP), family)
-    except (ValueError, LookupError) as e:
-        return {"error": str(e)}
+        return 200, topics.ask(m.group(1), str(body.get("question") or ""), LLM(cap=CHAT_CAP), family,
+                               fallback=fallback)
+    except ValueError as e:
+        return 400, {"error": str(e)}
+    except LookupError as e:
+        return 404, {"error": str(e)}
     except Exception as e:  # noqa: BLE001 - say what failed rather than drop the connection
         traceback.print_exc()
-        return {"error": f"The answer failed: {e.__class__.__name__}: {e}"}
+        return 502, {"error": f"The answer failed: {e.__class__.__name__}: {e}"}
 
 
 def page(name: str = "app.html") -> str:
@@ -700,8 +714,8 @@ def page(name: str = "app.html") -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _send(self, body: bytes, ctype: str) -> None:
-        self.send_response(200)
+    def _send(self, body: bytes, ctype: str, status: int = 200) -> None:
+        self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -719,7 +733,8 @@ class Handler(BaseHTTPRequestHandler):
                                     "Click Run the panel again.")
                 self._send(json.dumps(out).encode(), "application/json")
         elif path == "/api/topics" or path.startswith("/api/topic/"):
-            self._send(json.dumps(topic_get(path)).encode(), "application/json")
+            status, out = topic_get(path)
+            self._send(json.dumps(out).encode(), "application/json", status)
         elif path == "/source.js":
             self._send(page("source.js").encode(), "text/javascript; charset=utf-8")
         elif path == "/brain":
@@ -727,13 +742,39 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send(page().encode(), "text/html; charset=utf-8")
 
+    def _same_origin(self) -> bool:
+        """A browser page on another site can POST here too; only this app's own pages may."""
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        origin = self.headers.get("Origin")
+        return ctype == "application/json" and (
+            origin is None or origin in (f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"))
+
     def do_POST(self):
         path = urlparse(self.path).path
-        n = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(n) or b"{}")
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            n = -1
+        if not 0 <= n <= MAX_BODY:
+            self.close_connection = True   # the body is not read, so the connection cannot be reused
+            return self._send(json.dumps({"error": "The request is too large." if n > 0
+                                          else "Bad Content-Length."}).encode(),
+                              "application/json", 413 if n > 0 else 400)
+        raw = self.rfile.read(n)
+        is_topic = path == "/api/topic" or path.startswith("/api/topic/")
+        if is_topic and not self._same_origin():
+            return self._send(b'{"error": "Not allowed from here."}', "application/json", 403)
+        try:
+            body = json.loads(raw or b"{}")
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            return self._send(json.dumps({"error": "The request body must be a JSON object."}).encode(),
+                              "application/json", 400)
         reply = lambda d: self._send(json.dumps(d).encode(), "application/json")
-        if path == "/api/topic" or path.startswith("/api/topic/"):
-            return reply(topic_post(path, body))
+        if is_topic:
+            status, out = topic_post(path, body)
+            return self._send(json.dumps(out).encode(), "application/json", status)
         if path in ("/api/fix", "/api/dismiss"):
             i = int(body.get("i", -1))
             if not 0 <= i < len(STATE["trace"]["lanes"]):

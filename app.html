@@ -55,7 +55,7 @@ label{color:var(--muted);font-size:.85rem}
 input[type=number]{width:72px;background:var(--raised);color:var(--ink);
 border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:var(--mono)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
-.chip{background:var(--raised);border:1px solid var(--line);color:var(--muted);
+.chip{font:inherit;background:var(--raised);border:1px solid var(--line);color:var(--muted);
 border-radius:999px;padding:6px 13px;font-size:.81rem;cursor:pointer}
 .chip:hover{border-color:var(--accent);color:var(--ink)}
 .stat{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.84rem;margin-top:10px}
@@ -297,8 +297,8 @@ span.cite{color:var(--muted)}
       <button class="ghost" id="rebuild" title="Search PubMed and Europe PMC again and read the papers. This takes minutes.">Rebuild from PubMed</button>
     </div>
     <div class="chips" id="tchips"></div>
-    <p class="sub" id="tstatus" style="margin-top:9px"></p>
-    <p class="err" id="terr"></p>
+    <p class="sub" id="tstatus" style="margin-top:9px" role="status" aria-live="polite"></p>
+    <p class="err" id="terr" role="alert"></p>
     <div class="steps" id="tsteps" hidden></div>
   </section>
 
@@ -311,10 +311,10 @@ span.cite{color:var(--muted)}
   <p class="label">Ask about this compound</p>
   <h2 style="margin:4px 0 0" id="chattitle">Chat</h2>
   <p class="desc" id="chatdesc">Open a compound first. Then ask about it here.</p>
-  <div class="thread" id="thread"></div>
-  <textarea id="ask" placeholder="Example: How many people has it been tested in?" disabled></textarea>
+  <div class="thread" id="thread" role="status" aria-live="polite"></div>
+  <textarea id="ask" aria-label="Your question about this compound" placeholder="Example: How many people has it been tested in?" disabled></textarea>
   <div class="row"><button id="send" disabled>Ask</button><span class="sub" id="chatnote" style="margin:0"></span></div>
-  <p class="err" id="chaterr"></p>
+  <p class="err" id="chaterr" role="alert"></p>
 </section>
 </div>
 
@@ -330,7 +330,7 @@ const $ = id => document.getElementById(id);
 const LABEL = {ACT_ON:"Act on it", CHECK:"Check first", SET_ASIDE:"Set aside"};
 const TONE = {ACT_ON:"var(--go)", CHECK:"var(--warn)", SET_ASIDE:"var(--stop)"};
 const SOFT = {ACT_ON:"#0A2E33", CHECK:"#2E2208", SET_ASIDE:"#2E0E10"};
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => s == null ? "" : String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 $("chips").innerHTML = EXAMPLES.map(e =>
   `<span class="chip">${esc(e.length > 58 ? e.slice(0,56)+"…" : e)}</span>`).join("");
@@ -922,9 +922,10 @@ let TOPIC = null, PSORT = 1, ASKING = false, BUILDING = null;
 const TIER_RANK = {ACT_ON:0, CHECK:1, SET_ASIDE:2};
 const UNCOVERED = "The papers in this topic don't cover that.";
 const pct = x => Math.round(x * 100) + "%";
+const dash = v => v == null ? "—" : esc(v);   // a figure the server did not send shows as a dash
 const pubmed = id => `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(id)}/`;
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
-const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
+const plural = (n, one, many) => `${esc(n)} ${n === 1 ? one : (many || one + "s")}`;
 
 function setMode(m){
   $("panelwrap").hidden = m !== "panel";
@@ -939,8 +940,8 @@ $("modes").addEventListener("click", e => { const b = e.target.closest("button")
 async function loadTopics(){
   try {
     const list = (await TR.topics()).topics || [];
-    $("tchips").innerHTML = list.map(t => `<span class="chip" data-c="${esc(t.compound)}">${esc(t.compound)}${
-      t.tier ? " &middot; " + LABEL[t.tier] : ""}</span>`).join("");
+    $("tchips").innerHTML = list.map(t => `<button type="button" class="chip" data-c="${esc(t.compound)}">${esc(t.compound)}${
+      t.tier ? " &middot; " + esc(LABEL[t.tier] || t.tier) : ""}</button>`).join("");
     [...$("tchips").children].forEach(c => c.onclick = () => { $("compound").value = c.dataset.c; openTopic(c.dataset.c); });
   } catch (e) { /* the list is a shortcut; typing a name still works */ }
 }
@@ -993,12 +994,12 @@ function headline(s){
   const total = s.hit_groups ? s.found : s.papers;
   const out = [];
   if (top && hg.top_group_share != null)
-    out.push(`${pct(hg.top_group_share)} of all ${total} papers come from one lab (${top.label}).`);
+    out.push(`${pct(hg.top_group_share)} of all ${total ?? "—"} papers come from one lab (${top.label}).`);
   out.push(`${plural(s.human_trials || 0, "controlled trial")} in people.`);
   return out.join(" ");
 }
 
-function num(value, label){ return `<div class="num"><b>${esc(value)}</b><span>${label}</span></div>`; }
+function num(value, label){ return `<div class="num"><b>${dash(value)}</b><span>${label}</span></div>`; }
 
 function popText(f){
   return {human:"people", animal:"animals", in_vitro:"cells or tissue", review:"review", other:"other"}[f] || f;
@@ -1035,8 +1036,8 @@ function safetyHtml(g){
 }
 
 function groupRow(g){
-  return `<div class="grp"><span class="gid">${g.id}</span><span class="gl">${esc(g.label)}</span>
-    <span class="gc">${plural(g.papers, "paper")} &middot; ${g.human} people &middot; ${g.animal} animal</span></div>`;
+  return `<div class="grp"><span class="gid">${esc(g.id)}</span><span class="gl">${esc(g.label)}</span>
+    <span class="gc">${plural(g.papers, "paper")} &middot; ${esc(g.human)} people &middot; ${esc(g.animal)} animal</span></div>`;
 }
 
 function papersTable(g){
@@ -1047,7 +1048,7 @@ function papersTable(g){
       <th><button id="psort" title="Sort by verdict">Verdict ${PSORT > 0 ? "↓" : "↑"}</button></th>
       <th>Paper</th><th>Studied in</th><th>n</th><th>Dose</th><th>Route</th><th>Lab group</th></tr></thead><tbody>
     ${rows.map(p => `<tr>
-      <td><span class="pill p-${p.tier}">${LABEL[p.tier] || p.tier}</span></td>
+      <td><span class="pill p-${esc(p.tier)}">${esc(LABEL[p.tier] || p.tier)}</span></td>
       <td><a href="${pubmed(p.pmid)}" target="_blank" rel="noopener">${esc(p.title)}</a>
         <span class="pm">${esc(p.journal || "")} ${esc(p.year || "")} &middot; PMID ${esc(p.pmid)}</span></td>
       <td data-k="Studied in">${field(p, "population", popText)}${
@@ -1055,7 +1056,7 @@ function papersTable(g){
       <td data-k="n">${field(p, "n")}</td>
       <td data-k="Dose">${doseText(p)}</td>
       <td data-k="Route">${field(p, "route", v => String(v).replace(/_/g, " "))}</td>
-      <td data-k="Lab">${p.group ? `${p.group} &middot; ${esc(trunc(label[p.group] || "", 48))}` : '<span class="nr">not grouped</span>'}</td>
+      <td data-k="Lab">${p.group ? `${esc(p.group)} &middot; ${esc(trunc(label[p.group] || "", 48))}` : '<span class="nr">not grouped</span>'}</td>
     </tr>`).join("")}</tbody></table>`;
 }
 
@@ -1064,12 +1065,12 @@ function drawTopic(){
   const groups = g.groups || [];
   $("tbody").innerHTML = `
   <section>
-    <div class="verdict"><span class="pill p-${g.tier}">${LABEL[g.tier] || g.tier}</span>
-      <span class="trust">trust ${g.trust}</span>
+    <div class="verdict"><span class="pill p-${esc(g.tier)}">${esc(LABEL[g.tier] || g.tier)}</span>
+      <span class="trust">trust ${esc(g.trust)}</span>
       <span class="sub" style="margin:0">for ${esc(g.compound)} as a whole</span></div>
     <p class="headline">${esc(headline(s))}</p>
     <div class="nums">
-      ${num(s.found ?? s.papers, `papers found (${s.pubmed_hits} in PubMed)`)}
+      ${num(s.found ?? s.papers, `papers found (${dash(s.pubmed_hits)} in PubMed)`)}
       ${num(s.papers, "read by a model")}
       ${num(s.groups, "independent labs with original data, in the papers read")}
       ${hg.groups != null ? num(hg.groups, "labs over all papers found") : ""}
@@ -1096,9 +1097,9 @@ function drawTopic(){
   </section>
 
   <section><h2>Independent labs</h2>
-    ${top ? `<p class="sub">Over all ${s.found} papers found there are ${hg.groups} labs. The largest,
-      ${esc(top.label)}, wrote ${top.papers} of them (${pct(hg.top_group_share)}).</p>` : ""}
-    <p class="sub">The ${s.papers} papers read come from ${plural(groups.length, "lab")}, largest first:</p>
+    ${top ? `<p class="sub">Over all ${dash(s.found)} papers found there are ${dash(hg.groups)} labs. The largest,
+      ${esc(top.label)}, wrote ${dash(top.papers)} of them (${esc(pct(hg.top_group_share))}).</p>` : ""}
+    <p class="sub">The ${dash(s.papers)} papers read come from ${plural(groups.length, "lab")}, largest first:</p>
     ${groups.slice(0, 8).map(groupRow).join("")}
     ${groups.length > 8 ? `<details class="more"><summary>Show the other ${groups.length - 8} labs</summary>
       ${groups.slice(8).map(groupRow).join("")}</details>` : ""}
@@ -1119,17 +1120,18 @@ function wireSort(){
 // ---- the chat about one compound ----
 function withCites(text){
   return esc(text).replace(/\n/g, "<br>")
-    .replace(/\[PMID:(\d+)\]/g, (_, id) => `<a class="cite" href="${pubmed(id)}" target="_blank" rel="noopener">PMID ${id}</a>`)
+    .replace(/\[PMID:(\d+)\]/g, (_, id) => `<a class="cite" href="${pubmed(id)}" target="_blank" rel="noopener">PMID ${esc(id)}</a>`)
     .replace(/\[summary\]/gi, '<span class="cite" title="A number counted by code from this graph">summary</span>');
 }
 function msgHtml(t){
   if (t.role === "user") return `<div class="msg you">${esc(t.content)}</div>`;
   const by = Object.fromEntries(((TOPIC && TOPIC.papers) || []).map(p => [p.pmid, p]));
   const cited = t.cited || [];
+  const fromSummary = !cited.length && /\[\s*summary\s*\]/i.test(t.content || "");
   return `<div class="msg bot${cited.length ? "" : " none"}">${withCites(t.content)}
     ${cited.length ? `<ol>${cited.map(id => `<li><a href="${pubmed(id)}" target="_blank" rel="noopener">${
       esc(trunc((by[id] || {}).title || "PMID " + id, 90))}</a></li>`).join("")}</ol>` : ""}
-    <div class="who">Answered by ${esc(t.model || "a model")}${cited.length ? "" : " · cites no paper"}</div></div>`;
+    <div class="who">Answered by ${esc(t.model || "a model")}${cited.length ? "" : fromSummary ? " · from the summary counts" : " · cites no paper"}</div></div>`;
 }
 function drawChat(){
   const on = !!TOPIC;
