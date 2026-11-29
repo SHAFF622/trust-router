@@ -1,0 +1,64 @@
+{
+  "benchmark": "BixBench, 296 questions",
+  "average_accuracy": 0.321,
+  "checks": {
+    "abstain": {
+      "name": "Did not back out",
+      "trust_side": {
+        "n": 35,
+        "accuracy": 0.486,
+        "vs_average": 0.165
+      },
+      "doubt_side": {
+        "n": 188,
+        "accuracy": 0.277,
+        "vs_average": -0.044
+      },
+      "no_opinion": {
+        "n": 73,
+        "accuracy": 0.356,
+        "vs_average": 0.035
+      },
+      "decided_tier": 82
+    },
+    "agree": {
+      "name": "Two models agree",
+      "trust_side": {
+        "n": 131,
+        "accuracy": 0.412,
+        "vs_average": 0.091
+      },
+      "doubt_side": {
+        "n": 165,
+        "accuracy": 0.248,
+        "vs_average": -0.072
+      },
+      "no_opinion": {
+        "n": 0,
+        "accuracy": null,
+        "vs_average": null
+      },
+      "decided_tier": 61
+    },
+    "difficulty": {
+      "name": "Others find it easy",
+      "trust_side": {
+        "n": 16,
+        "accuracy": 0.875,
+        "vs_average": 0.554
+      },
+      "doubt_side": {
+        "n": 179,
+        "accuracy": 0.207,
+        "vs_average": -0.114
+      },
+      "no_opinion": {
+        "n": 0,
+        "accuracy": null,
+        "vs_average": null
+      },
+      "decided_tier": 67
+    }
+  },
+  "how_to_read": "accuracy is the share of answers that were right when the check voted that way; vs_average is that minus the overall accuracy. A useful trust side is well above average; a useful doubt side is well below it."
+}

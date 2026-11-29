@@ -82,6 +82,7 @@
   <span><i style="background:#2A7F8F"></i>Papers</span>
   <span><i style="background:#D8F3EA"></i>World model</span>
   <span><i style="background:#5B7F85"></i>Plain code</span>
+  <span><i style="background:transparent;box-shadow:0 0 0 1.5px #E9D8A6"></i>Decided the tier</span>
   <span><i style="background:#AE2012"></i>Problem</span>
   <span><i style="background:#EE9B00"></i>Uses a problem</span>
   <span><i style="background:#94D2BD;box-shadow:0 0 0 2px #001219,0 0 0 3px #F2EBDA"></i>Corrected by you</span>
@@ -150,7 +151,8 @@ function build(s){
       const done=st.state!=='running';
       const N=add({key:`f${i}-${st.key}`,lvl:2,role,x:Math.cos(sa)*SR,y:Math.sin(sa)*SR,r:5,
         label:st.label,sub:st.detail||'',t:rel(st.started),doneT:done?rel(st.at):Infinity,
-        caught:st.vote===-1&&(st.key==='lit'||st.key==='critic'),info:{kind:'step',st,ln,i}},F);
+        caught:st.vote===-1&&(st.key==='lit'||st.key==='critic'),decisive:(ln.decisive||[]).includes(st.key),
+        info:{kind:'step',st,ln,i}},F);
       if(F.err&&st.key==='route')N.dep=true;
       if(fixed&&!ln.problem&&st.key==='route')N.fixedT=N.doneT;
       // the deepest level: what this step was shown, and what it said
@@ -250,6 +252,7 @@ function frame(ts){
       hg.addColorStop(0,`rgba(187,62,3,${.55*blink+.15})`);hg.addColorStop(.5,`rgba(174,32,18,${.35*blink})`);hg.addColorStop(1,'rgba(155,34,38,0)');
       ctx.fillStyle=hg;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();}
     ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    if(n.decisive&&disp(n.doneT)<=sim){ctx.strokeStyle=COL.router;ctx.lineWidth=1.4;ctx.setLineDash([2,2]);ctx.beginPath();ctx.arc(x,y,r+4.5,0,7);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=Math.max(.4,zoom*.5);}
     if(n.caught&&disp(n.doneT)<=sim){ctx.strokeStyle=RED;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r+2,0,7);ctx.stroke();ctx.lineWidth=Math.max(.4,zoom*.5);}
     if(n.fixedT!=null&&disp(n.fixedT)<=sim){ctx.strokeStyle='#F2EBDA';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,r+2.5,0,7);ctx.stroke();ctx.lineWidth=Math.max(.4,zoom*.5);}
     if(sel&&sel.key===n.key){ctx.strokeStyle='#F2EBDA';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(x,y,r+6,0,7);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=Math.max(.4,zoom*.5);}
@@ -333,6 +336,7 @@ function openPanel(n){
   if(I.kind==='question'){
     h=`<h3>The question</h3><div class="who">Asked of the panel</div>${box('',esc(I.text))}
       ${box('This run',`${G.lanes.length} findings · ${S.calls||0} AI calls · $${(S.spend||0).toFixed(2)} spent`)}
+      ${S.telemetry?box('How the team worked',teamText(S.telemetry)):''}
       ${G.problems?box('',`The checks found a problem in ${G.problems} finding${G.problems>1?'s':''}. This answer uses ${G.problems>1?'those findings':'that finding'}, so the answer can be wrong. Look for the red dots.`,'warn'):''}`;
   } else if(I.kind==='shared'){
     h=`<h3>${esc(I.n.label)}</h3><div class="who">${esc(I.n.agent)}</div>${box('',esc(I.n.detail||'This step runs one time, before the checks. All later steps use its result.'))}`;
@@ -357,12 +361,23 @@ function openPanel(n){
       ${st.detail?box('Result',esc(st.detail),n.caught?'err':''):''}
       ${st.why?box('Reason',esc(st.why)):''}
       ${st.saw?box('What it saw',esc(st.saw)):''}
+      ${n.decisive?box('This check decided the tier',esc(I.ln.decided_by||'')):''}
       ${n.caught?box('','This check found the problem. Click the red finding to correct it.','err'):''}
       ${n.dep?box('','This verdict uses a finding that failed a check.','warn'):''}`;
   } else if(I.kind==='finding'){
     h=findingPanel(n,I.ln,I.i);
   }
   pb.innerHTML=h;panel.classList.add('open');wire(I);
+}
+// The run's telemetry in plain words: who did the work, repeated work, cost, and which checks decided.
+function teamText(t){
+  const roles=Object.entries(t.calls_by_role||{}).map(([r,n])=>`${r} ${n}`).join(' · ')||'none';
+  const names={papers:'papers check',critic:'critic',measurable:'measurable check'};
+  const dec=Object.entries(t.decided_by||{}).map(([c,n])=>`${names[c]||c} ${n}`).join(' · ')||'no single check';
+  return `AI calls by role: ${esc(roles)}<br>Findings that repeat another: ${t.repeated_findings} of ${t.findings}`+
+    `<br>Paper searches: ${t.searches_made} made, ${t.searches_skipped} skipped`+
+    `<br>Cost per finding kept: ${t.cost_per_kept_finding==null?'none kept':'$'+t.cost_per_kept_finding.toFixed(3)}`+
+    `<br>Which check decided the tiers: ${esc(dec)}`;
 }
 function findingPanel(n,ln,i){
   const steps=Object.fromEntries((ln.steps||[]).map(s=>[s.key,s]));

@@ -60,6 +60,7 @@ try:
 except Exception:  # noqa: BLE001 - papers are optional
     LIT = None
 import knowledge  # noqa: E402
+import explain  # noqa: E402
 
 
 class Budget(RuntimeError):
@@ -113,35 +114,35 @@ def route(finding: str, lit_verdict: str, critic_verdict: str) -> dict:
     votes = []
     lv = lit_verdict.upper()
     if lv.startswith("SUPPORTED"):
-        votes.append({"n": "Published work supports it", "v": 1, "d": lit_verdict[:140]})
+        votes.append({"c": "papers", "n": "Published work supports it", "v": 1, "d": lit_verdict[:140]})
     elif lv.startswith("UNSUPPORTED"):
-        votes.append({"n": "Published work contradicts it", "v": -1, "d": lit_verdict[:140]})
+        votes.append({"c": "papers", "n": "Published work contradicts it", "v": -1, "d": lit_verdict[:140]})
     else:
-        votes.append({"n": "No published work either way", "v": -1,
+        votes.append({"c": "papers", "n": "No published work either way", "v": -1,
                       "d": lit_verdict[:140] or "The papers do not address this."})
 
     if critic_verdict.upper().lstrip().startswith("SHAKY"):
-        votes.append({"n": "Reviewer calls it shaky", "v": -1, "d": critic_verdict[:140]})
+        votes.append({"c": "critic", "n": "Reviewer calls it shaky", "v": -1, "d": critic_verdict[:140]})
     else:
-        votes.append({"n": "Reviewer finds it sound", "v": 1, "d": critic_verdict[:140]})
+        votes.append({"c": "critic", "n": "Reviewer finds it sound", "v": 1, "d": critic_verdict[:140]})
 
     if TESTABLE.search(finding):
-        votes.append({"n": "States something measurable", "v": 1,
+        votes.append({"c": "measurable", "n": "States something measurable", "v": 1,
                       "d": "Names a direction or quantity an experiment could settle."})
     else:
-        votes.append({"n": "Nothing measurable stated", "v": -1,
+        votes.append({"c": "measurable", "n": "Nothing measurable stated", "v": -1,
                       "d": "No direction or quantity, so no experiment settles it."})
 
     score = sum(v["v"] for v in votes)
-    doubts = sum(1 for v in votes if v["v"] < 0)
-    tier = ("ACT_ON" if doubts == 0 and score >= 2
-            else "SET_ASIDE" if doubts >= 2 else "CHECK")
+    tier = explain.swarm_tier(votes)
+    cfs = explain.counterfactuals(votes)
     return {"tier": tier, "trust": round(max(0, min(1, .5 + score / 6)), 2),
-            "votes": votes}
+            "votes": votes, "decided_by": explain.decided_by(votes),
+            "decisive": [v["c"] for v, cf in zip(votes, cfs) if cf["decisive"]]}
 
 
 def one_task(c: Client, question: str, task: str, record: list[dict], world=None,
-             run_id: str = "", established: str = "") -> dict:
+             run_id: str = "", established: str = "", tel: "explain.Telemetry | None" = None) -> dict:
     """
     One parallel task: do the work, find the evidence, judge it, route it.
 
@@ -151,8 +152,11 @@ def one_task(c: Client, question: str, task: str, record: list[dict], world=None
     what its finding names, and searches only when nothing is.
     """
     context = established or "\n".join(f"- {r['finding']}" for r in record[-6:]) or "(nothing yet)"
+    tel = tel or explain.Telemetry()
+    analyst, librarian, critic = (tel.wrap(c.ask, "analyst"), tel.wrap(c.ask, "librarian"),
+                                  tel.wrap(c.ask, "critic"))
 
-    finding = c.ask(ANALYST, (
+    finding = analyst(ANALYST, (
         f"Research question: {question}\n\n"
         f"Already established:\n{context}\n\n"
         f"Your task: {task}\n\n"
@@ -164,12 +168,14 @@ def one_task(c: Client, question: str, task: str, record: list[dict], world=None
     known = knowledge.known_about(world, finding) if world is not None else []
     if world is not None and len(known) >= 2:
         passages = knowledge.evidence_for(finding, known, None, LIT)   # already known: no search
+        tel.skipped()
     elif LIT is not None:
         try:
             searched = True
+            tel.searched(finding)
             lib = LIT.library(finding, extra=12, shelf=False, general=True)
             if world is not None:
-                learned = knowledge.learn(world, lib, c.ask, LIBRARIAN)
+                learned = knowledge.learn(world, lib, librarian, LIBRARIAN)
                 known = knowledge.known_about(world, finding)
                 passages = knowledge.evidence_for(finding, known, lib, LIT)
             else:
@@ -179,13 +185,16 @@ def one_task(c: Client, question: str, task: str, record: list[dict], world=None
         except Exception:  # noqa: BLE001 - carry on without papers
             pass
 
-    lit = c.ask(LIBRARIAN, (
+    # Verifiers stay blind to each other: the librarian and the critic each see the finding and the
+    # evidence, never the other's vote. Sharing helps explorers (s³); between verifiers it lets one
+    # model's mistake become both votes. tests/test_explain.py checks this.
+    lit = librarian(LIBRARIAN, (
         "Does published work support this statement? Reply SUPPORTED, "
         "UNSUPPORTED or UNCLEAR, a dash, then under 20 words.\n\n"
         f"Statement: {finding}\n\nPassages:\n{passages or '(none found)'}"
     ), max_tokens=120)
 
-    crit = c.ask(CRITIC, (
+    crit = critic(CRITIC, (
         "Judge a proposed research finding. You do not know if it is true. "
         "Judge only whether it is specific enough to test and whether the "
         "passages support it. Reply SOUND or SHAKY, a dash, under 20 words.\n\n"
@@ -235,6 +244,8 @@ def run(question: str, cycles: int, width: int, cap: float, gate: bool, use_worl
     world = knowledge.open_world() if use_world else None
     run_id = f"loop-{time.strftime('%Y%m%d-%H%M%S')}-{'gated' if gate else 'ungated'}-{uuid.uuid4().hex[:4]}"
     kept_ids: set[str] = set()
+    tel = explain.Telemetry()
+    orchestrator = tel.wrap(c.ask, "orchestrator")
     print(f"World model: {'on, ' + str(knowledge.db_path()) if world is not None else 'off'}")
 
     for cycle in range(1, cycles + 1):
@@ -242,7 +253,7 @@ def run(question: str, cycles: int, width: int, cap: float, gate: bool, use_worl
                        else "\n".join(f"- {r['finding']}" for r in record[-8:])) or "(nothing yet)"
         print(f"\n── Cycle {cycle} " + "─" * 46)
 
-        tasks = lines_of(c.ask(ORCHESTRATOR, (
+        tasks = lines_of(orchestrator(ORCHESTRATOR, (
             f"Research question: {question}\n\n"
             f"Established so far:\n{established}\n\n"
             f"Propose {width} next steps that would each add something new. "
@@ -253,7 +264,7 @@ def run(question: str, cycles: int, width: int, cap: float, gate: bool, use_worl
         try:
             with ThreadPoolExecutor(max_workers=min(width, 6)) as pool:
                 results = list(pool.map(lambda t: one_task(c, question, t, record, world, run_id,
-                                                           established if world is not None else ""), tasks))
+                                                           established if world is not None else "", tel), tasks))
         except Budget as e:
             print(f"   stopped: {e}")
             break
@@ -282,7 +293,7 @@ def run(question: str, cycles: int, width: int, cap: float, gate: bool, use_worl
     answer = ""
     if record:
         try:
-            answer = c.ask(ORCHESTRATOR, (
+            answer = orchestrator(ORCHESTRATOR, (
                 f"Research question: {question}\n\n"
                 "Findings that survived checking:\n"
                 + ((established_from(world, run_id, kept_ids) if world is not None else "")
@@ -297,6 +308,9 @@ def run(question: str, cycles: int, width: int, cap: float, gate: bool, use_worl
            "cycles": history, "record": record, "dropped": dropped, "answer": answer,
            "calls": c.calls, "spend": round(c.spent, 4),
            "world_stats": world.stats().model_dump() if world is not None else None}
+    every = record + dropped
+    out["telemetry"] = tel.report(findings=[r["finding"] for r in every], kept=len(record), spend=c.spent,
+                                  tiers=[r["tier"] for r in every], decisive=[r.get("decisive", []) for r in every])
     path = HERE / f"loop_{'gated' if gate else 'ungated'}{'' if world is not None else '_noworld'}.json"
     path.write_text(json.dumps(out, indent=2))
 

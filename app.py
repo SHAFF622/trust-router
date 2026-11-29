@@ -63,6 +63,7 @@ try:
 except Exception:  # noqa: BLE001 - the app still works without papers
     LIT = None
 import knowledge  # noqa: E402 - the world model (Quorum's), optional
+import explain  # noqa: E402 - which check decided each tier, and swarm telemetry
 
 try:
     WORLD = knowledge.open_world()
@@ -224,6 +225,17 @@ class Client:
         return text.strip()
 
 
+class _Counted:
+    """The model client, with each call counted under the role that made it (for the telemetry)."""
+
+    def __init__(self, client, tel):
+        self.client, self.tel = client, tel
+        self.roles = {ANALYST: "analyst", LIBRARIAN: "librarian", CRITIC: "critic"}
+
+    def ask(self, model: str, prompt: str, max_tokens: int = 900) -> str:
+        return self.tel.wrap(self.client.ask, self.roles.get(model, "other"))(model, prompt, max_tokens)
+
+
 def cycle_node(cycle: int, key: str, label: str, agent: str, state: str,
                detail: str = "") -> None:
     """A step in one round of the loop, for the map to draw."""
@@ -263,6 +275,9 @@ def check_claim(c: "Client", i: int, claim: str, passages: str) -> None:
     known = knowledge.known_about(WORLD, claim) if WORLD is not None else []
     own = knowledge.evidence_for(claim, known, LIB, LIT, chars=3000) if (known or LIB) else ""
     passages = own or passages
+    # Verifiers stay blind to each other: the librarian and the critic each see the finding and the
+    # evidence, never the other's vote. Sharing helps explorers (s³); between verifiers it lets one
+    # model's mistake become both votes. tests/test_explain.py checks this.
     step(f"Librarian: checking finding {i} against the papers")
     lane_step(i-1, "lit", "Papers check",
               f"Librarian · {LIBRARIAN}", "running")
@@ -287,22 +302,22 @@ def check_claim(c: "Client", i: int, claim: str, passages: str) -> None:
 
     votes = []
     if second.upper().startswith("SUPPORTED"):
-        votes.append({"n": "The papers support it", "v": 1, "d": second[:120]})
+        votes.append({"c": "papers", "n": "The papers support it", "v": 1, "d": second[:120]})
     elif second.upper().startswith("UNSUPPORTED"):
-        votes.append({"n": "The papers contradict it", "v": -1, "d": second[:120]})
+        votes.append({"c": "papers", "n": "The papers contradict it", "v": -1, "d": second[:120]})
     else:
-        votes.append({"n": "The papers are unclear", "v": 0, "d": second[:120]})
+        votes.append({"c": "papers", "n": "The papers are unclear", "v": 0, "d": second[:120]})
 
     if review.upper().lstrip().startswith("SHAKY"):
-        votes.append({"n": "The critic rejects it", "v": -1, "d": review[:120]})
+        votes.append({"c": "critic", "n": "The critic rejects it", "v": -1, "d": review[:120]})
     else:
-        votes.append({"n": "The critic accepts it", "v": 1, "d": review[:120]})
+        votes.append({"c": "critic", "n": "The critic accepts it", "v": 1, "d": review[:120]})
 
     # Is it specific enough that an experiment could settle it?
     testable = any(w in claim.lower() for w in
                    ("increase", "decrease", "higher", "lower", "%", "more", "less",
                     "correlat", "predict", "associat", "reduce", "greater"))
-    votes.append({"n": "It states something measurable" if testable
+    votes.append({"c": "measurable", "n": "It states something measurable" if testable
                   else "It states nothing measurable",
                   "v": 1 if testable else -1,
                   "d": "It names a direction or an amount that a test can check."
@@ -328,8 +343,11 @@ def check_claim(c: "Client", i: int, claim: str, passages: str) -> None:
 
     score = sum(v["v"] for v in votes)
     doubts = sum(1 for v in votes if v["v"] < 0)
-    tier = ("ACT_ON" if doubts == 0 and score >= 2
-            else "SET_ASIDE" if doubts >= 2 else "CHECK")
+    tier = explain.swarm_tier(votes)
+    # Which check decided it: the tier again with each check removed, and with each saying the opposite.
+    cfs = explain.counterfactuals(votes)
+    decided = explain.decided_by(votes)
+    decisive = [v["c"] for v, cf in zip(votes, cfs) if cf["decisive"]]
     trust = round(max(0, min(1, .5 + score / 6)), 2)
     rule = ("no doubts, and a score of 2 or more" if tier == "ACT_ON"
             else "2 or more doubts" if tier == "SET_ASIDE"
@@ -338,11 +356,14 @@ def check_claim(c: "Client", i: int, claim: str, passages: str) -> None:
               f"Score {score:+d} from {len(votes)} checks. {doubts} doubt"
               f"{'' if doubts == 1 else 's'}.", None,
               why=f"Verdict: {LABELS[tier]}. The rule for this verdict is {rule}. "
-                  f"An AI model does not choose the verdict.",
+                  f"An AI model does not choose the verdict. {decided}",
               saw="only the 3 checks above")
     ln = lane(i-1, "")
     with LOCK:
         ln["world"] = [f.id for f in known]  # the world-model findings this finding was judged against
+        # The lane steps of the checks that decided the tier, for the brain view to mark.
+        ln["decisive"] = [{"papers": "lit", "critic": "critic", "measurable": "testable"}[c] for c in decisive]
+        ln["decided_by"] = decided
         ln["tier"], ln["trust"] = tier, trust
         ln["problem"] = any(v["v"] < 0 for v in votes[:2])  # papers or reviewer object
         ln["votes"] = votes
@@ -367,8 +388,10 @@ def run(question: str, cap: float) -> None:
                           "question": question, "steps": [],
                           "claims": [], "papers": [], "lit_stats": {}, "spend": 0.0, "calls": 0,
                           "error": "", "trace": {"shared": [], "lanes": []},
-                          "run_id": f"app-{time.strftime('%Y%m%d-%H%M%S')}", "world": None})
-        c = Client(cap)
+                          "run_id": f"app-{time.strftime('%Y%m%d-%H%M%S')}", "world": None,
+                          "telemetry": None})
+        tel = explain.Telemetry()
+        c = _Counted(Client(cap), tel)
         global PASSAGES, LIB
         PASSAGES, LIB = "", {}
 
@@ -379,6 +402,7 @@ def run(question: str, cap: float) -> None:
             step("Librarian: searching the papers")
             try:
                 lib = LIT.library(question, extra=12, shelf=False, general=True)
+                tel.searched(question)
                 with LOCK:
                     # Keep what the panel shows: how well each paper matched,
                     # whether the full text was read, and the best passage.
@@ -461,6 +485,17 @@ def run(question: str, cap: float) -> None:
         with ThreadPoolExecutor(max_workers=max(1, min(6, len(claims)))) as pool:
             list(pool.map(lambda ic: check_claim(c, ic[0], ic[1], passages), enumerate(claims, 1)))
 
+        # How the swarm worked, not just what it answered: calls by role, repeated findings,
+        # cost per kept finding, and which checks decided the tiers.
+        with LOCK:
+            done_claims = [x for x in STATE["claims"] if x]
+            lanes = STATE["trace"]["lanes"]
+            STATE["telemetry"] = tel.report(
+                findings=[x["text"] for x in done_claims],
+                kept=sum(1 for x in done_claims if x["tier"] != "SET_ASIDE"),
+                spend=STATE["spend"], tiers=[x["tier"] for x in done_claims],
+                decisive=[[{"lit": "papers", "testable": "measurable"}.get(k, k) for k in ln.get("decisive", [])]
+                          for ln in lanes if ln.get("claim")])
         step("Done", done=True)
         with LOCK:
             STATE["status"] = "done"
