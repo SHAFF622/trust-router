@@ -108,3 +108,41 @@ def test_only_score_files_open_the_gold():
         if py.name.startswith("score"):
             continue
         assert "bpc157_gold" not in py.read_text(), f"{py} mentions the gold file"
+
+
+def test_inverse_purity_and_pairwise_f1():
+    r = S.score(graph(), GOLD)
+    # Zagreb's two papers are split over both groups, so each lab's best group holds 1 of its papers: 2 of 3.
+    assert r["group_inverse_purity"] == pytest.approx(2 / 3, abs=1e-3)
+    # Pairs: (1,2) same lab, split (miss); (1,3) grouped, different labs (false join); (2,3) neither. F1 = 0.
+    assert r["group_pairwise_f1"] == 0.0
+
+
+def test_singleton_groups_do_not_score_perfectly():
+    g = graph()
+    g["groups"] = [{"id": i, "pmids": [p]} for i, p in enumerate(["1", "2", "3"], 1)]
+    r = S.score(g, GOLD)
+    assert r["group_purity"] == 1.0  # purity alone rewards splitting everything
+    assert r["group_inverse_purity"] == pytest.approx(2 / 3, abs=1e-3)
+    assert r["group_pairwise_f1"] == 0.0
+
+
+def test_model_read_scores_leave_out_papers_settled_by_metadata():
+    g = graph()
+    for p in g["papers"]:
+        p.update(pub_types=["Journal Article"], abstract="Some abstract.")
+    g["papers"][2]["pub_types"] = ["Review"]  # paper 3: settled without a model
+    r = S.score(g, GOLD)
+    m = r["model_read"]
+    assert m["papers"] == 2
+    # Papers 1 and 2: 12 fields, all right except paper 2's n.
+    assert m["overall_acc"] == pytest.approx(11 / 12, abs=1e-3)
+    assert m["per_field"]["n"] == 0.5
+    assert m["null_baseline_acc"] == pytest.approx(3 / 12, abs=1e-3)
+    assert r["overall_acc"] != m["overall_acc"]
+
+
+def test_gold_tissue_paper_follows_referee_meaning():
+    # Artery rings from bypass patients: nobody was dosed, so not "human" and no n of people.
+    row = next(r for r in json.loads(S.GOLD.read_text())["papers"] if r["pmid"] == "42123221")
+    assert row["population"] == "in_vitro" and row["n"] is None

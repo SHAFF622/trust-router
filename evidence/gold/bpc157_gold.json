@@ -72,17 +72,14 @@
   },
   {
    "pmid": "42123221",
-   "population": [
-    "in_vitro",
-    "human"
-   ],
+   "population": "in_vitro",
    "species": "human",
-   "n": 12,
+   "n": null,
    "dose": 0.01,
    "dose_unit": "mg/mL",
    "route": null,
    "lab": "Pehlivanoglu B, Hacettepe University",
-   "note": "Artery rings from 12 bypass patients, tested ex vivo; nobody was dosed."
+   "note": "Artery rings from 12 bypass patients, tested ex vivo; nobody was dosed. in_vitro only and n null, because 'human' and n=12 would feed the human-trial and people-studied referees, and no person was given the compound."
   },
   {
    "pmid": "41832718",
