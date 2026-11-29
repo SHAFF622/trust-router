@@ -88,3 +88,44 @@ def test_papers_without_authors_or_pmid_are_their_own_groups():
 
 def test_empty_input():
     assert G.group([]) == []
+
+
+def key(aff):
+    return G.institution(aff)[0]
+
+
+def test_university_of_science_and_technology_keeps_its_city():
+    tianjin = key("College of Bioengineering, Tianjin University of Science & Technology, No. 29, 13 Main Street")
+    assert tianjin == "tianjin university of science and technology"
+    assert tianjin != key("Hong Kong University of Science and Technology, Clear Water Bay, Hong Kong")
+    assert key("University of Science and Technology, Beijing, China") != key(
+        "University of Science and Technology, Hanoi, Vietnam")
+
+
+def test_medical_university_is_not_the_city_university():
+    gdansk = key("Department of Inorganic Chemistry, Faculty of Pharmacy, Medical University of Gdansk, 80-416 Gdansk")
+    assert gdansk == "medical university of gdansk"
+    assert gdansk != key("Department of Biochemistry, Medical University of Warsaw, 1 Banacha Str., Warsaw")
+    assert gdansk != key("Faculty of Chemistry, University of Gdansk, Gdansk, Poland")
+
+
+def test_generic_hospital_names_keep_their_city():
+    assert key("Department of Surgery, University Hospital, Basel, Switzerland") != key(
+        "Department of Surgery, University Hospital, Zurich, Switzerland")
+    assert key("University Hospital Basel, Basel") == "university hospital basel"
+    assert key("Institute of Pharmacology, Polish Academy of Sciences, Krakow") != key(
+        "Institute of Pharmacology, Heidelberg University, Heidelberg")
+    assert key("University Hospital") == ""  # no city to tell it apart, so no institution edge
+
+
+def test_spelling_variants_of_one_university_match():
+    assert key("Zagreb University, Croatia") == key(ZAGREB) == "university of zagreb"
+    assert key("Case Western Reserve University School of Medicine, Cleveland, OH, USA.") == key(
+        "School of Medicine, Case Western Reserve University, Cleveland, OH, USA.") == "case western reserve university"
+    assert key("Medicinski fakultet, Sveučilište u Zagrebu, Šalata 3, Zagreb") == "university of zagreb"
+
+
+def test_different_cities_hospitals_do_not_merge_labs():
+    papers = [P("1", A("Meier", "H", "University Hospital, Basel, Switzerland")),
+              P("2", A("Keller", "R", "University Hospital, Zurich, Switzerland"))]
+    assert len(G.group(papers)) == 2

@@ -20,7 +20,22 @@ from collections import Counter
 
 COLLECTIVE = re.compile(r"\b(group|consortium|investigators|collaborat\w*|committee|network)\b", re.I)
 # In order of preference: "College of Dental Medicine, X University" is X University.
-INSTITUTION = [re.compile(w, re.I) for w in (r"univ", r"institut", r"hospital", r"college")]
+# Matched against the accent-free text, so "Sveučilište" is "sveuciliste".
+INSTITUTION = [re.compile(w) for w in (r"univ|sveucilist", r"institut", r"hospital", r"college")]
+# Institution names written in another language, mapped to the English key.
+ALIASES = {"sveuciliste u zagrebu": "university of zagreb"}
+# A faculty or department named in front of its university: "medical faculty
+# university of zagreb" is the University of Zagreb. "Medical University of
+# Gdansk" has no such word in front, so it stays a university of its own.
+FACULTY_PREFIX = re.compile(r"^.*\b(faculty|school|department|dept|division|college)\b.*?\s(?=university of\b)")
+# And one named after it: "case western reserve university school of medicine".
+FACULTY_SUFFIX = re.compile(r"^(.+?\buniversity)\s+(school|faculty|college|medical (school|center|centre))\b.*$")
+# Words that name a kind of place, not which one. A key made only of these
+# ("university hospital", "institute of pharmacology") would join every city's
+# hospital, so the next part of the address (usually the city) is added.
+GENERIC = {"university", "hospital", "hospitals", "general", "institute", "of", "for", "the", "and", "in",
+           "pharmacology", "medical", "medicine", "center", "centre", "college", "clinic", "clinical",
+           "school", "science", "sciences", "technology", "research", "national", "health", "faculty"}
 
 
 def _plain(s: str) -> str:
@@ -49,19 +64,34 @@ def person(a: dict) -> str | None:
     return f"{last} {initial}" if last and initial else None
 
 
+def _institution_key(part: str) -> str:
+    key = _plain(part).replace("&", " and ")
+    key = re.sub(r"[^a-z0-9 ]", " ", key)
+    key = re.sub(r"\s+", " ", key).strip()
+    key = ALIASES.get(key, key)
+    key = FACULTY_PREFIX.sub("", key)
+    key = FACULTY_SUFFIX.sub(r"\1", key)
+    return re.sub(r"^(\w+) university$", r"university of \1", key)  # "zagreb university"
+
+
 def institution(affiliation: str) -> tuple[str, str]:
     """
     (key, display) for the first university/institute/hospital/college named
     in one affiliation, or ("", "") if none. Departments, streets and postcodes
-    are dropped by taking only that one comma-separated part.
+    are dropped by taking only that one comma-separated part. A name that says
+    only what kind of place it is gets the next part (the city) added to its
+    key; with no next part it is not used, so it never joins two cities.
     """
     parts = [x.strip().rstrip(".") for x in (affiliation or "").split(";")[0].split(",")]
     for pattern in INSTITUTION:
-        for part in parts:
-            if pattern.search(part):
-                key = _plain(part)
-                key = re.sub(r"^.*?\b(?=university of\b)", "", key)  # "medical faculty university of zagreb"
-                key = re.sub(r"[^a-z0-9 ]", "", key).strip()
+        for i, part in enumerate(parts):
+            if pattern.search(_plain(part)):
+                key = _institution_key(part)
+                if key and set(key.split()) <= GENERIC:
+                    rest = next((_institution_key(x) for x in parts[i + 1:] if _institution_key(x)), "")
+                    if not rest:
+                        return "", ""
+                    key = f"{key} {rest}"
                 # Some records run the whole address together with no commas; keep the label short.
                 display = part if len(part) <= 70 else part[:70].rsplit(" ", 1)[0] + "…"
                 return key, display
