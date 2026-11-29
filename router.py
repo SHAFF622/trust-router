@@ -107,7 +107,7 @@ def load_runs() -> dict:
     return questions
 
 
-def referees(q: dict, difficulty: dict) -> list[dict]:
+def referees(q: dict, difficulty: dict, use_difficulty: bool = False) -> list[dict]:
     """
     Each referee looks at one thing and votes. None of them sees the right answer.
 
@@ -142,8 +142,13 @@ def referees(q: dict, difficulty: dict) -> list[dict]:
 
     # 3. How hard is this question for everyone else? Computed leaving out the
     #    run being judged, so a question is never scored using its own answer.
-    d = difficulty.get(q["qid"], 0.5)
-    if d >= 0.75:
+    #    Off by default: it is still built from other runs' right answers, so
+    #    it reads the answer key and cannot exist for a new question. Kept
+    #    behind --with-difficulty only to compare against the old number.
+    d = difficulty.get(q["qid"], 0.5) if use_difficulty else None
+    if d is None:
+        pass
+    elif d >= 0.75:
         out.append({"name": "Others find this question easy", "vote": 1,
                     "detail": f"Answered correctly in {d:.0%} of other runs."})
     elif d <= 0.25:
@@ -208,6 +213,9 @@ def main() -> int:
     ap.add_argument("--llm", action="store_true", help="add a Claude referee (spends money)")
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--limit", type=int, default=0, help="only the first N questions")
+    ap.add_argument("--with-difficulty", action="store_true",
+                    help="add the 'others find this easy' referee. It reads the answer "
+                         "key, so the result is not honest; for comparison only")
     args = ap.parse_args()
 
     questions = load_runs()
@@ -242,7 +250,7 @@ def main() -> int:
     rows = []
     for qid in qids:
         q = questions[qid]
-        votes = referees(q, difficulty)
+        votes = referees(q, difficulty, args.with_difficulty)
         tier, trust = decide(votes)
         truth = q["runs"].get("gpt-4o_forced", {})
         rows.append({
@@ -290,9 +298,11 @@ def main() -> int:
         "lift": (best["accuracy"] / overall) if overall else 0,
         "p_value": p_value,
         "used_llm_referee": args.llm,
+        "used_difficulty": args.with_difficulty,
         "rows": rows,
     }
-    OUT.write_text(json.dumps(report, indent=2))
+    out = OUT.with_name("results_with_difficulty.json") if args.with_difficulty else OUT
+    out.write_text(json.dumps(report, indent=2))
 
     print(f"\nOverall accuracy: {overall:.1%}")
     print(f"{'tier':12s} {'n':>5s} {'coverage':>9s} {'accuracy':>9s}")
@@ -301,7 +311,7 @@ def main() -> int:
         print(f"{name:12s} {t['n']:5d} {t['coverage']:8.0%} {t['accuracy']:8.1%}")
     print(f"\nTop tier is {report['lift']:.1f}x the overall rate.")
     print(f"Chance of doing this well at random: {p_value:.1%}")
-    print(f"\nWrote {OUT}")
+    print(f"\nWrote {out}")
     return 0
 
 

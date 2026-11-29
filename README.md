@@ -20,13 +20,22 @@ bioinformatics questions:
 
 | Tier | Coverage | Accuracy |
 | --- | --- | --- |
-| Act on it | 8% | **69.6%** |
-| Check first | 30% | 47.7% |
-| Set aside | 62% | 20.0% |
+| Act on it | 9% | **59.3%** |
+| Check first | 50% | 34.0% |
+| Set aside | 41% | 23.8% |
 | **Agent alone** | 100% | **32.1%** |
 
-2.2x lift on the top tier. Random sorting never matched it in 2,000 shuffles.
-The most-trusted 5% runs at 93%.
+1.8x lift on the top tier. Random sorting did as well 0.3% of the time in
+2,000 shuffles. The most-trusted 5% runs at 60%. The top tier is 27 answers,
+so read 59% as "somewhere around 40–75%".
+
+**An earlier version of this table said 2.2x (69.6%).** That run included a
+signal, "others find this question easy", built from other runs' right
+answers. It left out the run being judged, but it still came from the answer
+key, and it cannot exist for a new question. It is now off by default
+(`python router.py --with-difficulty` reproduces the old number into
+`results_with_difficulty.json`). The 1.8x above uses only signals that would
+exist for a question nobody has answered yet.
 
 ## The finding that cost us a result
 

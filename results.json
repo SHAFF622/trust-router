@@ -3,115 +3,115 @@
   "overall_accuracy": 0.32094594594594594,
   "tiers": {
     "ACT_ON": {
-      "n": 23,
-      "coverage": 0.0777027027027027,
-      "accuracy": 0.6956521739130435
+      "n": 27,
+      "coverage": 0.09121621621621621,
+      "accuracy": 0.5925925925925926
     },
     "CHECK": {
-      "n": 88,
-      "coverage": 0.2972972972972973,
-      "accuracy": 0.4772727272727273
+      "n": 147,
+      "coverage": 0.4966216216216216,
+      "accuracy": 0.3401360544217687
     },
     "SET_ASIDE": {
-      "n": 185,
-      "coverage": 0.625,
-      "accuracy": 0.2
+      "n": 122,
+      "coverage": 0.41216216216216217,
+      "accuracy": 0.23770491803278687
     }
   },
   "curve": [
     {
       "coverage": 0.05,
-      "accuracy": 0.9333333333333333,
+      "accuracy": 0.6,
       "n": 15
     },
     {
       "coverage": 0.1,
-      "accuracy": 0.6333333333333333,
+      "accuracy": 0.5666666666666667,
       "n": 30
     },
     {
       "coverage": 0.15,
-      "accuracy": 0.6590909090909091,
+      "accuracy": 0.5,
       "n": 44
     },
     {
       "coverage": 0.2,
-      "accuracy": 0.6271186440677966,
+      "accuracy": 0.4745762711864407,
       "n": 59
     },
     {
       "coverage": 0.25,
-      "accuracy": 0.6216216216216216,
+      "accuracy": 0.4189189189189189,
       "n": 74
     },
     {
       "coverage": 0.3,
-      "accuracy": 0.5842696629213483,
+      "accuracy": 0.4157303370786517,
       "n": 89
     },
     {
       "coverage": 0.35,
-      "accuracy": 0.5192307692307693,
+      "accuracy": 0.41346153846153844,
       "n": 104
     },
     {
       "coverage": 0.4,
-      "accuracy": 0.4576271186440678,
+      "accuracy": 0.4067796610169492,
       "n": 118
     },
     {
       "coverage": 0.45,
-      "accuracy": 0.41353383458646614,
+      "accuracy": 0.39097744360902253,
       "n": 133
     },
     {
       "coverage": 0.5,
-      "accuracy": 0.38513513513513514,
+      "accuracy": 0.3918918918918919,
       "n": 148
     },
     {
       "coverage": 0.55,
-      "accuracy": 0.36809815950920244,
+      "accuracy": 0.38650306748466257,
       "n": 163
     },
     {
       "coverage": 0.6,
-      "accuracy": 0.3539325842696629,
+      "accuracy": 0.37640449438202245,
       "n": 178
     },
     {
       "coverage": 0.65,
-      "accuracy": 0.34375,
+      "accuracy": 0.3541666666666667,
       "n": 192
     },
     {
       "coverage": 0.7,
-      "accuracy": 0.32367149758454106,
+      "accuracy": 0.34299516908212563,
       "n": 207
     },
     {
       "coverage": 0.75,
-      "accuracy": 0.3108108108108108,
+      "accuracy": 0.32432432432432434,
       "n": 222
     },
     {
       "coverage": 0.8,
-      "accuracy": 0.29957805907172996,
+      "accuracy": 0.3206751054852321,
       "n": 237
     },
     {
       "coverage": 0.85,
-      "accuracy": 0.30158730158730157,
+      "accuracy": 0.30952380952380953,
       "n": 252
     },
     {
       "coverage": 0.9,
-      "accuracy": 0.3007518796992481,
+      "accuracy": 0.31203007518796994,
       "n": 266
     },
     {
       "coverage": 0.95,
-      "accuracy": 0.3096085409252669,
+      "accuracy": 0.3167259786476868,
       "n": 281
     },
     {
@@ -120,15 +120,16 @@
       "n": 296
     }
   ],
-  "lift": 2.1675057208237987,
-  "p_value": 0.0,
+  "lift": 1.8463937621832358,
+  "p_value": 0.003,
   "used_llm_referee": false,
+  "used_difficulty": false,
   "rows": [
     {
       "qid": "bix-10_q1",
       "question": "What is the effect of BCG vaccination on COVID-19 severity when controlling for patient interaction frequency in healthcare workers?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -139,11 +140,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "no significant effect on severity",
@@ -172,8 +168,8 @@
     {
       "qid": "bix-10_q3",
       "question": "How does the distribution of COVID-19 severity differ among healthcare workers seeing different numbers of patients?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -184,11 +180,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "significant differences across all patient number groups",
@@ -198,7 +189,7 @@
       "qid": "bix-10_q4",
       "question": "Using a chi-square test, what is the p-value for the association between BCG vaccination and COVID-19 severity among healthcare workers who expect to interact with patients?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -209,11 +200,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.025",
@@ -222,8 +208,8 @@
     {
       "qid": "bix-10_q5",
       "question": "What is the effect of BCG re-vaccination on COVID-19 severity odds among healthcare workers who interact with patients?",
-      "tier": "CHECK",
-      "trust": 0.625,
+      "tier": "ACT_ON",
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -234,11 +220,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "decreases severity odds by 34.4%",
@@ -248,7 +229,7 @@
       "qid": "bix-10_q6",
       "question": "For healthcare workers seeing 1-50 patients, what is the statistical significance (p-value) of the association between vaccination status and disease severity?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -259,11 +240,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "p = 0.024",
@@ -273,7 +249,7 @@
       "qid": "bix-10_q7",
       "question": "How do the odds of higher COVID-19 severity compare between healthcare workers who expect to interact with patients versus those who do not?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -284,11 +260,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "34.4% higher odds",
@@ -298,7 +269,7 @@
       "qid": "bix-11_q1",
       "question": "What is the magnitude of difference in median treeness values between fungi and animals?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -309,11 +280,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.075",
@@ -343,7 +309,7 @@
       "qid": "bix-11_q3",
       "question": "What is the treeness value of the most divergent ortholog (highest treeness) in the animal dataset?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -354,11 +320,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.1562",
@@ -368,7 +329,7 @@
       "qid": "bix-11_q4",
       "question": "What is the Mann-Whitney U statistic for the comparison of treeness values between fungi and animals?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -379,11 +340,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1247.5",
@@ -413,7 +369,7 @@
       "qid": "bix-11_q6",
       "question": "What is the median treeness value for fungal orthologs?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -424,11 +380,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.0855",
@@ -458,7 +409,7 @@
       "qid": "bix-12_q2",
       "question": "What is the median percentage of parsimony informative (variable) sites across all single-copy orthologous genes in fungi?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -469,11 +420,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "5.2%",
@@ -483,7 +429,7 @@
       "qid": "bix-12_q3",
       "question": "What is the ratio of percent parsimony informative (variable) sites between the most conserved fungal gene and the most conserved animal gene in the dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -494,11 +440,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1.0",
@@ -507,8 +448,8 @@
     {
       "qid": "bix-12_q4",
       "question": "What is the Mann-Whitney U test value when comparing the percentage of parsimony informative (variable) sites between animals and fungi?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -519,11 +460,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "5891.0",
@@ -573,7 +509,7 @@
       "qid": "bix-13_q1",
       "question": "What percentage of genes differentially expressed in strain JBX97 are exclusively also differentially expressed in strain JBX99, relative to strain JBX1 (logfold cutoff either > 1.5 or < -1.5)?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -584,11 +520,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "10.6%",
@@ -597,8 +528,8 @@
     {
       "qid": "bix-13_q2",
       "question": "How many genes are uniquely differentially expressed in strain 98 but not in either of strains JBX97 or JBX99, relative to strain JBX1 (logfold cutoff either > 1.5 or < -1.5)?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -609,11 +540,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "166",
@@ -622,8 +548,8 @@
     {
       "qid": "bix-13_q3",
       "question": "How many genes have a dispersion value below 1e-05 when using DEseq for analysis?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -634,11 +560,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "6",
@@ -647,8 +568,8 @@
     {
       "qid": "bix-13_q4",
       "question": "Which strain and media condition do replicates not fully cluster together based on pairwise correlation after regularized log transformation of the differential expression analysis results?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -659,11 +580,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "strain 99 in mmglufeplus",
@@ -672,8 +588,8 @@
     {
       "qid": "bix-13_q5",
       "question": "Of all differentially expressed genes (FDR<0.05, logfold cutoff either > 1.5 or < -1.5), what is the total percentage of genes either exclusively affected in \u2206rhlI or \u2206lasI?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -684,11 +600,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "15.7%",
@@ -698,7 +609,7 @@
       "qid": "bix-13_q6",
       "question": "How many genes are differentially expressed (FDR < 0.05, logfold cutoff either > 1.5 or < -1.5) in at least one of the \u0394lasI or \u0394rhlI single mutants but are not differentially expressed in the \u0394lasI\u0394rhlI double mutant?\n",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -709,11 +620,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "89",
@@ -722,8 +628,8 @@
     {
       "qid": "bix-14_q1",
       "question": "What mechanism explains the similar distribution of CHIP variant effects between Bloom syndrome patients and controls?",
-      "tier": "CHECK",
-      "trust": 0.625,
+      "tier": "ACT_ON",
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -734,11 +640,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "chip variants occur independently of blm function",
@@ -748,7 +649,7 @@
       "qid": "bix-14_q2",
       "question": "What proportion of variants in BLM carriers with VAF < 0.3 are synonymous?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -759,11 +660,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.13",
@@ -792,8 +688,8 @@
     {
       "qid": "bix-14_q4",
       "question": "How does excluding intronic variants affect the total number of CHIP variants in the dataset?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -804,11 +700,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "reduces from 11,896 to 4,550 variants",
@@ -817,8 +708,8 @@
     {
       "qid": "bix-16_q1",
       "question": "What gene has the strongest negative Spearman correlation between its expression and essentiality, in the provided data?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -829,11 +720,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "klf5",
@@ -842,8 +728,8 @@
     {
       "qid": "bix-16_q2",
       "question": "What is the skewness characteristic of the gene expression (log2(TPM+1)) distribution across all cell lines in the dataset?",
-      "tier": "CHECK",
-      "trust": 0.625,
+      "tier": "ACT_ON",
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -854,11 +740,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "right-skewed with a long tail",
@@ -867,8 +748,8 @@
     {
       "qid": "bix-16_q3",
       "question": "How many genes in the provided data show strong positive correlation with a Spearman coefficient >= 0.6?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -879,11 +760,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1",
@@ -892,8 +768,8 @@
     {
       "qid": "bix-16_q4",
       "question": "Overall, what percentage of genes show a statistically significant correlation between expression and essentiality?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -904,11 +780,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "35.62%",
@@ -918,7 +789,7 @@
       "qid": "bix-17_q1",
       "question": "What is the correlation coefficient between total CHIP variants and somatic CHIP variants (VAF < 0.3) in the Bloom syndrome proband cohort?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -929,11 +800,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.92",
@@ -943,7 +809,7 @@
       "qid": "bix-17_q2",
       "question": "What is the median number of somatic CHIP variants (VAF < 0.3) in the BLM carrier cohort?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -954,11 +820,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1.0",
@@ -967,8 +828,8 @@
     {
       "qid": "bix-17_q3",
       "question": "What is the F-statistic from ANOVA analysis when comparing CHIP variant frequencies between cohorts after removing intronic variants?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -979,11 +840,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "42.156",
@@ -993,7 +849,7 @@
       "qid": "bix-17_q4",
       "question": "What percentage of total CHIP variants in control parents have VAF < 0.3?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1004,11 +860,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "3.24%",
@@ -1037,8 +888,8 @@
     {
       "qid": "bix-18_q2",
       "question": "What is the mean swarming area of wildtype P. aeruginosa?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -1049,11 +900,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "92,000",
@@ -1062,8 +908,8 @@
     {
       "qid": "bix-18_q3",
       "question": "What is the approximated reduction in mean colony area for the \u0394lasR mutant compared to wildtype?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -1074,11 +920,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "70% reduction",
@@ -1108,7 +949,7 @@
       "qid": "bix-18_q5",
       "question": "What is the relative proportion of mean colony area of the \u0394lasR mutant to the wildtype strain?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1119,11 +960,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "approximately 50% (1/2) of wildtype",
@@ -1133,7 +969,7 @@
       "qid": "bix-18_q6",
       "question": "What is the standard error of the mean (SEM) for colony area in the rhlR- mutant strain?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1144,11 +980,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.25",
@@ -1177,8 +1008,8 @@
     {
       "qid": "bix-19_q2",
       "question": "What is the Cohen's d effect size for the difference in NeuN counts between KD and CTRL conditions in the dataset?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -1189,11 +1020,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1.311",
@@ -1203,7 +1029,7 @@
       "qid": "bix-19_q3",
       "question": "What is the Shapiro-Wilk test statistic (W) for the KD group's NeuN count distribution?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1214,11 +1040,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.723",
@@ -1227,8 +1048,8 @@
     {
       "qid": "bix-19_q4",
       "question": "What is the F-statistic for the interaction effect between Hemisphere and Sex in the two-way ANOVA analysis?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -1239,11 +1060,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1.312",
@@ -1332,8 +1148,8 @@
     {
       "qid": "bix-1_q6",
       "question": "What is the adjusted p-value for neutrophil activation in the gene ontology analysis?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -1344,11 +1160,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "3.23e-8",
@@ -1378,7 +1189,7 @@
       "qid": "bix-20_q2",
       "question": "What is the proportion of likely benign, exonic variants in the Control Children group for variants with VAF < 0.3?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1389,11 +1200,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.15",
@@ -1402,8 +1208,8 @@
     {
       "qid": "bix-20_q3",
       "question": "What is the difference in the proportion of benign exonic variants (VAF < 0.3) between BLM Carriers and BSyn Probands?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -1414,11 +1220,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.047",
@@ -1448,7 +1249,7 @@
       "qid": "bix-20_q5",
       "question": "What is the ratio of benign to likely benign variants in Bloom Syndrome probands for exonic variants with VAF < 0.3?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1459,11 +1260,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "7:1",
@@ -1513,7 +1309,7 @@
       "qid": "bix-21_q1",
       "question": "What rate of saturation accumulation would be expected in a clade of fungi with generation times comparable to animals?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -1524,11 +1320,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "lower than typical fungi due to fewer generations per unit time",
@@ -1598,7 +1389,7 @@
       "qid": "bix-21_q5",
       "question": "What biological feature of animals likely explains their lower saturation values compared to fungi?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -1609,11 +1400,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "longer generation times",
@@ -1623,7 +1409,7 @@
       "qid": "bix-22_q1",
       "question": "What is the magnitude of correlation between gene length and expression in CD4 T cells when examining only genes with expression values above the median?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1634,11 +1420,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.05",
@@ -1648,7 +1429,7 @@
       "qid": "bix-22_q2",
       "question": "For genes between 1000-2000 base pairs in length, what is the Pearson correlation coefficient between gene length and expression in CD14 cells?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1659,11 +1440,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.035",
@@ -1673,7 +1449,7 @@
       "qid": "bix-22_q3",
       "question": "What is the difference in correlation coefficients between CD19 and CD14 cells when analyzing genes shorter than 5000 base pairs?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1684,11 +1460,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.005",
@@ -1737,8 +1508,8 @@
     {
       "qid": "bix-22_q6",
       "question": "Which immune cell type shows the highest correlation coefficent between gene length and expression level?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -1749,11 +1520,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "cd4",
@@ -1763,7 +1529,7 @@
       "qid": "bix-22_q7",
       "question": "What is the p-value for the correlation between gene length and expression in CD14 cells?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -1774,11 +1540,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "2.677958e-11",
@@ -1788,7 +1549,7 @@
       "qid": "bix-23_q1",
       "question": "What is the percent difference in median gap character between fungal and animal multiple sequence alignments?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1799,11 +1560,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "15% higher in fungi",
@@ -1813,7 +1569,7 @@
       "qid": "bix-23_q2",
       "question": "What is the median position of the first gap occurrence in fungal BUSCO gene alignments?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1824,11 +1580,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "position 83",
@@ -1838,7 +1589,7 @@
       "qid": "bix-23_q3",
       "question": "What is the correlation coefficient (using pearson) between original sequence length and number of gaps in animal BUSCO genes?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1849,11 +1600,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.32",
@@ -1863,7 +1609,7 @@
       "qid": "bix-23_q4",
       "question": "In the animal BUSCO gene alignments, what percentage of alignment positions containing gaps show high sequence conservation (>80% identity) in the non-gap sequences?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1874,11 +1620,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "36%",
@@ -1908,7 +1649,7 @@
       "qid": "bix-24_q2",
       "question": "What is the predominant direction of gene expression change in CBD-treated CRC cells?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -1919,11 +1660,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "downregulation",
@@ -1933,7 +1669,7 @@
       "qid": "bix-24_q3",
       "question": "How does gene expression change between DMSO and CBD-treated cells?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -1944,11 +1680,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "significantly upregulated in cbd-treated cells",
@@ -1978,7 +1709,7 @@
       "qid": "bix-24_q5",
       "question": "What evidence from a pathway enrichment analysis of CBD-treated CRC cells supports metabolic dysregulation?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -1989,11 +1720,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "multiple metabolic pathways including glycolysis and glucose catabolism are among the most significantly enriched downregulated processes",
@@ -2002,8 +1728,8 @@
     {
       "qid": "bix-24_q6",
       "question": "What biological process shows the most significant enrichment (lowest adjusted p-value) in the CBD treatment setting across/using all genes?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2014,11 +1740,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "glycolytic process",
@@ -2028,7 +1749,7 @@
       "qid": "bix-24_q7",
       "question": "How are genes involved in the glycolysis pathway regulated in CBD-treated CRC cells?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -2039,11 +1760,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "predominantly downregulated with genes like gpi, pgk1, and aldoc",
@@ -2053,7 +1769,7 @@
       "qid": "bix-25_q1",
       "question": "What is the median treeness/RCV value for fungal genes in the dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2064,11 +1780,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.26",
@@ -2078,7 +1789,7 @@
       "qid": "bix-25_q2",
       "question": "What is the correlation coefficient between gene alignment length and treeness/RCV values in the dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2089,11 +1800,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.33",
@@ -2102,8 +1808,8 @@
     {
       "qid": "bix-25_q3",
       "question": "What percentage of single-copy orthologous genes show treeness/RCV values above 0.4 in both animals and fungi?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2114,11 +1820,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "8%",
@@ -2127,8 +1828,8 @@
     {
       "qid": "bix-25_q4",
       "question": "What is the maximum treeness/RCV value observed in genes with greater than 70% alignment gaps?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2139,11 +1840,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.62",
@@ -2153,7 +1849,7 @@
       "qid": "bix-26_q1",
       "question": "In the iron-depleted glucose medium, what KEGG pathway enrichment pattern, using over-representation analysis (logfold cutoff 1.5 or -1.5, adjusted p-value cutoff 0.05), provides direct evidence for environment-specific bacterial responses?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -2164,11 +1860,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "dual enrichment of sulfur metabolism in both up and downregulated genes",
@@ -2178,7 +1869,7 @@
       "qid": "bix-26_q2",
       "question": "What is the approximate adjusted p-value for the least significantly enriched KEGG pathway, using over-representation analysis (logfold cutoff 1.5 or -1.5, adjusted p-value cutoff 0.05), in the succinate media condition's upregulated gene set?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -2189,11 +1880,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.020",
@@ -2203,7 +1889,7 @@
       "qid": "bix-26_q3",
       "question": "Approximately how many genes contribute to the ABC transporters pathway enrichment in over-representation analysis (logfold cutoff 1.5 or -1.5, adjusted p-value cutoff 0.05) in the iron-depleted glucose condition?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2214,11 +1900,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "10 genes",
@@ -2227,8 +1908,8 @@
     {
       "qid": "bix-26_q4",
       "question": "How many KEGG pathways, using over-representation analysis (logfold cutoff 1.5 or -1.5, adjusted p-value cutoff 0.05), show significant downregulation in both succinate and iron-depleted glucose media conditions?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2239,11 +1920,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "2 pathways",
@@ -2273,7 +1949,7 @@
       "qid": "bix-26_q6",
       "question": "What is the number of genes involved in the least significantly enriched pathway (largest significant adjusted p-value) in iron-depleted conditions?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2284,11 +1960,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "8 genes",
@@ -2377,8 +2048,8 @@
     {
       "qid": "bix-27_q4",
       "question": "What percentage of genes identified as specific to cluster 1 (using a logistic regression coefficient threshold of 1.5) are associated with druggable targets in ChEMBL?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2389,11 +2060,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "15%",
@@ -2402,8 +2068,8 @@
     {
       "qid": "bix-27_q5",
       "question": "What adjusted rand index (ARI) value indicates that Alzheimer's disease patient subtypes are more stable than random clustering?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -2414,11 +2080,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "ari > 0.60",
@@ -2428,7 +2089,7 @@
       "qid": "bix-27_q6",
       "question": "What is the optimal number of clusters for patient stratification based on normalized mutual information (NMI) values?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -2439,11 +2100,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "3 clusters (nmi = 0.868)",
@@ -2472,8 +2128,8 @@
     {
       "qid": "bix-28_q1",
       "question": "What p-value was obtained when comparing median long branch scores between fungi and animals?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -2484,11 +2140,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "2.811 x 10^-29",
@@ -2498,7 +2149,7 @@
       "qid": "bix-28_q2",
       "question": "What is the median value for fungal mean long branch scores in the dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2509,11 +2160,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "-27.5000",
@@ -2542,8 +2188,8 @@
     {
       "qid": "bix-28_q4",
       "question": "What is the Mann-Whitney U statistic when comparing mean long branch scores between animals and fungi?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2554,11 +2200,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "177.0",
@@ -2608,7 +2249,7 @@
       "qid": "bix-29_q1",
       "question": "What is the effect of BCG vaccination on COVID-19 severity when controlling for prior medical history count?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -2619,11 +2260,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "decreases severity with odds ratio 0.74",
@@ -2672,8 +2308,8 @@
     {
       "qid": "bix-29_q4",
       "question": "What is the impact of patient interaction frequency on COVID-19 severity among healthcare workers?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -2684,11 +2320,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "variable effect depending on vaccination status",
@@ -2697,8 +2328,8 @@
     {
       "qid": "bix-2_q1",
       "question": "What is the proportion of likely somatic variants (VAF < 0.3) in BLM carriers relative to the total number of CHIP variants identified in this group?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2709,11 +2340,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.25",
@@ -2722,8 +2348,8 @@
     {
       "qid": "bix-2_q2",
       "question": "What is the percentage of CHIP variants with VAF between 0.3 and 0.7 in the Control Children cohort?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2734,11 +2360,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "45%",
@@ -2748,7 +2369,7 @@
       "qid": "bix-2_q3",
       "question": "What proportion of CHIP variants fall into the exonic regions of the genome?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2759,11 +2380,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "52.3%",
@@ -2772,8 +2388,8 @@
     {
       "qid": "bix-2_q4",
       "question": "What is the average number of CHIP variants per sample that pass all quality filters (DP>10, GQ>20, PASS) in the exonic regions?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -2784,11 +2400,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "89",
@@ -2798,7 +2409,7 @@
       "qid": "bix-30_q1",
       "question": "What percentage of the analyzed miRNAs show significant differential expression (p \u2264 0.05) before multiple testing correction?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -2809,11 +2420,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "42%",
@@ -2843,7 +2449,7 @@
       "qid": "bix-30_q3",
       "question": "What is the ratio of significant miRNAs (p \u2264 0.05) identified using Bonferroni correction compared to Benjamini-Yekutieli correction?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2854,11 +2460,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1:2",
@@ -2868,7 +2469,7 @@
       "qid": "bix-30_q4",
       "question": "For miR-95, what percentage of control samples contain valid (non-NA) expression measurements?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2879,11 +2480,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "100%",
@@ -2893,7 +2489,7 @@
       "qid": "bix-30_q5",
       "question": "How many miRNAs maintain statistical significance (p \u2264 0.05) after applying all three methods of multiple testing correction (Benjamini-Hochberg, Benjamini-Yekutieli, and Bonferroni)?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2904,11 +2500,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0 mirnas",
@@ -2958,7 +2549,7 @@
       "qid": "bix-31_q1",
       "question": "What is the t-statistic value when comparing sex-specific differential expression between protein-coding genes in CD4/CD8 cells versus other cell types?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -2969,11 +2560,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "222.38",
@@ -3003,7 +2589,7 @@
       "qid": "bix-31_q3",
       "question": "How many genes show significant differential expression (padj < 0.05, |log2FoldChange| > 0.5) between males and females specifically in CD4/CD8 cells?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3014,11 +2600,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "168",
@@ -3027,8 +2608,8 @@
     {
       "qid": "bix-31_q4",
       "question": "What is the p-value for the comparison of sex-specific differential expression between protein-coding and non-protein-coding genes in CD4/CD8 cells?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -3039,11 +2620,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1.55e-79",
@@ -3052,8 +2628,8 @@
     {
       "qid": "bix-31_q5",
       "question": "What is the p-value obtained when comparing log-fold changes between protein-coding and non-protein-coding genes within CD4/CD8 cells?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -3064,11 +2640,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "6.42e-97",
@@ -3117,8 +2688,8 @@
     {
       "qid": "bix-32_q3",
       "question": "What is the regulatory direction of biofilm formation pathway genes in the \u0394lasI mutant (strain 98) relative to wildtype (strain 1), using KEGG enrichment (over-representation analysis)?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3129,11 +2700,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "both up and downregulated",
@@ -3142,8 +2708,8 @@
     {
       "qid": "bix-32_q4",
       "question": "How many enriched pathways using KEGG enrichment (over-representation analysis) are significantly enriched in all three mutant strains (97, 98, and 99), relative to wildtype (strain 1), in the same direction (either upregulated or downregulated)?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -3154,11 +2720,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0 pathways",
@@ -3168,7 +2729,7 @@
       "qid": "bix-32_q5",
       "question": "In a KEGG pathway enrichment over-representation analysis (adjusted p-value < 0.05, and logfold > 1.5) of quorum sensing mutants, what two functional categories are exclusively upregulated in the double knockout strain 99 (\u0394lasI\u0394rhlI) strain and not in the single knockouts (strains 97 and 98), relat",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -3179,11 +2740,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "sulfur metabolism, quorum sensing",
@@ -3193,7 +2749,7 @@
       "qid": "bix-32_q6",
       "question": "What two cellular process pathways show consistent enrichment using KEGG over-representation analysis (adjusted p-value < 0.05) across all three quorum sensing mutant strains (97, 98, 99), relative to wildtype (strain 1)?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -3204,11 +2760,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "two-component system, ribosome",
@@ -3218,7 +2769,7 @@
       "qid": "bix-32_q7",
       "question": "Which metabolic pathway shows the least significant enrichment (highest p.adjust value) in the \u0394lasI (strain #98), relative to wildtype (strain 1), mutant in KEGG over-representation analysis?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3229,11 +2780,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "nitrogen metabolism",
@@ -3263,7 +2809,7 @@
       "qid": "bix-33_q2",
       "question": "Which immune cell type showed the most significant changes in gene expression following AAV9 mini-dystrophin treatment?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3274,11 +2820,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "cd14 monocytes",
@@ -3288,7 +2829,7 @@
       "qid": "bix-33_q3",
       "question": "What pattern was observed in the expression of key anti-inflammatory genes following treatment?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -3299,11 +2840,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "variable expression with both up and downregulation",
@@ -3313,7 +2849,7 @@
       "qid": "bix-33_q4",
       "question": "What did the pathway analysis reveal about inflammatory responses in immune cells after treatment?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3324,11 +2860,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "activation of inflammatory response in specific cell types",
@@ -3337,8 +2868,8 @@
     {
       "qid": "bix-33_q5",
       "question": "What is the direction of change for IL10 expression in CD14 monocytes after treatment?",
-      "tier": "CHECK",
-      "trust": 0.625,
+      "tier": "ACT_ON",
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3349,11 +2880,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "significant upregulation (log2fc = 0.87)",
@@ -3363,7 +2889,7 @@
       "qid": "bix-33_q6",
       "question": "How many peripheral immune cell types show significant differential expression (adjusted p-value < 0.05) of SOCS3?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3374,11 +2900,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1",
@@ -3388,7 +2909,7 @@
       "qid": "bix-33_q7",
       "question": "Using GSEA, which cell type shows most significant enrichment of the GO biological process term 'inflammatory response'?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3399,11 +2920,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "cd14 monocytes (p < 0.0001)",
@@ -3433,7 +2949,7 @@
       "qid": "bix-34_q2",
       "question": "What is the median patristic distance for the gene 981902at2759 in fungi?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3444,11 +2960,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1.98",
@@ -3478,7 +2989,7 @@
       "qid": "bix-34_q4",
       "question": "What is the difference between the highest and lowest mean patristic distances among animal genes in the dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3489,11 +3000,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1.75",
@@ -3523,7 +3029,7 @@
       "qid": "bix-34_q6",
       "question": "What is the average mean patristic distance among orthologous genes in the animal dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3534,11 +3040,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.91",
@@ -3548,7 +3049,7 @@
       "qid": "bix-35_q1",
       "question": "What pattern in the phylogenetic tree branch lengths would provide direct evidence for accelerated evolution in fungi compared to animals?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3559,11 +3060,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "longer average branch lengths in fungal trees",
@@ -3573,7 +3069,7 @@
       "qid": "bix-35_q2",
       "question": "When analyzing the BUSCO gene 156083at2759 across the study species, what is its evolutionary rate value in animals?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3584,11 +3080,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.0471",
@@ -3638,7 +3129,7 @@
       "qid": "bix-35_q5",
       "question": "What is the difference in median evolutionary rate between fungi and animals?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3649,11 +3140,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.15",
@@ -3663,7 +3149,7 @@
       "qid": "bix-36_q1",
       "question": "What F-statistic value from the ANOVA test would indicate strong support for constant miRNA expression across immune cell types?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3674,11 +3160,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "f = 0.77",
@@ -3728,7 +3209,7 @@
       "qid": "bix-36_q4",
       "question": "What p-value from the multi-group comparison provides evidence for constant miRNA expression?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3739,11 +3220,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "p = 0.57",
@@ -3793,7 +3269,7 @@
       "qid": "bix-37_q2",
       "question": "How does the adjusted p-value threshold of 0.05 affect the interpretation of ENO1's differential expression status?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3804,11 +3280,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "eno1's raw p-value of 0.031 passes the threshold but adjusted p-value of 0.226 does not",
@@ -3818,7 +3289,7 @@
       "qid": "bix-37_q3",
       "question": "Based on the proteomics data, what is the fold change magnitude of ENO1 expression between tumor and normal samples?",
       "tier": "CHECK",
-      "trust": 0.625,
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -3829,11 +3300,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "2.27-fold increase in tumor",
@@ -3843,7 +3309,7 @@
       "qid": "bix-37_q4",
       "question": "What is the base protein levels of ENO1 in normal samples according to the proteomic data?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3854,11 +3320,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "4.81 units",
@@ -3868,7 +3329,7 @@
       "qid": "bix-37_q5",
       "question": "What is the adjusted p-value for ENO1's differential protein abundance/levels between tumor and normal samples?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3879,11 +3340,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.031",
@@ -3912,8 +3368,8 @@
     {
       "qid": "bix-38_q1",
       "question": "What is the magnitude of difference in median tree length values between fungi and animals for single-copy orthologs?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -3924,11 +3380,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "3x larger in fungi",
@@ -3937,8 +3388,8 @@
     {
       "qid": "bix-38_q2",
       "question": "What is the variance in tree length values among animal single-copy orthologs?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -3949,11 +3400,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.70",
@@ -3963,7 +3409,7 @@
       "qid": "bix-38_q3",
       "question": "What percentage of fungal single-copy orthologs have tree lengths greater than 5.0?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3974,11 +3420,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "8%",
@@ -3988,7 +3429,7 @@
       "qid": "bix-38_q4",
       "question": "What is the p-value for the difference in tree length distributions between yeasts and filamentous fungi?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -3999,11 +3440,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.001",
@@ -4033,7 +3469,7 @@
       "qid": "bix-38_q6",
       "question": "What is the median tree length ratio between fungal and animal orthologs?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4044,11 +3480,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "2.1",
@@ -4098,7 +3529,7 @@
       "qid": "bix-39_q3",
       "question": "How many CHIP variants are filtered out when applying the VAF < 0.3 threshold to the BLM carrier cohort?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4109,11 +3540,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "51 variants",
@@ -4123,7 +3549,7 @@
       "qid": "bix-39_q4",
       "question": "What percentage of initial CHIP variants are retained after filtering for exonic regions in the control parent cohort?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4134,11 +3560,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "41%",
@@ -4167,8 +3588,8 @@
     {
       "qid": "bix-3_q2",
       "question": "What is the 95% confidence interval for the proportion of differentially expressed genes in the final vs baseline blood comparison?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -4179,11 +3600,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "(0.0312, 0.0356)",
@@ -4192,8 +3608,8 @@
     {
       "qid": "bix-3_q3",
       "question": "How many genes show differential expression uniquely in the dentate gyrus vs baseline blood comparison after excluding genes shared with other comparisons?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -4204,11 +3620,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "766",
@@ -4218,7 +3629,7 @@
       "qid": "bix-3_q4",
       "question": "How many genes show consistent differential expression across all three tissue comparisons (final vs baseline blood, dentate gyrus vs baseline blood, and dentate gyrus vs final blood)?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -4229,11 +3640,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "773",
@@ -4242,8 +3648,8 @@
     {
       "qid": "bix-3_q5",
       "question": "In a differential expression analysis comparing treatment effects in blood samples, what proportion of genes would need to show significant changes (padj < 0.05, |log2FC| > 1) to reject the hypothesis of negligible treatment effects?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -4254,11 +3660,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "more than 10% of total genes",
@@ -4308,7 +3709,7 @@
       "qid": "bix-40_q3",
       "question": "What percentage of fungal BUSCO genes show greater than 3.8% variable sites in their alignments?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4319,11 +3720,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "25%",
@@ -4333,7 +3729,7 @@
       "qid": "bix-40_q4",
       "question": "What is the BUSCO gene ID showing the highest percentage of variable sites among all animal alignments?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4344,11 +3740,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1194797at2759",
@@ -4378,7 +3769,7 @@
       "qid": "bix-40_q6",
       "question": "What is the absolute difference in variable sites between animals and fungi for ortholog 1014314at2759?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4389,11 +3780,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "27 sites",
@@ -4443,7 +3829,7 @@
       "qid": "bix-41_q3",
       "question": "What is the mean difference in circularity between the \u0394lasI mutant (Strain 98) and the wild-type (Strain 1)?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4454,11 +3840,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.63",
@@ -4467,8 +3848,8 @@
     {
       "qid": "bix-41_q4",
       "question": "How many different co-culture ratios demonstrate significant differences from wild-type (Strain 1) in both area and circularity measurements?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -4479,11 +3860,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "4",
@@ -4512,8 +3888,8 @@
     {
       "qid": "bix-42_q1",
       "question": "How many patients in the provided dataset can be used for survival prediction using integrated RNA expression and DNA methylation data?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -4524,11 +3900,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "447",
@@ -4538,7 +3909,7 @@
       "qid": "bix-42_q2",
       "question": "What is the skewness of the distribution of RNA expression data?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -4549,11 +3920,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "highly right-skewed",
@@ -4562,8 +3928,8 @@
     {
       "qid": "bix-42_q3",
       "question": "Which dataset (Methylation or Expression), or their integration, demonstrates the strongest predictive power for patient survival among those provided?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -4574,11 +3940,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "integrated methylation and expression",
@@ -4608,7 +3969,7 @@
       "qid": "bix-43_q2",
       "question": "What is the odds ratio for p53-mediated cell cycle gene regulation when performing a Reactome pathway analysis of CBD/cisplatin combination treatment?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4619,11 +3980,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "6.02",
@@ -4633,7 +3989,7 @@
       "qid": "bix-43_q3",
       "question": "How many genes show significant differential expression (padj < 0.05, |log2FoldChange| > 0.5) in the CBD/cisplatin combination treatment compared to DMSO control?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4644,11 +4000,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "955",
@@ -4658,7 +4009,7 @@
       "qid": "bix-43_q4",
       "question": "What proportion of regulated genes in the CBD/cisplatin treatment contribute to the enrichment of p53-regulated cell cycle process identified in the Reactome pathway analysis?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -4669,11 +4020,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "3/9",
@@ -4723,7 +4069,7 @@
       "qid": "bix-43_q7",
       "question": "How many differentially regulated genes contribute to the the p53-mediated cell cycle regulation pathway enrichment?\n",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4734,11 +4080,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "10",
@@ -4748,7 +4089,7 @@
       "qid": "bix-44_q1",
       "question": "What is the median compositional bias value for fungal protein sequences in the analyzed BUSCO gene alignments?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4759,11 +4100,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.0",
@@ -4773,7 +4109,7 @@
       "qid": "bix-44_q2",
       "question": "What percentage of alignment sites in animal BUSCO genes show compositional bias values above 0.4?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4784,11 +4120,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "22%",
@@ -4838,7 +4169,7 @@
       "qid": "bix-45_q2",
       "question": "What is the median RCV score for fungal orthologs in the dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4849,11 +4180,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.27",
@@ -4903,7 +4229,7 @@
       "qid": "bix-45_q5",
       "question": "What is the median RCV value difference between animals and fungi?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -4914,11 +4240,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.12",
@@ -4927,8 +4248,8 @@
     {
       "qid": "bix-45_q6",
       "question": "What is the 75th percentile RCV value for fungal orthologous genes?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -4939,11 +4260,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.32",
@@ -5013,7 +4329,7 @@
       "qid": "bix-46_q4",
       "question": "Based on differential expression analysis of \u0394rhlI (strain #97) vs. wt (strain #1), which metabolic pathway is most strongly down regulated in \u0394rhlI (strain #97)?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5024,11 +4340,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "quorum sensing",
@@ -5038,7 +4349,7 @@
       "qid": "bix-46_q5",
       "question": "How many genes show significant downregulation, at a log2 fold change lower than -5, exclusively in \u0394rhlI (strain #97)?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5049,11 +4360,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "8",
@@ -5062,8 +4368,8 @@
     {
       "qid": "bix-46_q6",
       "question": "What is the log2 fold change value for the phenazine pathway gene PA14_35160 in the \u0394rhlI mutant?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5074,11 +4380,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "-1.95",
@@ -5088,7 +4389,7 @@
       "qid": "bix-47_q1",
       "question": "How does the distribution of somatic CHIP variants change across individuals with or without mutations in the BLM gene?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5099,11 +4400,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "it doesn't change significantly",
@@ -5112,8 +4408,8 @@
     {
       "qid": "bix-47_q2",
       "question": "What is the name of the gene showing the highest number of CHIP variants across all samples?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5124,11 +4420,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "p557",
@@ -5158,7 +4449,7 @@
       "qid": "bix-47_q4",
       "question": "What is the ratio of missense to nonsense variants in CHIP genes among control children samples?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5169,11 +4460,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "4.7:1",
@@ -5223,7 +4509,7 @@
       "qid": "bix-48_q3",
       "question": "What is the ratio of standard deviation medians in evolutionary rates between animals and fungi?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5234,11 +4520,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "animals show 1.2x higher standard deviation than fungi",
@@ -5267,8 +4548,8 @@
     {
       "qid": "bix-48_q5",
       "question": "What is the average mean evolutionary rate for fungal species based on pairwise sequence identities?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5279,11 +4560,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.54",
@@ -5293,7 +4569,7 @@
       "qid": "bix-48_q6",
       "question": "What is the difference in average median evolutionary rates between animals and fungi?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5304,11 +4580,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.09",
@@ -5318,7 +4589,7 @@
       "qid": "bix-48_q7",
       "question": "What is the average standard deviation of evolutionary rates among fungal species?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5329,11 +4600,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.28",
@@ -5343,7 +4609,7 @@
       "qid": "bix-49_q1",
       "question": "What is the ratio of blood-specific DEGs to fibroblast-specific DEGs in the ASXL1 mutation analysis?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5354,11 +4620,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "12:1",
@@ -5388,7 +4649,7 @@
       "qid": "bix-49_q3",
       "question": "What is the adjusted p-value of GRIK5 when performing differential expression analysis on the blood RNA-seq dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5399,11 +4660,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "7.04e-26",
@@ -5413,7 +4669,7 @@
       "qid": "bix-49_q4",
       "question": "How many genes show a positive log2 fold change (upregulation) among the significant (padj < 0.05) DEGs in the blood RNA-seq analysis?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -5424,11 +4680,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "2118",
@@ -5458,7 +4709,7 @@
       "qid": "bix-49_q6",
       "question": "What is the log2 fold change value for the GRIK5 gene in the differential expression analysis?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5469,11 +4720,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "4.089",
@@ -5483,7 +4729,7 @@
       "qid": "bix-4_q1",
       "question": "What percentage of fungal genes in the dataset exhibit DVMC values below 0.3, indicating strong clock-like evolution?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5494,11 +4740,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "57%",
@@ -5508,7 +4749,7 @@
       "qid": "bix-4_q2",
       "question": "What is the mean DVMC value for genes within the animal dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5519,11 +4760,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.65",
@@ -5533,7 +4769,7 @@
       "qid": "bix-4_q3",
       "question": "What is the Mann Whitney U value between fungi and animal DVMC values?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5544,11 +4780,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "18356",
@@ -5557,8 +4788,8 @@
     {
       "qid": "bix-4_q4",
       "question": "What is the standard deviation of DVMC values among genes in the animal dataset?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5569,11 +4800,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.28",
@@ -5583,7 +4809,7 @@
       "qid": "bix-4_q5",
       "question": "What is the median DVMC value for fungal genes?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5594,11 +4820,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.35",
@@ -5627,8 +4848,8 @@
     {
       "qid": "bix-4_q7",
       "question": "What is the DVMC value for the orthologous gene 324863at2759 in fungi?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5639,11 +4860,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.67",
@@ -5652,8 +4868,8 @@
     {
       "qid": "bix-50_q1",
       "question": "What is the median evolutionary rate per site, as measured by compositional bias, in fungal proteomes compared to animal proteomes?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -5664,11 +4880,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.45 in fungi vs 0.25 in animals",
@@ -5678,7 +4889,7 @@
       "qid": "bix-50_q2",
       "question": "What percentage of sites in fungal proteomes show evolutionary rates above 0.4?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5689,11 +4900,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "35%",
@@ -5703,7 +4909,7 @@
       "qid": "bix-50_q3",
       "question": "How many rapidly evolving sites (compositional bias > 0.5) are present in animal proteomes?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5714,11 +4920,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "10,000 sites",
@@ -5727,8 +4928,8 @@
     {
       "qid": "bix-50_q4",
       "question": "What is the Mann-Whitney U test statistic when comparing evolutionary rates between animal and fungal proteomes?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5739,11 +4940,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "5,492,955,849.5",
@@ -5752,8 +4948,8 @@
     {
       "qid": "bix-51_q1",
       "question": "Using a logistic regression model, with age, BMI and gender as predictors (combined model) what is the predicted probability of achieving remission (CR/PR) with camrelizumab treatment in patients aged 65-75?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5764,11 +4960,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.45-0.55",
@@ -5798,7 +4989,7 @@
       "qid": "bix-51_q3",
       "question": "What is the p-value for the effect of age in the logistic regression model that uses age, BMI, and gender as predictors (combined model)?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -5809,11 +5000,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.0021",
@@ -5823,7 +5009,7 @@
       "qid": "bix-51_q4",
       "question": "What is the change in log-odds of remission for each year increase in patient age, when using the combined model?",
       "tier": "CHECK",
-      "trust": 0.625,
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -5834,11 +5020,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "-0.07495",
@@ -5847,8 +5028,8 @@
     {
       "qid": "bix-51_q5",
       "question": "What is the p-value for BMI as an individual predictor of camrelizumab treatment response in a simple logistic regression model?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -5859,11 +5040,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.0025",
@@ -5873,7 +5049,7 @@
       "qid": "bix-51_q6",
       "question": "What is the AIC value for the logistic regression model using only age as a predictor of camrelizumab treatment response?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5884,11 +5060,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "104.14",
@@ -5897,8 +5068,8 @@
     {
       "qid": "bix-52_q1",
       "question": "What is the ratio of filtered (>90% or <10% methylation) age-related CpG density between chromosome W and chromosome 1 in the Zebra Finch genome?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5909,11 +5080,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1.0",
@@ -5922,8 +5088,8 @@
     {
       "qid": "bix-52_q2",
       "question": "What is the genome-wide average density of age-related CpGs per base pair in the Jackdaw genome?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -5934,11 +5100,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "3.1 x 10^-7",
@@ -5948,7 +5109,7 @@
       "qid": "bix-52_q3",
       "question": "What is the chi-square statistic for the distribution of filtered age-related CpG sites (>90% or <10% methylation) across chromosomes in the Zebra Finch genome?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -5959,11 +5120,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "458.27",
@@ -5972,8 +5128,8 @@
     {
       "qid": "bix-52_q4",
       "question": "What is the difference in proportion of age-related CpGs found on chromosome 2 between Zebra Finch and Jackdaw?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -5984,11 +5140,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.08",
@@ -6017,8 +5168,8 @@
     {
       "qid": "bix-52_q6",
       "question": "Which chromosome in the Jackdaw genome shows the highest density of age-related CpG sites?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -6029,11 +5180,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "chromosome z",
@@ -6063,7 +5209,7 @@
       "qid": "bix-53_q2",
       "question": "How does the removal of the third replicate from both conditions affect the number of significantly differentially expressed genes identified?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -6074,11 +5220,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "decreases from 1942 to 1416 significant genes",
@@ -6127,8 +5268,8 @@
     {
       "qid": "bix-53_q5",
       "question": "What is the proportion of oxidative stress-related pathways among the top 20 enriched pathways in the WikiPathways analysis?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -6139,11 +5280,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "5 out of 20 pathways",
@@ -6153,7 +5289,7 @@
       "qid": "bix-53_q6",
       "question": "What is the most significantly enriched pathway in the KEGG analysis in the UBEM2 KD model?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6164,11 +5300,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "chemokine signaling pathway",
@@ -6197,8 +5328,8 @@
     {
       "qid": "bix-54_q1",
       "question": "At what frequency ratio of \u0394rhlI to total population is the maximum swarming area predicted?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -6209,11 +5340,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.907",
@@ -6222,8 +5348,8 @@
     {
       "qid": "bix-54_q2",
       "question": "What is the R-squared value for the cubic model fit to the swarming area data?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -6234,11 +5360,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.8062",
@@ -6248,7 +5369,7 @@
       "qid": "bix-54_q3",
       "question": "What is the lower bound of the 95% confidence interval for the peak swarming area according to the spline model?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -6259,11 +5380,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "114,531 mm\u00b2",
@@ -6273,7 +5389,7 @@
       "qid": "bix-54_q4",
       "question": "What is the p-value for the F-statistic in the spline model analysis of swarming area?",
       "tier": "ACT_ON",
-      "trust": 0.875,
+      "trust": 0.75,
       "signals": [
         {
           "name": "Both stood behind an answer",
@@ -6284,11 +5400,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question easy",
-          "vote": 1,
-          "detail": "Answered correctly in 100% of other runs."
         }
       ],
       "answer": "1.131e-11",
@@ -6338,7 +5449,7 @@
       "qid": "bix-54_q7",
       "question": "What is the maximum colony area (in mm\u00b2) predicted across all statistical models?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -6349,11 +5460,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "210,831",
@@ -6363,7 +5469,7 @@
       "qid": "bix-5_q1",
       "question": "Which is statistically the most enriched GO process in BOS-patient fibroblasts?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6374,11 +5480,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "axon guidance",
@@ -6388,7 +5489,7 @@
       "qid": "bix-5_q2",
       "question": "What is the lowest adjusted p-value threshold of membrane potential regulation processes resulting from the enrichment?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6399,11 +5500,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.01",
@@ -6413,7 +5509,7 @@
       "qid": "bix-5_q3",
       "question": "How many independent ion transport-related processes are significantly enriched in the GO analysis results?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6424,11 +5520,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1",
@@ -6517,8 +5608,8 @@
     {
       "qid": "bix-6_q1",
       "question": "Based on the pathway enrichment analysis of T cell evasion genes, at what timepoint does immune pathway regulation show the strongest evidence of selective pressure?",
-      "tier": "SET_ASIDE",
-      "trust": 0.25,
+      "tier": "CHECK",
+      "trust": 0.375,
       "signals": [
         {
           "name": "One model backed out",
@@ -6529,11 +5620,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "during acute (18-hour) exposure",
@@ -6543,7 +5629,7 @@
       "qid": "bix-6_q2",
       "question": "What is the adjusted p-value threshold required to identify significant pathway enrichment in the acute T cell exposure analysis?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6554,11 +5640,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.05",
@@ -6568,7 +5649,7 @@
       "qid": "bix-6_q3",
       "question": "How many pathways maintain significant enrichment (adjusted p-value < 0.05) across all three rounds of chronic T cell exposure?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -6579,11 +5660,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "1 pathway",
@@ -6593,7 +5669,7 @@
       "qid": "bix-6_q4",
       "question": "What is the Spearman correlation coefficient between replicates for genes identified in chronic round 1 of T cell exposure?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6604,11 +5680,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.021",
@@ -6638,7 +5709,7 @@
       "qid": "bix-6_q6",
       "question": "What correlation value is observed between replicates in the acute T cell screen?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6649,11 +5720,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "0.198",
@@ -6703,7 +5769,7 @@
       "qid": "bix-7_q2",
       "question": "What is the average number of CHIP variants per sample after filtering out intronic, intergenic, and UTR variants?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6714,11 +5780,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "40-60 variants",
@@ -6728,7 +5789,7 @@
       "qid": "bix-7_q3",
       "question": "How many CHIP variants remain after removing reference calls from the dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6739,11 +5800,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "10k-20k",
@@ -6793,7 +5849,7 @@
       "qid": "bix-8_q2",
       "question": "What is the chi-square statistic for the independence test between m6A methylation status and differential expression status in the dataset?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6804,11 +5860,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "119.8",
@@ -6818,7 +5869,7 @@
       "qid": "bix-8_q3",
       "question": "What is the ratio of hypermethylated to hypomethylated genes among all differentially methylated genes in the dataset?",
       "tier": "CHECK",
-      "trust": 0.5,
+      "trust": 0.625,
       "signals": [
         {
           "name": "One model backed out",
@@ -6829,11 +5880,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "2.15",
@@ -6843,7 +5889,7 @@
       "qid": "bix-8_q4",
       "question": "For genes with significant differential methylation, what is the odds ratio of finding upregulated versus downregulated genes in hypermethylated compared to hypomethylated genes?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6854,11 +5900,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "8.8",
@@ -6888,7 +5929,7 @@
       "qid": "bix-8_q6",
       "question": "How many genes show significant hypermethylation in bladder cancer samples?",
       "tier": "SET_ASIDE",
-      "trust": 0.125,
+      "trust": 0.25,
       "signals": [
         {
           "name": "Both backed out",
@@ -6899,11 +5940,6 @@
           "name": "The two models disagree",
           "vote": -1,
           "detail": "They picked different answers, so at least one is wrong."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "680",
@@ -6912,8 +5948,8 @@
     {
       "qid": "bix-9_q1",
       "question": "By performing a two-way ANOVA analysis on the gene expression data, what is the statistical strength (F-statistic and p-value) of the interaction between tissue type and treatment response?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -6924,11 +5960,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "f = 33.90 (p < 0.0001)",
@@ -6957,8 +5988,8 @@
     {
       "qid": "bix-9_q3",
       "question": "In the dentate gyrus, what is the pattern of overlap in differentially expressed genes between good responders, bad responders, and controls?",
-      "tier": "SET_ASIDE",
-      "trust": 0.375,
+      "tier": "CHECK",
+      "trust": 0.5,
       "signals": [
         {
           "name": "Both backed out",
@@ -6969,11 +6000,6 @@
           "name": "The two models agree",
           "vote": 1,
           "detail": "Run separately, they landed on the same answer."
-        },
-        {
-          "name": "Others find this question hard",
-          "vote": -1,
-          "detail": "Answered correctly in only 0% of other runs."
         }
       ],
       "answer": "partial overlap between good and bad responders only",
