@@ -56,7 +56,14 @@ def main() -> int:
         if all(table[s].get("trust") not in (None, "") for s in te_seqs):
             trust = [float(table[s]["trust"]) for s in te_seqs]
 
-    out = grade(y_te, pred, trust=trust, task=task, baseline_pred=base)
+    try:
+        out = grade(y_te, pred, trust=trust, task=task, baseline_pred=base)
+    except ValueError as e:
+        if "AUROC" not in str(e):
+            raise
+        print("Cannot grade: the test side has only one class, so AUROC is undefined. "
+              "Use more data or a different --threshold.")
+        return 1
     out.update({"task": task, "n_train": len(train), "n_test": len(te_seqs)})
     print(json.dumps(out, indent=2))
     return 0

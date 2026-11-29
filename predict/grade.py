@@ -8,12 +8,12 @@ Questions answered:
     better than the rest, or could a random fifth have done as well?
 
 Lift on the top tier:
-  yes/no      accuracy of the top tier (prediction at or above 0.5 means yes),
+  yes/no      accuracy of the top tier (prediction at or above `threshold`, default 0.5, means yes),
               divided by accuracy on everything
   numbers     mean absolute error on everything, divided by mean absolute
               error on the top tier (flipped so that above 1 is still good)
-shuffle_p is the share of 2,000 random same-size groups that lift at least that
-much, the same null score.py uses. Seed 0.
+shuffle_p is (hits + 1) / (2,000 + 1), where hits counts random same-size groups
+that lift at least that much, so it is never exactly 0. Seed 0.
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def _metric(y_true, y_pred, task: str) -> float:
     return auroc(y_true, y_pred) if task == "binary" else spearman(y_true, y_pred)
 
 
-def _lift(y_true, y_pred, trust, task: str):
+def _lift(y_true, y_pred, trust, task: str, threshold: float = 0.5):
     """(top_tier_lift, shuffle_p), or (None, None) when it is not defined."""
     y, p, t = (np.asarray(v, dtype=float) for v in (y_true, y_pred, trust))
     n = len(y)
@@ -71,7 +71,7 @@ def _lift(y_true, y_pred, trust, task: str):
     top = np.argsort(-t, kind="mergesort")[:k]
 
     if task == "binary":
-        right = ((p >= 0.5) == (y > 0.5)).astype(float)
+        right = ((p >= threshold) == (y > 0.5)).astype(float)
 
         def lift(idx):
             return right[idx].mean() / right.mean() if right.mean() else None
@@ -87,15 +87,18 @@ def _lift(y_true, y_pred, trust, task: str):
     rng = np.random.default_rng(SEED)
     draws = [lift(rng.choice(n, size=k, replace=False)) for _ in range(SHUFFLES)]
     hits = sum(1 for d in draws if d is not None and d >= observed - 1e-12)
-    return float(observed), hits / SHUFFLES
+    return float(observed), (hits + 1) / (SHUFFLES + 1)
 
 
-def grade(y_true, y_pred, trust=None, task: str = "binary", baseline_pred=None) -> dict:
+def grade(y_true, y_pred, trust=None, task: str = "binary", baseline_pred=None,
+          threshold: float = 0.5) -> dict:
     """Score predictions against measurements.
 
     baseline_pred are the baseline model's predictions on the same items. Without
     them the baseline is plain chance (AUROC 0.5, Spearman 0), the weakest bar;
-    baseline_metric shows which one was used."""
+    baseline_metric shows which one was used, and baseline says which ("model" or
+    "chance"). threshold is the cut-off at or above which a binary prediction counts
+    as yes in the top-tier lift (default 0.5)."""
     if task not in CHANCE:
         raise ValueError("task must be 'binary' or 'regression'")
     if not (len(y_true) == len(y_pred) and len(y_true) > 0):
@@ -108,11 +111,12 @@ def grade(y_true, y_pred, trust=None, task: str = "binary", baseline_pred=None) 
     if trust is not None:
         if len(trust) != len(y_true):
             raise ValueError("trust must be the same length as y_true")
-        lift, p = _lift(y_true, y_pred, trust, task)
+        lift, p = _lift(y_true, y_pred, trust, task, threshold)
 
     return {
         "metric": metric,
         "baseline_metric": base,
+        "baseline": "chance" if baseline_pred is None else "model",
         "beats_baseline": bool(metric > base),
         "top_tier_lift": lift,
         "shuffle_p": p,

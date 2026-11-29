@@ -96,3 +96,19 @@ def test_baseline_learns_composition():
     te = [seq(i % 2 == 0) for i in range(60)]
     pred = baseline.fit_predict(tr, [1 - i % 2 for i in range(200)], te)
     assert grade([1 - i % 2 for i in range(60)], pred)["metric"] > 0.9
+
+
+def test_better_baseline_is_not_beaten():
+    y = [0, 1] * 50
+    pred = [0.2, 0.8] * 49 + [0.8, 0.2]          # mostly right, two swapped
+    out = grade(y, pred, baseline_pred=y)
+    assert out["baseline"] == "model" and not out["beats_baseline"]
+    assert grade(y, pred)["baseline"] == "chance"
+
+
+def test_shuffle_p_is_never_zero():
+    rng = np.random.default_rng(6)
+    y = rng.integers(0, 2, 300)
+    pred = np.where(rng.random(300) < 0.7, y, 1 - y).astype(float)
+    trust = (pred == y) + rng.random(300) * 0.1
+    assert grade(y, pred, trust=trust)["shuffle_p"] >= 1 / 2001
