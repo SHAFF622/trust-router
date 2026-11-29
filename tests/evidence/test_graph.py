@@ -269,3 +269,9 @@ def test_retracted_papers_are_left_out_and_listed(monkeypatch):
     assert "9001" not in {p["pmid"] for p in g["papers"]}
     assert g["stats"]["papers"] == 5
     assert g["stats"]["retracted"] == [{"id": "9001", "title": papers[0]["title"]}]
+
+
+def test_a_paper_every_reader_failed_on_still_counts_its_lab(monkeypatch):
+    use_papers(monkeypatch, three_labs(pub_types=("Journal Article",)))
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": None}))  # every reply malformed
+    assert g["stats"]["groups"] == 3

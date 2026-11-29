@@ -78,10 +78,11 @@ def _is_primary(p: dict) -> bool:
     """
     Original research (people, animals, cells), not a review or commentary. A
     paper a reader looked at but could not place is not counted. Only when no
-    model read anything does the publication type stand in.
+    model gave a reading (none available, or every one failed) does the
+    publication type stand in, so a timeout never removes a lab.
     """
     pop = p["extract"]["fields"].get("population")
-    if pop is None and not p["extract"]["by_family"]:
+    if pop is None and all(r.get("_failed") for r in p["extract"]["by_family"].values()):
         return not (X.is_review(p) or X.is_not_research(p))
     return pop in PRIMARY
 
