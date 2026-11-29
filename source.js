@@ -134,6 +134,31 @@
       saveLive(s);
     },
 
+    // The Peptide tab. Saved graphs can be read in every mode. Building one needs
+    // the laptop server; asking about one needs the laptop server or, in live
+    // mode, the password, because each answer is a model call.
+    async topics() { return (await fetch("/api/topics")).json(); },
+    async topic(slug) { return (await fetch(`/api/topic/${encodeURIComponent(slug)}`)).json(); },
+
+    async buildTopic(compound) {
+      if (mode !== "local") throw new Error("Building a compound's graph takes minutes. Run app.py on your computer to do it.");
+      const b = await post("/api/topic", {compound});
+      if (b.error) throw new Error(b.error);
+      return b;
+    },
+
+    async chat(slug, question) {
+      const path = `/api/topic/${encodeURIComponent(slug)}/chat`;
+      if (mode === "local") return post(path, {question});
+      if (mode === "demo") throw new Error("This is the recorded site. Open the live app at /live to ask questions.");
+      if (!TR.password()) throw new Error("Sign in with the live password on the Ask the panel tab first.");
+      const r = await fetch("/api/live" + path.slice(4), {method: "POST",
+        headers: {"Content-Type": "application/json", "X-Live-Password": TR.password()},
+        body: JSON.stringify({question})});
+      const b = await r.json().catch(() => ({error: `The server said ${r.status}.`}));
+      return r.ok ? b : {error: b.error || `The server said ${r.status}.`};
+    },
+
     // The live password stays in this browser only.
     password() { return store.get(KEY_PW) || TR._pw || ""; },
     async signIn(pw) {

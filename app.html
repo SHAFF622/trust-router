@@ -149,9 +149,85 @@ footer{color:var(--muted);font-size:.78rem}
   background:var(--surface);color:var(--ink);min-width:0;flex:1 1 160px}
 .modebar button{padding:6px 12px;font-size:.85rem}
 .modebar .link{background:none;color:var(--accent);padding:0;font-weight:700;text-decoration:underline}
+/* Which mode the page is in: the panel on one question, or one peptide's papers */
+.modes{max-width:1240px;margin:0 auto 14px}
+.modes .tabs{margin:0}
+.wrap[hidden]{display:none}
+.nokey{margin:9px 0 0;padding:8px 11px;border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size:.85rem}
+.nokey[hidden]{display:none}
+
+/* Peptide mode: the papers in the middle, the chat on the right */
+.topicwrap{grid-template-columns:minmax(0,1fr) 360px}
+@media(max-width:900px){.topicwrap{grid-template-columns:1fr}
+  .topicwrap .chat{position:static;max-height:none}}
+input.field{background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+padding:9px 12px;font:inherit;min-width:0;flex:1 1 180px}
+input.field:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);font-weight:500}
+.verdict{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.verdict .pill{font-size:.78rem;padding:6px 13px}
+.verdict .trust{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.headline{font-family:var(--display);font-size:1.28rem;font-weight:700;line-height:1.3;margin:10px 0 4px;max-width:44ch}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px}
+.num{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.num b{display:block;font-family:var(--mono);font-size:1.1rem;color:var(--ink)}
+.num span{font-size:.76rem;color:var(--muted);line-height:1.3;display:block}
+.note{color:var(--muted);font-size:.82rem;margin:10px 0 0}
+.safe{display:grid;gap:7px;margin-top:6px}
+.safe .row2{display:grid;grid-template-columns:84px 1fr;gap:10px;font-size:.85rem;
+padding:7px 0;border-top:1px solid var(--line)}
+.safe .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;padding-top:3px}
+.safe .k.rep{color:var(--warn)} .safe .k.flag{color:var(--stop)} .safe .k.none{color:var(--muted)}
+.safe a{color:var(--accent)}
+.grp{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;
+font-size:.85rem;padding:6px 0;border-top:1px solid var(--line)}
+.grp .gid{font-family:var(--mono);color:var(--muted);font-size:.75rem}
+.grp .gl{font-weight:700}
+.grp .gc{font-family:var(--mono);font-size:.75rem;color:var(--muted);white-space:nowrap}
+details.more summary{cursor:pointer;color:var(--accent);font-size:.84rem;margin-top:8px}
+table.papers{width:100%;border-collapse:collapse;font-size:.83rem}
+table.papers th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.papers th button{background:none;border:0;padding:0;color:var(--accent);font:inherit;letter-spacing:inherit;
+text-transform:inherit;cursor:pointer;text-decoration:underline}
+table.papers td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.papers a{color:var(--ink);font-weight:700;text-decoration:none}
+table.papers a:hover{color:var(--accent)}
+table.papers .pm{font-family:var(--mono);font-size:.72rem;color:var(--muted);display:block;margin-top:2px}
+.nr{color:var(--muted);font-style:italic}
+.dis{color:var(--warn);font-weight:700}
+@media(max-width:640px){
+  table.papers thead{display:none}
+  table.papers,table.papers tbody,table.papers tr,table.papers td{display:block;width:100%}
+  table.papers tr{border-bottom:1px solid var(--line);padding:8px 0}
+  table.papers td{border:0;padding:2px 0}
+  table.papers td[data-k]:not([data-k=Lab]){display:inline-block;width:auto;margin-right:14px}
+  table.papers td[data-k]::before{content:attr(data-k) " ";font-family:var(--mono);font-size:10px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+}
+
+/* the chat about one compound */
+.chat{display:flex;flex-direction:column}
+.thread{display:flex;flex-direction:column;gap:10px;margin:12px 0;min-height:120px;overflow:auto}
+.msg{border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:.88rem;overflow-wrap:anywhere}
+.msg.you{background:var(--accent-soft);border-color:transparent;align-self:flex-end;max-width:88%}
+.msg.bot{background:var(--raised);border-left:3px solid var(--accent)}
+.msg.bot.none{border-left-color:var(--idle)}
+.msg.wait{color:var(--muted);font-style:italic}
+.msg .who{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);margin-top:7px}
+.msg ol{margin:6px 0 0;padding-left:18px;font-size:.78rem;color:var(--muted)}
+.msg ol a{color:var(--accent)}
+a.cite,span.cite{font-family:var(--mono);font-size:.7rem;white-space:nowrap;padding:1px 6px;border-radius:999px;
+background:var(--surface);border:1px solid var(--line);color:var(--accent);text-decoration:none}
+span.cite{color:var(--muted)}
+.chat textarea{min-height:64px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div class="wrap">
+<nav class="modes"><div class="tabs" id="modes" role="group" aria-label="Mode">
+  <button data-m="panel" aria-pressed="true">Ask the panel</button>
+  <button data-m="peptide" aria-pressed="false">Peptide</button>
+</div></nav>
+<div class="wrap" id="panelwrap">
 <div class="col">
   <header>
     <p class="label">Trust router</p>
@@ -173,6 +249,8 @@ footer{color:var(--muted);font-size:.78rem}
     </div>
     <div class="stat"><span>AI calls <b id="calls">0</b></span><span>Spent $<b id="spend">0.00</b></span></div>
     <p class="err" id="err"></p>
+    <p class="nokey" id="nokey" hidden>Ask the panel needs an Anthropic or OpenAI key. This server
+      started without one, so only the Peptide tab works.</p>
   </section>
 
   <section><h2>What the agents are doing</h2>
@@ -198,6 +276,45 @@ footer{color:var(--muted);font-size:.78rem}
     40 million abstracts on Europe PMC. It ranks each passage against the question. Then it
     checks each finding against the best passages.</p>
   <div id="litbody"><p class="sub">The papers show here when a run starts.</p></div>
+</section>
+</div>
+
+<div class="wrap topicwrap" id="topicwrap" hidden>
+<div class="col">
+  <header>
+    <p class="label">Trust router &middot; Peptide</p>
+    <h1>What the papers on a peptide add up to</h1>
+    <p class="sub">Pick a compound. Every paper about it is sorted by the lab that wrote it. A model
+      reads each paper, and plain code gives the whole body of work a verdict. Many papers from one
+      lab count as one source. The chat answers only from these papers.</p>
+  </header>
+
+  <section>
+    <p class="label">Compound</p>
+    <div class="row">
+      <input class="field" id="compound" value="BPC-157" aria-label="Compound name">
+      <button id="open">Open</button>
+      <button class="ghost" id="rebuild" title="Search PubMed and Europe PMC again and read the papers. This takes minutes.">Rebuild from PubMed</button>
+    </div>
+    <div class="chips" id="tchips"></div>
+    <p class="sub" id="tstatus" style="margin-top:9px"></p>
+    <p class="err" id="terr"></p>
+    <div class="steps" id="tsteps" hidden></div>
+  </section>
+
+  <div class="col" id="tbody"></div>
+  <footer>Papers from PubMed and Europe PMC. Fields read by a model are checked against the abstract
+    by plain code. The verdict comes from the router, not from a model.</footer>
+</div>
+
+<section class="lit chat" id="chat">
+  <p class="label">Ask about this compound</p>
+  <h2 style="margin:4px 0 0" id="chattitle">Chat</h2>
+  <p class="desc" id="chatdesc">Open a compound first. Then ask about it here.</p>
+  <div class="thread" id="thread"></div>
+  <textarea id="ask" placeholder="Example: How many people has it been tested in?" disabled></textarea>
+  <div class="row"><button id="send" disabled>Ask</button><span class="sub" id="chatnote" style="margin:0"></span></div>
+  <p class="err" id="chaterr"></p>
 </section>
 </div>
 
@@ -797,6 +914,258 @@ function listView(s){
       </div>`).join("");
 }
 
+// ---- Peptide mode -----------------------------------------------------------
+// One compound instead of one question: its papers sorted by the lab that wrote
+// them, one verdict for the whole body of work, and a chat that answers only from
+// those papers. Every number on this tab is read from the saved graph; none is typed in.
+let TOPIC = null, PSORT = 1, ASKING = false, BUILDING = null;
+const TIER_RANK = {ACT_ON:0, CHECK:1, SET_ASIDE:2};
+const UNCOVERED = "The papers in this topic don't cover that.";
+const pct = x => Math.round(x * 100) + "%";
+const pubmed = id => `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(id)}/`;
+const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
+
+function setMode(m){
+  $("panelwrap").hidden = m !== "panel";
+  $("topicwrap").hidden = m !== "peptide";
+  [...$("modes").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+  history.replaceState(null, "", location.pathname + location.search + (m === "peptide" ? "#peptide" : ""));
+  document.title = m === "peptide" ? "Peptide evidence" : "Ask the panel";
+  if (m === "peptide" && !$("tchips").children.length) loadTopics();
+}
+$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
+
+async function loadTopics(){
+  try {
+    const list = (await TR.topics()).topics || [];
+    $("tchips").innerHTML = list.map(t => `<span class="chip" data-c="${esc(t.compound)}">${esc(t.compound)}${
+      t.tier ? " &middot; " + LABEL[t.tier] : ""}</span>`).join("");
+    [...$("tchips").children].forEach(c => c.onclick = () => { $("compound").value = c.dataset.c; openTopic(c.dataset.c); });
+  } catch (e) { /* the list is a shortcut; typing a name still works */ }
+}
+
+async function openTopic(name){
+  const slug = slugify(name);
+  $("terr").textContent = "";
+  if (!slug) { $("terr").textContent = "Type a compound name first."; return; }
+  $("tstatus").textContent = "Opening…";
+  try {
+    const g = await TR.topic(slug);
+    if (g.missing) {
+      $("tstatus").textContent = "";
+      $("terr").textContent = `There is no saved graph for ${name} yet. Rebuild from PubMed makes one. It takes several minutes.`;
+      return;
+    }
+    if (g.error) throw new Error(g.error);
+    TOPIC = g;
+    const b = g.built || {};
+    $("tstatus").textContent = b.at ? `Built ${b.at} from ${Object.values(b.models || {}).join(" and ") || "no model"}.` : "";
+    drawTopic(); drawChat();
+  } catch (e) { $("tstatus").textContent = ""; $("terr").textContent = e.message; }
+}
+$("open").onclick = () => openTopic($("compound").value);
+$("compound").onkeydown = e => { if (e.key === "Enter") openTopic($("compound").value); };
+$("rebuild").onclick = async () => {
+  const name = $("compound").value.trim();
+  if (!name || !confirm(`Search PubMed and Europe PMC for ${name} again and read the papers? This takes several minutes.`)) return;
+  $("terr").textContent = "";
+  try { const r = await TR.buildTopic(name); BUILDING = r.slug; poll(); }
+  catch (e) { $("terr").textContent = e.message; }
+};
+
+// A build in progress, from the same state the brain view reads.
+function topicProgress(t){
+  if (t.saved) return;   // a graph opened from disk; nothing is running
+  $("tsteps").hidden = false;
+  $("tsteps").innerHTML = (t.steps || []).map(x =>
+    `<div class="${x.state === 'done' ? 'done' : ''}">${x.state === 'done' ? '✓' : '·'} ${esc(x.label)}</div>`).join("")
+    || "<div>Starting…</div>";
+  $("rebuild").disabled = $("open").disabled = t.status === "running";
+  if (t.status === "running") $("tstatus").textContent = `Building ${t.compound}. This takes several minutes.`;
+  if (t.status === "error") { $("terr").textContent = t.error; $("tstatus").textContent = ""; }
+  if (t.status === "done" && BUILDING === t.slug) { BUILDING = null; openTopic(t.compound); }
+}
+
+// The sentence the demo has to earn, built from the graph's own counts.
+function headline(s){
+  const hg = s.hit_groups || s.read_groups || {}, top = (hg.top || [])[0];
+  const total = s.hit_groups ? s.found : s.papers;
+  const out = [];
+  if (top && hg.top_group_share != null)
+    out.push(`${pct(hg.top_group_share)} of all ${total} papers come from one lab (${top.label}).`);
+  out.push(`${plural(s.human_trials || 0, "controlled trial")} in people.`);
+  return out.join(" ");
+}
+
+function num(value, label){ return `<div class="num"><b>${esc(value)}</b><span>${label}</span></div>`; }
+
+function popText(f){
+  return {human:"people", animal:"animals", in_vitro:"cells or tissue", review:"review", other:"other"}[f] || f;
+}
+// One extracted field: its value, "not read" when no reader gave one, or
+// "readers disagree" when the two model families read it differently.
+function field(p, name, show = v => v){
+  const ex = p.extract || {}, v = (ex.fields || {})[name];
+  if ((ex.agree || {})[name] === false)
+    return `<span class="dis" title="The two model families read this differently">readers disagree</span>${
+      v != null ? ` <span class="nr">(${esc(show(v))})</span>` : ""}`;
+  if (v == null || v === "") return '<span class="nr">not read</span>';
+  return esc(show(v));
+}
+function doseText(p){
+  const f = (p.extract || {}).fields || {};
+  return field(p, "dose", v => f.dose_unit ? `${v} ${f.dose_unit}` : v);
+}
+
+function safetyHtml(g){
+  if (!g.safety) return g.safety_error ? `<p class="err">${esc(g.safety_error)}</p>`
+                                       : '<p class="sub">No safety record saved for this compound.</p>';
+  const sm = g.safety.summary || {}, cases = g.safety.case_reports || [];
+  const row = (cls, k, body) => `<div class="row2"><span class="k ${cls}">${k}</span><span>${body}</span></div>`;
+  return `<div class="safe">
+    ${(sm.reported || []).map(x => row("rep", "Reported", esc(x))).join("")}
+    ${(sm.flagged || []).map(x => row("flag", "Flagged", esc(x))).join("")}
+    ${(sm.not_found || []).map(x => row("none", "Not found", esc(x))).join("")}
+    ${cases.length ? row("none", "Case reports", cases.slice(0, 5).map(c =>
+      `<a href="${pubmed(c.pmid)}" target="_blank" rel="noopener">${esc(c.title)}</a> (${esc(c.year || "")})`).join("<br>")) : ""}
+  </div>
+  <p class="note">A report names the compound. It does not show that the compound caused the harm. An FDA
+    flag is a regulatory listing, not a report of harm. Not found is not the same as safe.</p>`;
+}
+
+function groupRow(g){
+  return `<div class="grp"><span class="gid">${g.id}</span><span class="gl">${esc(g.label)}</span>
+    <span class="gc">${plural(g.papers, "paper")} &middot; ${g.human} people &middot; ${g.animal} animal</span></div>`;
+}
+
+function papersTable(g){
+  const label = Object.fromEntries((g.groups || []).map(x => [x.id, x.label]));
+  const rows = [...g.papers].sort((a, b) =>
+    PSORT * ((TIER_RANK[a.tier] ?? 9) - (TIER_RANK[b.tier] ?? 9)) || PSORT * (b.trust - a.trust));
+  return `<table class="papers"><thead><tr>
+      <th><button id="psort" title="Sort by verdict">Verdict ${PSORT > 0 ? "↓" : "↑"}</button></th>
+      <th>Paper</th><th>Studied in</th><th>n</th><th>Dose</th><th>Route</th><th>Lab group</th></tr></thead><tbody>
+    ${rows.map(p => `<tr>
+      <td><span class="pill p-${p.tier}">${LABEL[p.tier] || p.tier}</span></td>
+      <td><a href="${pubmed(p.pmid)}" target="_blank" rel="noopener">${esc(p.title)}</a>
+        <span class="pm">${esc(p.journal || "")} ${esc(p.year || "")} &middot; PMID ${esc(p.pmid)}</span></td>
+      <td data-k="Studied in">${field(p, "population", popText)}${
+        (p.extract.fields || {}).species && p.extract.fields.population === "animal" ? ` <span class="nr">(${esc(p.extract.fields.species)})</span>` : ""}</td>
+      <td data-k="n">${field(p, "n")}</td>
+      <td data-k="Dose">${doseText(p)}</td>
+      <td data-k="Route">${field(p, "route", v => String(v).replace(/_/g, " "))}</td>
+      <td data-k="Lab">${p.group ? `${p.group} &middot; ${esc(trunc(label[p.group] || "", 48))}` : '<span class="nr">not grouped</span>'}</td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+function drawTopic(){
+  const g = TOPIC, s = g.stats || {}, hg = s.hit_groups || {}, top = (hg.top || [])[0];
+  const groups = g.groups || [];
+  $("tbody").innerHTML = `
+  <section>
+    <div class="verdict"><span class="pill p-${g.tier}">${LABEL[g.tier] || g.tier}</span>
+      <span class="trust">trust ${g.trust}</span>
+      <span class="sub" style="margin:0">for ${esc(g.compound)} as a whole</span></div>
+    <p class="headline">${esc(headline(s))}</p>
+    <div class="nums">
+      ${num(s.found ?? s.papers, `papers found (${s.pubmed_hits} in PubMed)`)}
+      ${num(s.papers, "read by a model")}
+      ${num(s.groups, "independent labs with original data, in the papers read")}
+      ${hg.groups != null ? num(hg.groups, "labs over all papers found") : ""}
+      ${num(s.human_papers, "papers in people")}
+      ${num(s.animal_papers, "papers in animals")}
+      ${num(s.human_n, "people studied, in trials and case reports")}
+      ${num(s.agreement == null ? "one reader" : pct(s.agreement),
+            s.agreement == null ? "only one model family read the papers, so nothing is cross-checked" : "of key fields read the same by two model families")}
+    </div>
+    <p class="note">${esc(s.sample || "")}${(s.retracted || []).length ? ` ${plural(s.retracted.length, "retracted paper")} left out: ${
+      s.retracted.map(r => `<a href="${pubmed(r.id)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(trunc(r.title, 70))}</a>`).join(", ")}.` : ""}</p>
+  </section>
+
+  <section><h2>Why this verdict</h2>
+    <p class="sub">Each check below is plain code over the papers. The router adds them up. No model chooses the verdict.</p>
+    ${(g.votes || []).map(v => `<div class="v">
+      <span class="m ${v.vote > 0 ? 'up' : v.vote < 0 ? 'down' : 'flat'}">${v.vote > 0 ? '+' : v.vote < 0 ? '−' : '·'}</span>
+      <span><b>${esc(v.name)}</b><br><span class="d">${esc(v.detail)}</span></span></div>`).join("")}
+  </section>
+
+  <section><h2>Safety record</h2>
+    <p class="sub">From FDA adverse event reports (FAERS), the FDA compounding lists, and PubMed case reports.</p>
+    ${safetyHtml(g)}
+  </section>
+
+  <section><h2>Independent labs</h2>
+    ${top ? `<p class="sub">Over all ${s.found} papers found there are ${hg.groups} labs. The largest,
+      ${esc(top.label)}, wrote ${top.papers} of them (${pct(hg.top_group_share)}).</p>` : ""}
+    <p class="sub">The ${s.papers} papers read come from ${plural(groups.length, "lab")}, largest first:</p>
+    ${groups.slice(0, 8).map(groupRow).join("")}
+    ${groups.length > 8 ? `<details class="more"><summary>Show the other ${groups.length - 8} labs</summary>
+      ${groups.slice(8).map(groupRow).join("")}</details>` : ""}
+  </section>
+
+  <section><h2>Every paper read</h2>
+    <p class="sub">Each paper has its own verdict. "Not read" means no reader found the field in the
+      abstract. "Readers disagree" means the two model families gave different answers.</p>
+    <div id="ptable">${papersTable(g)}</div>
+  </section>`;
+  wireSort();
+}
+function wireSort(){
+  const b = $("psort");
+  if (b) b.onclick = () => { PSORT = -PSORT; $("ptable").innerHTML = papersTable(TOPIC); wireSort(); };
+}
+
+// ---- the chat about one compound ----
+function withCites(text){
+  return esc(text).replace(/\n/g, "<br>")
+    .replace(/\[PMID:(\d+)\]/g, (_, id) => `<a class="cite" href="${pubmed(id)}" target="_blank" rel="noopener">PMID ${id}</a>`)
+    .replace(/\[summary\]/gi, '<span class="cite" title="A number counted by code from this graph">summary</span>');
+}
+function msgHtml(t){
+  if (t.role === "user") return `<div class="msg you">${esc(t.content)}</div>`;
+  const by = Object.fromEntries(((TOPIC && TOPIC.papers) || []).map(p => [p.pmid, p]));
+  const cited = t.cited || [];
+  return `<div class="msg bot${cited.length ? "" : " none"}">${withCites(t.content)}
+    ${cited.length ? `<ol>${cited.map(id => `<li><a href="${pubmed(id)}" target="_blank" rel="noopener">${
+      esc(trunc((by[id] || {}).title || "PMID " + id, 90))}</a></li>`).join("")}</ol>` : ""}
+    <div class="who">Answered by ${esc(t.model || "a model")}${cited.length ? "" : " · cites no paper"}</div></div>`;
+}
+function drawChat(){
+  const on = !!TOPIC;
+  $("chattitle").textContent = on ? `Ask about ${TOPIC.compound}` : "Chat";
+  $("chatdesc").textContent = on
+    ? `Answers come only from the ${TOPIC.stats.papers} papers read for ${TOPIC.compound} and the counts above, with a PubMed link for each paper used. If the papers don't cover a question, it says so.`
+    : "Open a compound first. Then ask about it here.";
+  $("ask").disabled = $("send").disabled = !on || ASKING;
+  const turns = (on && TOPIC.chat) || [];
+  $("thread").innerHTML = (turns.map(msgHtml).join("")
+    + (ASKING ? '<div class="msg bot wait">Reading the papers…</div>' : ""))
+    || (on ? '<p class="sub">No questions yet.</p>' : "");
+  $("thread").scrollTop = $("thread").scrollHeight;
+}
+async function sendQ(){
+  const q = $("ask").value.trim();
+  if (!q || !TOPIC || ASKING) return;
+  $("chaterr").textContent = "";
+  const mine = {role: "user", content: q};
+  TOPIC.chat = [...(TOPIC.chat || []), mine];
+  ASKING = true; $("ask").value = ""; drawChat();
+  try {
+    const r = await TR.chat(TOPIC.slug, q);
+    if (r.error) throw new Error(r.error);
+    TOPIC.chat = r.chat;
+  } catch (e) {
+    TOPIC.chat = TOPIC.chat.filter(t => t !== mine);
+    $("ask").value = q; $("chaterr").textContent = e.message;
+  }
+  ASKING = false; drawChat(); $("ask").focus();
+}
+$("send").onclick = sendQ;
+$("ask").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendQ(); } };
+if (TR.mode !== "local") $("rebuild").hidden = true;   // building needs the laptop server
+if (location.hash === "#peptide") setMode("peptide");
+
 let clickErr = "";   // an error from the last click; stays until the next click
 $("go").onclick = async () => {
   $("err").textContent = clickErr = "";
@@ -862,7 +1231,9 @@ async function poll(){
     }
     $("status").textContent = {idle:"Ready.", running:"Running…", done:"Done.",
       error:"Stopped with an error."}[s.status] || s.status;
-    $("go").disabled = s.status === "running";
+    $("go").disabled = s.status === "running" || s.panel_ready === false;
+    $("nokey").hidden = s.panel_ready !== false;
+    if (s.topic) topicProgress(s.topic);
     $("calls").textContent = s.calls;
     $("spend").textContent = s.spend.toFixed(2);
     $("err").textContent = s.error || clickErr;

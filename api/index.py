@@ -13,10 +13,12 @@ Three rules keep this safe, because the site is public:
   2. A run can spend at most $2, and a fix at most $0.50, of the AI key.
   3. One run at a time per server copy, so two runs cannot mix their state.
 
-Routes (vercel.json sends /api/live/* here):
+Routes (vercel.json sends /api/live/*, /api/topics and /api/topic/* here):
   POST /api/live/check   is the password right, and is live mode set up?
   POST /api/live/run     {question, budget}          streams the run
   POST /api/live/fix     {state, i, claim}           streams the re-check
+  GET  /api/topics, /api/topic/<slug>                a saved peptide graph (public, costs nothing)
+  POST /api/live/topic/<slug>/chat  {question}       one chat answer about it (needs the password)
 """
 
 from __future__ import annotations
@@ -138,6 +140,8 @@ async def app(scope, receive, send):
     if scope["type"] != "http":
         return
     path, method = scope.get("path", ""), scope.get("method", "")
+    if method == "GET" and (path == "/api/topics" or path.startswith("/api/topic/")):
+        return await _reply(send, 200, await asyncio.to_thread(core.topic_get, path))
     if method != "POST" or not path.startswith("/api/live/"):
         return await _reply(send, 404, {"error": "Not found."})
     headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
@@ -149,6 +153,10 @@ async def app(scope, receive, send):
     if not _password_ok(headers.get("x-live-password", "")):
         return await _reply(send, 401, {"error": "The password is wrong."})
 
+    # A chat answer: one short model call, no run lock. Only /chat: a build (POST /api/topic)
+    # takes minutes and is for the laptop app, never the hosted site.
+    if path.startswith("/api/live/topic/") and path.endswith("/chat"):
+        return await _reply(send, 200, await asyncio.to_thread(core.topic_post, path[len("/api/live"):], body))
     route = path.rsplit("/", 1)[-1]
     if route == "check":
         return await _reply(send, 200, {"ok": True})
