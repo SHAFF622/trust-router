@@ -191,6 +191,54 @@ def on_topic(claim: str, paper: dict) -> bool:
     return len(key & have) / len(key) >= 0.5
 
 
+# Words in a claim that say what happens, not to what. Matched by 4-letter stem.
+OUTCOME_VERBS = set("""heal accelerat improv increas reduc promot enhanc work help cure boost speed fast
+    treat prevent protect stimulat support repair aid does show caus make""".split())
+# Groups of stems that mean the same body part or condition (a stem is a word's first 4 letters).
+TOPIC_SYNONYMS = [{"tend", "achi", "teno"}, {"gut", "gast", "inte", "coli"}, {"woun", "skin", "ulce"}]
+OTHER_TISSUES = ["muscle", "liver", "kidney", "bone", "brain", "heart", "gut", "gastric", "skin", "nerve",
+                 "cartilage", "ligament", "eye", "lung"]
+
+
+def topic_terms(claim: str) -> list[set[str]]:
+    """What the claim is about: one set of acceptable word stems per key term (compound, species, people, verbs and stopwords removed)."""
+    skip = set(_stem(find_compound(claim)).split()) | {w[:4] for w in re.findall(r"[a-z]+", HUMAN_WORDS.lower())} \
+        | {w[:4] for w in re.findall(r"[a-z]+", " ".join(SPECIES_WORDS.values()).lower())} \
+        | {w[:4] for w in OUTCOME_VERBS}
+    groups: list[set[str]] = []
+    for w in _stem(" ".join(LIT._tokens(claim))).split():
+        if w in skip:
+            continue
+        group = next((g for g in TOPIC_SYNONYMS if w in g), {w})
+        if group not in groups:
+            groups.append(set(group))
+    return groups
+
+
+def quote_context(quote: str, abstract: str) -> str:
+    """The quoted sentence with the sentence before and after it."""
+    sents = _sentences(abstract)
+    for i, sent in enumerate(sents):
+        if sent == quote:
+            return " ".join(sents[max(i - 1, 0):i + 2])
+    return quote
+
+
+def off_topic_reason(claim: str, quote: str, abstract: str) -> str:
+    """Why the quoted passage is not about what the claim is about, or "" when it mentions every key term."""
+    groups = topic_terms(claim)
+    have = set(_stem(quote_context(quote, abstract)).split())
+    missing = [g for g in groups if not g & have]
+    if not missing:
+        return ""
+    want = sorted(missing[0], key=len)[-1] if len(missing[0]) > 1 else next(iter(missing[0]))
+    want = next((w for w in re.findall(r"[a-z]+", claim.lower()) if w[:4] in missing[0]), want)
+    ctx = quote_context(quote, abstract).lower()
+    other = next((t for t in OTHER_TISSUES if re.search(rf"\b{t}", ctx) and t[:4] not in missing[0]), "")
+    want = re.sub(r"s$", "", want)
+    return f"the quoted result is about {other}, not {want}" if other else f"the quoted result does not mention {want}"
+
+
 def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9% ]+", " ", s.lower())).strip()
 
@@ -302,7 +350,9 @@ def check(claim: str, paper: dict, llm, family: str) -> dict:
         elif not quote:
             verdict, reason = "UNCLEAR", "no sentence in the abstract backs it up"
         else:
-            why = _cap(kind or "", c_species, q_sys, q_species, abstract_species)
+            why = off_topic_reason(claim, quote, abstract) or \
+                ("" if on_topic(claim, paper) else "the paper is not about what the claim is about") or \
+                _cap(kind or "", c_species, q_sys, q_species, abstract_species)
             if why:
                 verdict, reason = "UNCLEAR", why
     out.update(verdict=verdict, quote=quote, quote_system=q_sys, reason=reason)

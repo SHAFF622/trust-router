@@ -284,3 +284,31 @@ def test_ranking_ignores_the_compound_name():
     papers = [{"pmid": "1", "title": "BPC-157 colitis", "abstract": "BPC-157 BPC-157 BPC-157."},
               {"pmid": "2", "title": "Tendon healing", "abstract": "Tendon healing improved."}]
     assert [p["pmid"] for p in T.rank_papers("BPC-157 heals tendon", papers)] == ["2"]
+
+
+def test_muscle_quote_for_a_tendon_claim_is_never_supported(offline, monkeypatch):
+    paper = {"pmid": "500", "title": "BPC-157 as therapy for crush injury in the rat", "year": 2008, "journal": "J", "pub_types": [],
+             "abstract": "Rats had a muscle crush injury. BPC-157 improved muscle healing, macroscopically and functionally. Gait was normal."}
+    monkeypatch.setattr(T, "search", lambda compound, **kw: [paper])
+    llm = FakeLLM({"BPC-157 as therapy": {"verdict": "SUPPORTED", "quote": "BPC-157 improved muscle healing, macroscopically and functionally.", "reason": "healing"}})
+    paper2 = dict(paper, abstract="Rats had a muscle crush injury. BPC-157 improved muscle healing, macroscopically and functionally. Gait was normal.")
+    out = T.check("BPC-157 accelerates tendon healing in rats", paper2, llm, "local")
+    assert out["verdict"] == "UNCLEAR" and out["reason"] == "the quoted result is about muscle, not tendon"
+    assert T.trace("BPC-157 accelerates tendon healing in rats", llm)["primary"] is None
+
+
+def test_tendon_quote_stays_supported_with_synonyms(offline, monkeypatch):
+    paper = {"pmid": "501", "title": "BPC-157 and Achilles repair in rats", "year": 2010, "journal": "J", "pub_types": [],
+             "abstract": "Wistar rats had Achilles tendon transection. BPC-157 accelerated Achilles healing in vivo."}
+    llm = FakeLLM({"BPC-157 and Achilles": {"verdict": "SUPPORTED", "quote": "BPC-157 accelerated Achilles healing in vivo.", "reason": "ok"}})
+    assert T.check("BPC-157 accelerates tendon healing in rats", paper, llm, "local")["verdict"] == "SUPPORTED"
+
+
+def test_topic_terms_drop_compound_species_and_verbs():
+    assert T.topic_terms("BPC-157 accelerates tendon healing in rats") == [{"tend", "achi", "teno"}]
+    assert {"gut", "gast", "inte", "coli"} in T.topic_terms("BPC-157 heals the gut in mice")
+
+
+def test_biopsies_from_patients_stay_capped():
+    paper = {"title": "BPC-157 tendon", "abstract": "Tendon biopsies from 12 patients were taken. BPC-157 improved tendon healing in 12 patients."}
+    assert T.system("Tendon biopsies from 12 patients were taken.") == "ex_vivo_tissue"
