@@ -7,7 +7,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 300,
-      "includeFiles": "{app.py,knowledge.py,explain.py,router.py,llm.py,vendor/**,evidence/**,safety/**,skills/**,data/topics/**}"
+      "includeFiles": "{app.py,knowledge.py,explain.py,vendor/**,evidence/*.py,safety/**,data/topics/*.json}"
     }
   },
   "routes": [

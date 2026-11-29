@@ -1,10 +1,18 @@
 # Files the hosted site does not need. Everything else is uploaded:
 # the pages, source.js, the recorded demo run, api/ (live server),
 # app.py (the run logic it imports) and vendor/ (the paper search).
-data/
+# Of data/ only the saved peptide graphs go up (the Peptide tab reads them);
+# their chat history stays on the laptop. `/data/*` rather than `data/`: a bare
+# `data/` drops every folder named data, and nothing inside a dropped folder
+# can be brought back.
+/data/*
+!/data/topics/
+/data/topics/*.chat.json
 bixdata/
 runs/
 .superpowers/
+.claude/
+.venv/
 __pycache__/
 **/__pycache__/
 *.log
