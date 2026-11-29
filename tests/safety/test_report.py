@@ -254,3 +254,15 @@ def test_saved_list_file_has_its_source():
     assert rows, "safety/data/fda_bulk_lists.csv is missing"
     assert not any("appears in the table" in r["substance"] for r in rows)
     assert all(r["source_url"].startswith("https://www.fda.gov/") and r["fetched"] for r in rows)
+
+
+def test_ncbi_calls_share_the_evidence_graphs_rate_limiter(tmp_path, monkeypatch):
+    # Safety and the evidence graph both call NCBI; one limiter keeps the two under 3 a second together.
+    from evidence import cache
+    _fake_urlopen(monkeypatch, tmp_path, _Resp)
+    turns = []
+    monkeypatch.setattr(cache, "wait_turn", turns.append)
+    report_mod.fetch_cached("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?term=x")
+    report_mod.fetch_cached("https://api.fda.gov/drug/event.json?search=x")
+    assert turns == ["eutils.ncbi.nlm.nih.gov"]
+    assert not hasattr(report_mod, "_last_ncbi")

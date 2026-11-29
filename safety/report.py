@@ -25,6 +25,8 @@ import urllib.request
 from pathlib import Path
 from typing import Callable, Iterable
 
+from evidence import cache as http_cache  # its per-host limiter, shared with the evidence graph's NCBI calls
+
 from . import lists
 
 CACHE_DIR = Path(__file__).resolve().parent.parent / "vendor" / "data_cache" / "safety"
@@ -33,12 +35,9 @@ EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 FAERS_LIMIT = 20
 CASE_REPORT_LIMIT = 20
 CACHE_TTL = 7 * 24 * 3600  # seconds
-NCBI_GAP = 0.34  # at most 3 requests a second
 
 # fetch(url) -> (http status, body text). Tests pass their own.
 Fetch = Callable[[str], "tuple[int, str]"]
-
-_last_ncbi = 0.0
 
 
 def fetch_cached(url: str) -> tuple[int, str]:
@@ -50,10 +49,9 @@ def fetch_cached(url: str) -> tuple[int, str]:
             return saved["status"], saved["body"]
     except (OSError, ValueError, KeyError, TypeError):
         pass
-    global _last_ncbi
-    if "ncbi.nlm.nih.gov" in url:
-        time.sleep(max(0.0, NCBI_GAP - (time.monotonic() - _last_ncbi)))
-        _last_ncbi = time.monotonic()
+    host = urllib.parse.urlparse(url).netloc
+    if host.endswith("ncbi.nlm.nih.gov"):  # NCBI allows ~3 a second across everything this process sends
+        http_cache.wait_turn(host)
     req = urllib.request.Request(url, headers={"User-Agent": "trust-router"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:

@@ -52,7 +52,8 @@ def key(url: str, params: dict | None = None) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
-def _wait_turn(host: str) -> None:
+def wait_turn(host: str) -> None:
+    """Wait until this host may be called again. Shared by every caller in the process (safety/ too)."""
     gap = MIN_GAP.get(host, DEFAULT_GAP)
     with _lock:
         now = time.monotonic()
@@ -71,7 +72,7 @@ def get(url: str, params: dict | None = None, fresh: bool = False) -> bytes:
     path = DIR / f"{key(url, params)}.bin"
     if path.exists() and not fresh:
         return path.read_bytes()
-    _wait_turn(urlparse(url).netloc)
+    wait_turn(urlparse(url).netloc)
     body = TRANSPORT(url, params)
     DIR.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
