@@ -34,10 +34,16 @@ def main() -> int:
         return 0
     p = out["primary"]
     print(f"Claim:   {out['claim']}")
-    print(f"Verdict: {out['verdict']}  (population match: {out['population_match']})")
+    print(f"Verdict: {out['verdict']}  (population match: {out['population_match']}; "
+          f"quote: {out['quote_system']}; abstract: {out['abstract_system']})")
     if p:
         print(f"Primary: PMID {p['pmid']}  {p['title']} ({p['journal']}, {p['year']})")
         print(f"Quote:   {out['quote'] or '(none)'}")
+        print(f"Chain:   {' -> '.join(out['chain'])}")
+    elif out["closest"]:
+        c, cp = out["closest"], out["closest"]["paper"]
+        print(f"Closest paper (does NOT support the claim): PMID {cp['pmid']}  {cp['title']} ({cp['journal']}, {cp['year']})")
+        print(f"Quote:   {c['quote'] or '(none)'}")
         print(f"Chain:   {' -> '.join(out['chain'])}")
     else:
         print("Primary: none found" + ("  (only reviews were found)" if out["is_review_only"] else ""))
