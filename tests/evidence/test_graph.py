@@ -349,3 +349,42 @@ def test_a_read_group_takes_the_name_of_its_lab_over_every_paper(monkeypatch):
     assert g["groups"][0]["label"] == want
     assert g["stats"]["read_groups"]["top"][0]["label"] == want
     assert g["stats"]["hit_groups"]["top"][0]["label"] == want
+
+
+def test_retier_reworks_votes_from_saved_readings_and_keeps_the_rest(monkeypatch):
+    use_papers(monkeypatch, three_labs() + ZAGREB)
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": HUMAN_RCT}), limit=3)
+    want = copy.deepcopy(g)
+    saved = copy.deepcopy(g)
+    saved.update(tier="ACT_ON", trust=1.0, votes=[{"name": "Old", "vote": 3, "detail": ""}],
+                 safety={"summary": {"reported": ["kept"]}}, built={"seconds": 1})
+    for p in saved["papers"]:
+        p.update(tier="ACT_ON", votes=[], group=99)
+    # No model is passed: a re-tier reads nothing.
+    out = graph.retier(saved)
+    assert out["tier"] == want["tier"] and out["votes"] == want["votes"]
+    assert [p["tier"] for p in out["papers"]] == [p["tier"] for p in want["papers"]]
+    assert out["safety"] == {"summary": {"reported": ["kept"]}} and out["built"] == {"seconds": 1}
+    # Without every paper found, the counts over them stay as saved.
+    assert out["stats"]["hit_groups"] == want["stats"]["hit_groups"] and out["stats"]["found"] == 9
+    every = [p for p in three_labs() + ZAGREB]
+    assert graph.retier(saved, every)["stats"]["hit_groups"] == want["stats"]["hit_groups"]
+
+
+def test_retier_cli_never_reaches_the_network(monkeypatch, tmp_path, capsys):
+    import sys
+
+    from evidence import __main__ as cli
+    use_papers(monkeypatch, three_labs())
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": HUMAN_RCT}))
+    g["safety"] = {"summary": {}}
+    path = tmp_path / "x.json"
+    path.write_text(json.dumps({**g, "tier": "SET_ASIDE"}))
+    monkeypatch.undo()  # the real search code, through an empty cache
+    monkeypatch.setattr(cache, "DIR", tmp_path / "cache")
+    monkeypatch.setattr(cache, "TRANSPORT", lambda url, params: (_ for _ in ()).throw(AssertionError(url)))
+    monkeypatch.setattr(sys, "argv", ["evidence", "--retier", str(path)])
+    assert cli.main() == 0
+    out = json.loads(path.read_text())
+    assert out["tier"] == g["tier"] and out["safety"] == {"summary": {}} and "retiered" in out["built"]
+    assert "not in the cache" in capsys.readouterr().err

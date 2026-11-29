@@ -402,3 +402,26 @@ def assemble(compound: str, synonyms: list[str], families: list[str], papers: li
         },
     }
 
+
+
+def retier(topic: dict, every: list[dict] | None = None) -> dict:
+    """
+    The saved topic with its groups, votes and tier worked out again from the
+    papers and readings it already holds; no model is called. Use it after a
+    referee changes. `every` is every non-retracted paper found (from the
+    search cache); without it the counts over every paper found are kept as
+    saved. Everything else in the topic (the safety record, "built") is kept.
+    """
+    derived = ("votes", "tier", "trust", "group")  # worked out again below
+    papers = [{k: v for k, v in p.items() if k not in derived} for p in topic["papers"]]
+    old = topic.get("stats") or {}
+    if every is not None and [G.paper_id(p) for p in every[:len(papers)]] != [G.paper_id(p) for p in papers]:
+        raise ValueError("The cached search does not start with the saved papers; rebuild instead.")
+    fresh = assemble(topic["compound"], topic.get("synonyms") or [], topic.get("families") or [], papers,
+                     every if every is not None else papers, old.get("retracted") or [],
+                     old.get("pubmed_hits", len(papers)))
+    if every is None:
+        for k in ("found", "sample", "hit_groups"):
+            if k in old:
+                fresh["stats"][k] = old[k]
+    return {**topic, **fresh}
