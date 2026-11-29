@@ -89,10 +89,70 @@ python3 score.py
 for Europe PMC search, PubMed Central full text and PDF reading. Without it the
 app still runs; it just has no papers.
 
+## Peptides
+
+The same idea, pointed at peptides sold online as research chemicals. Built for
+the AGI House / Sundai peptide hack, Track 1.
+
+Pick a compound. Every paper about it is found, grouped by the lab that wrote
+it, read by a model, and given a tier by the same plain-code rule
+(`router.decide`). A side chat answers questions about that compound using only
+those papers, and cites them.
+
+**BPC-157, measured** (`data/topics/bpc-157.json`):
+
+- 322 papers found (242 in PubMed). **55% of them come from one lab**
+  (Sikirić, Zagreb).
+- **0 controlled trials in people.** Two uncontrolled pilots are listed. 12
+  people in total across trials and case reports.
+- 12 separate labs published original data in the 60 papers read.
+- Tier: **Check first** (trust 0.5). Votes: +1 independent labs, −1 no
+  controlled human trial, 0 people studied, 0 reader agreement (one model
+  family only).
+- FDA: 24 adverse-event reports name it. On the compounding list it was
+  nominated, then withdrawn by the nominator (formerly category 2). One case
+  report.
+
+**Reading accuracy** against a 30-paper hand-filled gold set
+(`evidence/gold/`): 78% on fields a model had to read, against 43% for leaving
+every field blank. Lab grouping: pairwise F1 0.99.
+
+| Package | What it does | Run |
+| --- | --- | --- |
+| `evidence/` | Compound → papers → lab groups → tier; side-chat answers | `python -m evidence "BPC-157" --limit 60` |
+| `claims/` | Claim as written on a vendor page → the primary paper, or "nothing supports it" | `python -m claims "BPC-157 heals tendons in humans"` |
+| `safety/` | FDA adverse-event reports, FDA compounding lists, PubMed case reports | `python -m safety "BPC-157"` |
+| `predict/` | Grades a model's predictions of a measured property on unseen sequences | `python -m predict --data predict/data/hemopi2.csv ...` |
+| `skills/` | Four K-Dense Scientific Agent Skills (MIT), loaded into prompts | |
+
+`claims` keeps "true in rats" apart from "true in people":
+
+- "BPC-157 accelerates tendon healing in rats" comes back **Supported**
+  (PMID 14554208, rat Achilles tendon).
+- "BPC-157 heals tendons in humans" comes back **Unclear**. No study in people
+  backs it.
+
+`predict` splits by sequence similarity, so no test peptide has a near-copy in
+training. It compares the model against a cheap composition baseline and
+reports lift with the 2,000-shuffle null. Data: HemoPI-2 hemolysis (1,014
+peptides).
+
+The app opens without an API key in peptide-only mode if a local model is
+running. Set `EVIDENCE_LOCAL_URL` / `EVIDENCE_LOCAL_MODEL` for an
+OpenAI-compatible local server.
+
+**A rule we follow:** when only one model family reads the papers, what it
+reads can lower a compound's trust but never raise it. A second family (Claude
+plus a local model) is needed before extracted fields can earn a +1.
+
 ## Honest limits
 
-- The top tier on the working run holds 23 answers, so its true accuracy is
-  roughly 50–89%.
+- The top tier on the working run holds 27 answers, so its true accuracy is
+  roughly 40–75%.
+- Peptides: the BPC-157 run used one local model family (granite3.1-dense:8b),
+  so reader agreement is untested. The gold set was filled from abstracts by an
+  agent and has not been checked by a person. The model reads the 60 newest
+  papers; the other 262 are grouped by author but not read.
 - Those are zero-shot baselines, not full agentic runs. The agentic benchmark
   needs Docker and hours.
 - Applied to Kosmos hypotheses the router sorts but cannot be scored, because
