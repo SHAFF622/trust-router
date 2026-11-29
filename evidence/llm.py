@@ -79,6 +79,8 @@ class LLM:
     Asks either family a question, keeps Claude spending under a cap, and
     survives a dropped connection: three tries, waiting 2s then 4s, like
     app.Client. Errors retrying cannot fix, such as a bad key, fail at once.
+    The cap is checked before each call, so with several threads in flight
+    it can be overrun by the calls already started (a few cents at most).
 
     `claude_api` and `local_api` let tests pass fake clients; normally they
     are built on first use.
