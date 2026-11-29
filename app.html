@@ -300,6 +300,10 @@ pre.io-pre{font:12px/1.45 var(--mono);background:var(--raised);border:1px solid 
 .plancard ol{margin:6px 0 0;padding-left:20px;font-size:.84rem;color:var(--muted)}
 .plancard ol b{color:var(--ink);font-family:var(--mono);font-weight:500;font-size:.8rem}
 .working{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.86rem;padding:2px 4px}
+.working:empty,.jump{display:none}
+.ans.noans{border-top-color:var(--stop)}
+.ans.noans .label{color:var(--stop)}
+button.nb .nbl{display:block}
 .ans{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);
   border-top:4px solid var(--idle)}
 .ans.ACT_ON{border-top-color:var(--go)} .ans.CHECK{border-top-color:var(--warn)} .ans.SET_ASIDE{border-top-color:var(--stop)}
@@ -356,6 +360,8 @@ details.lr[open]>summary{background:var(--accent-soft)}
   .ws-panel{overflow:visible}
   .pbody{overflow:visible;max-height:none}
   .qbub{max-width:92%}
+  .jump{display:inline-block;align-self:flex-start;background:none;border:0;padding:2px 4px;color:var(--accent);
+    font:700 .85rem var(--body);cursor:pointer}
 }
 @media(max-width:640px){
   body{padding:16px 16px 40px}
@@ -385,7 +391,9 @@ details.lr[open]>summary{background:var(--accent-soft)}
   </aside>
 
   <main class="ws-main" aria-label="Conversation">
-    <div class="convo" id="convo" role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <div class="convo" id="convo" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div class="working" id="wsstatus" role="status"></div>
+    <button type="button" class="jump" id="wsjump">Notebook, run log and files ↓</button>
     <form class="composer card" id="wsform">
       <label class="label" for="wsq">Your question</label>
       <textarea id="wsq" rows="2" placeholder="Ask in plain words. Example: Is BPC-157 safe, and does it work for tendons in people?"></textarea>
@@ -397,7 +405,7 @@ details.lr[open]>summary{background:var(--accent-soft)}
     </form>
   </main>
 
-  <aside class="ws-panel card" aria-label="Notebook, run log and files">
+  <aside class="ws-panel card" id="wsside" aria-label="Notebook, run log and files">
     <div class="ptabs" role="tablist" aria-label="What this session recorded" id="ptabs">
       <button type="button" role="tab" id="tab-notebook" data-t="notebook" aria-controls="wspanel" aria-selected="true">Notebook</button>
       <button type="button" role="tab" id="tab-log" data-t="log" aria-controls="wspanel" aria-selected="false" tabindex="-1">Run log</button>
@@ -1466,7 +1474,8 @@ poll(); setInterval(poll, 1500);
 // Every string from the server goes through esc().
 const WS = {id: null, session: null, snap: "", changedAt: 0, timer: null, fails: 0, error: "",
             stopped: false, stale: false, busy: false, asking: null, list: [], tab: "notebook",
-            open: new Set(), verify: null, verifiedLen: -1, verifying: false, topics: []};
+            open: new Set(), verify: null, verifiedLen: -1, verifying: false, topics: [],
+            streamingId: null, notice: ""};
 const POLL_MS = 500, STALE_MS = 120000, SETTLE_MS = 5000;
 const STARTERS = ["Audit the evidence for BPC-157", "Is it true that BPC-157 heals tendons in humans?",
                   "What adverse events are reported for BPC-157?"];
@@ -1493,7 +1502,7 @@ const fmtMs = ms => ms == null || !isFinite(ms) ? "" : ms < 10000 ? `${Math.roun
 const clock = t => { const s = secs(t); return s ? new Date(s * 1000).toLocaleTimeString([], {hour12:false}) : ""; };
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lastTurn = () => { const t = (WS.session && WS.session.turns) || []; return t[t.length - 1] || null; };
-const stepKey = (ti, st) => `t${ti}-${st.id}`;
+const stepKey = st => st.id;
 // The agent's first step (s0, tool "plan") is the planning itself; it is drawn as the Plan card.
 const isPlan = st => st.tool === "plan";
 const toolSteps = t => (t.steps || []).filter(st => !isPlan(st));
@@ -1505,7 +1514,6 @@ function wsActive(){
   const t = lastTurn();
   if (!t) return !!WS.asking;
   if (WS.asking && (WS.session.turns || []).length < WS.asking.n) return true;
-  if (WS.session.interrupted) return false;
   const quiet = Date.now() - WS.changedAt;
   if (t.state) { WS.stale = t.state === "running" && quiet > STALE_MS; return t.state === "running" && !WS.stale; }
   const steps = t.steps || [];
@@ -1513,12 +1521,12 @@ function wsActive(){
   return !t.answer && quiet < SETTLE_MS;
 }
 
-function stepCard(ti, st){
-  const key = stepKey(ti, st), state = STATES[st.state] ? st.state : "pending";
+function stepCard(st){
+  const key = stepKey(st), state = STATES[st.state] ? st.state : "pending";
   const [mark, word] = STATES[state];
   const ms = st.ms != null ? fmtMs(st.ms) : "";
   const since = state === "running" && secs(st.started) ? ` data-since="${secs(st.started)}"` : "";
-  const prog = st.progress && st.progress.total ? st.progress : null;
+  const prog = st.progress && st.progress.total && !st.cached ? st.progress : null;
   const files = st.files || [];
   const hasIo = (st.input != null && st.input !== "") || st.output_preview || files.length;
   const io = (label, body) => `<div class="io"><span class="label">${label}</span><pre class="io-pre">${esc(body)}</pre></div>`;
@@ -1527,7 +1535,7 @@ function stepCard(ti, st){
     <div class="sh"><span class="ticon">${icon(st.tool)}</span>
       <div class="sname">${esc(st.label || st.tool)}<span class="tool">${esc(st.tool)}</span></div>
       <div class="sstate"><span class="badge ${state}">${state === "running" ? '<span class="spin" aria-hidden="true"></span>' : esc(mark)} ${word}</span>
-        <span class="ms"${since}>${ms}</span></div></div>
+        <span class="ms"${since}${since ? ' aria-hidden="true"' : ""}>${ms}</span></div></div>
     <div class="sbody">
       ${st.summary ? `<p class="ssum">${esc(st.summary)}</p>` : ""}
       ${st.error ? `<p class="serr">${esc(st.error)}</p>` : ""}
@@ -1538,7 +1546,7 @@ function stepCard(ti, st){
       ${st.cached ? `<div class="tags"><span class="tag on" title="Loaded from a result saved earlier, not run again">saved result</span></div>` : ""}
       ${hasIo ? `<details class="sd" data-k="${esc(dk)}"${WS.open.has(dk) ? " open" : ""}><summary>Input, output and files</summary>
         ${st.input != null && st.input !== "" ? io("Input", typeof st.input === "string" ? st.input : JSON.stringify(st.input, null, 1)) : ""}
-        ${st.output_preview ? io("Output preview", typeof st.output_preview === "string" ? st.output_preview : JSON.stringify(st.output_preview, null, 1)) : ""}
+        ${st.output_preview ? io("Raw output", typeof st.output_preview === "string" ? st.output_preview : JSON.stringify(st.output_preview, null, 1)) : ""}
         ${files.length ? `<div class="io"><span class="label">Files</span><ul class="flist">${files.map(f => `<li>${fileLink(f)}</li>`).join("")}</ul></div>` : ""}
       </details>` : ""}
     </div></article>`;
@@ -1546,7 +1554,7 @@ function stepCard(ti, st){
 
 function planCard(ti, t){
   const plan = t.plan || {}, tools = plan.tools || [];
-  const s0 = (t.steps || []).find(isPlan), id = s0 ? ` id="${esc(stepKey(ti, s0))}" tabindex="-1"` : "";
+  const s0 = (t.steps || []).find(isPlan), id = s0 ? ` id="${esc(stepKey(s0))}" tabindex="-1"` : "";
   const ms = s0 && s0.ms != null ? `<span class="ms">${fmtMs(s0.ms)}</span>` : "";
   const dk = `t${ti}-plan-d`;
   if (s0 && s0.state === "failed") return `<article class="scard plancard failed"${id}><div class="sh"><span class="ticon">${icon("plan")}</span>
@@ -1582,6 +1590,16 @@ function answerCard(t){
   </article>`;
 }
 
+// The run stopped, or no answer step ran: code wrote this text to say why, so no tier and no "Answered by".
+function noAnswerCard(t){
+  const spend = typeof t.spend === "number" ? ` · spent $${t.spend.toFixed(4)}` : "";
+  return `<article class="ans noans" aria-label="No answer">
+    <p class="label">${t.state === "failed" ? "The run stopped" : "No answer"}</p>
+    <div class="atext">${withCites((t.answer && t.answer.text) || "")}</div>
+    <div class="who">Written by code, not a model: it says why there is no answer${spend}</div>
+  </article>`;
+}
+
 function emptyHero(){
   const demo = TR.mode === "demo";
   const chip = (q, label) => `<button type="button" class="chip" data-ask="${esc(q)}"${demo ? " disabled" : ""}>${esc(label || q)}</button>`;
@@ -1593,7 +1611,8 @@ function emptyHero(){
     <p class="sub">An agent plans which of our tools to run: read the evidence, trace a claim, check safety,
       answer. Each step shows here while it works. The notebook beside it keeps the agent's reasoning, and the
       run log is written by code, so you can check what really ran. The verdict comes from the router, not a model.</p>
-    ${demo ? `<p class="nokey">This is the recorded site. <a href="/live">Open the live app</a> to ask questions.</p>` : ""}
+    ${demo ? `<p class="nokey">This is the recorded site. <a href="/live">Open the live app</a> to ask questions.${
+      WS.topics.length ? ` Evidence pages: ${WS.topics.map(t => `<a href="#peptide" data-topic="${esc(t.slug)}">${esc(t.compound)}</a>`).join(", ")}.` : ""}</p>` : ""}
     <div class="sect"><p class="label">Start with</p><div class="chips">${STARTERS.map(q => chip(q)).join("")}</div></div>
     ${topics ? `<div class="sect"><p class="label">Saved compounds</p><div class="chips">${topics}</div>
       <p class="note">Each one opens a session on its saved evidence graph. The full evidence page:
@@ -1629,20 +1648,13 @@ function wsRenderConvo(){
   turns.forEach((t, ti) => {
     items.push({key: `t${ti}-q`, html: `<div class="qbub"><span class="label">Question ${ti + 1}</span>${esc(t.question)}</div>`});
     items.push({key: `t${ti}-plan`, html: planCard(ti, t)});
-    toolSteps(t).forEach(st => items.push({key: stepKey(ti, st), html: stepCard(ti, st)}));
-    if (t.answer) items.push({key: `t${ti}-ans`, html: answerCard(t)});
+    toolSteps(t).forEach(st => items.push({key: stepKey(st), html: stepCard(st)}));
+    if (t.answer) items.push({key: `t${ti}-ans`,
+      html: t.state === "failed" || t.answer.model == null ? noAnswerCard(t) : answerCard(t)});
   });
   if (WS.asking && turns.length < WS.asking.n)
     items.push({key: "asking", html: `<div class="qbub"><span class="label">Question ${WS.asking.n}</span>${esc(WS.asking.q)}</div>`});
-  if (wsActive()) {
-    const t = lastTurn(), steps = (t && turns.length >= (WS.asking ? WS.asking.n : 0) && toolSteps(t)) || [];
-    const at = steps.findIndex(RUNNING);
-    items.push({key: "working", html: `<div class="working" role="status"><span class="spin" aria-hidden="true"></span>${
-      !steps.length ? "Planning…" : at >= 0 ? `Working: step ${at + 1} of ${steps.length}` : "Writing the answer…"}</div>`});
-  }
-  if (s && s.interrupted) items.push({key: "interrupted", html: `<div class="banner warn">This question was
-    interrupted: the server stopped before it finished, so the steps still marked waiting or running will not
-    finish. Ask it again to run it in full.</div>`});
+  if (WS.notice) items.push({key: "notice", html: `<div class="banner warn">${esc(WS.notice)}</div>`});
   const last = lastTurn();
   if (last && last.state === "failed" && !last.answer) items.push({key: "failedturn", html: `<div class="banner">This
     question stopped with an error before it could be answered. The failed step above says why.</div>`});
@@ -1653,7 +1665,23 @@ function wsRenderConvo(){
   const box = $("convo"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   patch(box, items);
   if (atEnd) box.scrollTop = box.scrollHeight;   // follow new steps unless the reader scrolled up
+  wsStatus();
   wsTick();
+}
+
+// One status line outside the log, so a screen reader hears the step change, not every redraw.
+function wsStatus(){
+  let text = "";
+  if (wsActive()) {
+    const turns = (WS.session && WS.session.turns) || [], t = lastTurn();
+    const steps = (t && turns.length >= (WS.asking ? WS.asking.n : 0) && toolSteps(t)) || [];
+    const at = steps.findIndex(RUNNING);
+    text = !steps.length ? "Planning…" : at >= 0 ? `Working: step ${at + 1} of ${steps.length}` : "Writing the answer…";
+  }
+  const box = $("wsstatus");
+  if (box.dataset.text === text) return;
+  box.dataset.text = text;
+  box.innerHTML = text ? `<span class="spin" aria-hidden="true"></span>${esc(text)}` : "";
 }
 
 // The elapsed time on running steps, every poll, without redrawing the card.
@@ -1693,9 +1721,12 @@ function wsRenderPanel(){
     turns.forEach((t, ti) => {
       if (!(t.notebook || []).length) return;
       const label = Object.fromEntries((t.steps || []).map(st => [st.id, st.label || st.tool]));
+      const planIds = new Set((t.steps || []).filter(isPlan).map(st => st.id)), tools = (t.plan && t.plan.tools) || [];
+      const body = n => planIds.has(n.step_id) && tools.length
+        ? tools.map((x, i) => `<span class="nbl">${i + 1}. ${esc(x.tool)}: ${esc(x.why || "")}</span>`).join("") : esc(n.text);
       h += `<p class="nbturn">Question ${ti + 1}</p>` + t.notebook.map(n => `<button type="button" class="nb"
-        data-step="${esc(`t${ti}-${n.step_id}`)}"><b>${esc(label[n.step_id] || n.step_id || "Note")}${
-        n.by ? ` · ${n.by === "model" ? "the model's reasoning" : "written by code"}` : ""}</b>${esc(n.text)}</button>`).join("");
+        data-step="${esc(n.step_id)}"><b>${esc(label[n.step_id] || n.step_id || "Note")}${
+        n.by ? ` · ${n.by === "model" ? "the model's reasoning" : "written by code"}` : ""}</b>${body(n)}</button>`).join("");
     });
   } else if (WS.tab === "log") {
     const log = (s && s.log) || [], v = WS.verify;
@@ -1715,7 +1746,8 @@ function wsRenderPanel(){
       h += `<div class="lrow lhead" aria-hidden="true"><span>#</span><span>time</span><span>event</span><span>tool</span><span class="r">ms</span><span class="h">hash</span></div>`;
       let turn = null;
       for (const e of log) {
-        if (e.turn !== turn && e.turn != null) { turn = e.turn; h += `<div class="lturn">Question ${+turn + 1}</div>`; }
+        const m = /^t(\d+)-/.exec(e.step_id || ""), tn = m ? +m[1] : e.turn;
+        if (tn !== turn && tn != null) { turn = tn; h += `<div class="lturn">Question ${esc(tn)}</div>`; }
         const dk = `log-${e.seq}`;
         const bad = v && !v.ok && v.broken_at === e.seq;
         h += `<details class="lr" data-k="${esc(dk)}"${WS.open.has(dk) ? " open" : ""}><summary class="lrow"${bad ? ' style="color:var(--stop)"' : ""}>
@@ -1769,7 +1801,12 @@ function wsSet(s){
 async function wsPoll(){
   clearTimeout(WS.timer);
   const id = WS.id;
-  if (!id || WS.streaming) return;
+  if (!id) return;
+  if (id === WS.streamingId) {   // its turn is streaming in, and the stream draws it
+    const s = TR.cached(id);
+    if (s) wsSet(s); else wsRender();
+    return;
+  }
   try {
     const s = await TR.session(id);
     if (id !== WS.id) return;
@@ -1782,8 +1819,11 @@ async function wsPoll(){
     WS.error = `Could not load this session: ${e.message}`;
   }
   wsRender();
-  if (!WS.stopped && wsActive()) WS.timer = setTimeout(wsPoll, POLL_MS);
-  else if (!WS.stopped) wsLoadList();
+  if (WS.stopped) return;
+  // After a failed read, try again sooner or later (1 s, 2 s, 4 s, ...) whether or not a turn is running.
+  if (WS.error) WS.timer = setTimeout(wsPoll, Math.min(10000, POLL_MS * 2 ** WS.fails));
+  else if (wsActive()) WS.timer = setTimeout(wsPoll, POLL_MS);
+  else wsLoadList();
 }
 
 async function wsLoadList(){
@@ -1795,7 +1835,7 @@ async function wsLoadList(){
 function wsOpen(id){
   clearTimeout(WS.timer);
   Object.assign(WS, {id, session: null, snap: "", error: "", stopped: false, stale: false, fails: 0,
-                     verify: null, verifiedLen: -1, asking: null});
+                     verify: null, verifiedLen: -1, asking: null, notice: ""});
   setMode("workspace");
   wsRender();
   if (id) wsPoll();
@@ -1806,17 +1846,38 @@ async function wsAsk(q){
   if (!q || WS.busy || wsActive() || TR.mode === "demo") return;
   $("wserr").textContent = "";
   const n = WS.id && WS.session ? (WS.session.turns || []).length + 1 : 1;
-  WS.asking = {q, n}; WS.busy = true; WS.error = ""; WS.stopped = false;
+  WS.asking = {q, n}; WS.busy = true; WS.error = ""; WS.stopped = false; WS.notice = "";
   $("wsq").value = "";
   wsRender();
   $("convo").scrollTop = $("convo").scrollHeight;
   try {
     if (TR.mode === "live") {
-      // The server streams the session until the turn ends; there is nothing to poll.
-      WS.streaming = true;
-      const id = await TR.ask(WS.id, q, s => { if (s.id && s.id !== WS.id) { WS.id = s.id; setMode("workspace"); } wsSet(s); });
-      WS.streaming = false; WS.id = id;
-      if (wsActive()) { WS.error = "The connection stopped before the turn ended."; WS.stopped = true; }
+      // The server streams the session until the turn ends; there is nothing to poll. The stream
+      // draws only while its session is the one on screen: the reader may open another meanwhile.
+      let sid = WS.id;
+      const stream = from => {
+        sid = WS.streamingId = from;
+        return TR.ask(from, q, s => {
+          if (!sid && s.id) {
+            sid = WS.streamingId = s.id;
+            if (!WS.id && WS.asking) { WS.id = sid; setMode("workspace"); }   // still on the new question
+          }
+          if (sid && WS.id === sid) wsSet(s);
+        });
+      };
+      try { await stream(WS.id); }
+      catch (e) {
+        if (e.status !== 404 || !sid) throw e;
+        // Each server copy keeps its own sessions, and this one no longer has it: ask once more in a new one.
+        const here = WS.id === sid;
+        WS.streamingId = null;
+        if (here) Object.assign(WS, {id: null, session: null, snap: "", verify: null, verifiedLen: -1,
+          asking: {q, n: 1}, notice: "The server copy that answered no longer has that session, so this question starts a new one."});
+        wsRender();
+        await stream(null);
+      }
+      WS.streamingId = null;
+      if (sid && WS.id === sid && wsActive()) { WS.error = "The connection stopped before the turn ended."; WS.stopped = true; }
     } else {
       WS.id = await TR.ask(WS.id, q);
       WS.changedAt = Date.now();
@@ -1825,7 +1886,7 @@ async function wsAsk(q){
     }
     wsLoadList();
   } catch (e) {
-    WS.streaming = false; WS.asking = null;
+    WS.streamingId = null; WS.asking = null;
     if (!$("wsq").value) $("wsq").value = q;
     $("wserr").textContent = e.message;
   }
@@ -1838,6 +1899,8 @@ $("wsq").addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); wsAsk($("wsq").value); }
 });
 $("wsnew").onclick = () => { wsOpen(null); $("wsq").focus(); };
+// On a phone the panel sits below the conversation.
+$("wsjump").onclick = () => $("wsside").scrollIntoView({block: "start", behavior: reduced() ? "auto" : "smooth"});
 $("wslist").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) wsOpen(b.dataset.s); });
 // Details stay open across polls: the cards are redrawn with the ones the reader opened.
 document.addEventListener("toggle", e => {

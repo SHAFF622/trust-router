@@ -382,12 +382,14 @@ requestAnimationFrame(frame);
 // A workspace session, read as a run: running while a step is still to finish.
 async function wsState(){
   const sess=await TR.session(WSID), turns=sess.turns||[], t=turns[turns.length-1]||{}, steps=t.steps||[];
-  const running=t.state?t.state==='running'&&!sess.interrupted:!!turns.length&&(!steps.length||steps.some(x=>x.state==='pending'||x.state==='running')||!t.answer&&
+  const running=t.state?t.state==='running':!!turns.length&&(!steps.length||steps.some(x=>x.state==='pending'||x.state==='running')||!t.answer&&
     Date.now()/1000-Math.max(0,...steps.map(x=>(wsSecs(x.started)||0)+(x.ms||0)/1000))<5);
   const t0=wsSecs(t.asked)||Math.min(...steps.map(x=>wsSecs(x.started)||Infinity))||Date.now()/1000;
   return {ws:sess,status:running?'running':'done',question:t.question||'',started:isFinite(t0)?t0:Date.now()/1000,
     now:Date.now()/1000,trace:{shared:[],lanes:[]},steps:[],turnN:turns.length};
 }
+// Fast while something runs; every 5 s once it has settled, to see a follow-up asked elsewhere.
+let busy=true;
 async function poll(){
   try{const s=WSID?await wsState():await TR.getState();
     if(s.demoMissing)document.getElementById('emptymsg').textContent='The recorded run is not ready yet.';
@@ -403,12 +405,14 @@ async function poll(){
       // a finished run plays back once; a run in progress is shown live
       if(s.status==='running'||building)goLive();else startReplay();}
     if(!fitted&&G.nodes.length>3){fit();fitted=true;}
-    if((s.status==='running'||s.fixing!=null||building)&&mode!=='live')goLive();
+    busy=s.status==='running'||s.fixing!=null||building;
+    if(busy&&mode!=='live')goLive();
     if(sel){const again=G.byKey[sel.key];if(again){sel=again;if(panel.classList.contains('open')&&!typing())openPanel(again);}}
   }catch(e){statusEl.textContent=WSID?'This session could not be loaded: '+short(e.message,60):'The app does not respond. Make sure app.py is running.';}
 }
 const typing=()=>document.activeElement&&document.activeElement.tagName==='TEXTAREA';
-poll();setInterval(poll,WSID?500:1500);
+async function loop(){await poll();setTimeout(loop,busy?(WSID?500:1500):5000);}
+loop();
 
 // ---------- controls ----------
 const playBtn=document.getElementById('play');

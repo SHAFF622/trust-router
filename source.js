@@ -58,7 +58,7 @@
     if (!r.ok || !r.body) {
       let msg = `The server said ${r.status}.`;
       try { msg = (await r.json()).error || msg; } catch (e) { /* not JSON */ }
-      throw new Error(msg);
+      const err = new Error(msg); err.status = r.status; throw err;
     }
     const reader = r.body.getReader(), dec = new TextDecoder();
     let buf = "", last = null;
@@ -203,6 +203,7 @@
       catch (e) { if (e.status === 404 && wsSeen[id]) return wsSeen[id]; throw e; }
     },
     async verify(id) { return getJSON(`/api/session/${encodeURIComponent(id)}/verify`, mode === "live"); },
+    cached(id) { return wsSeen[id] || null; },   // the last copy streamed to this browser, if any
 
     // The live password stays in this browser only.
     password() { return store.get(KEY_PW) || TR._pw || ""; },
