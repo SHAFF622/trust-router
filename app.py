@@ -763,9 +763,10 @@ def turn_state(session: dict) -> str:
     return "settled"
 
 
-def _load_session(store, sid: str) -> dict | None:
+def _load_session(agent, sid: str) -> dict | None:
+    """The session for the page, with any turn a stopped server left "running" marked failed."""
     try:
-        return store.load(sid)
+        return agent.load_session(sid)
     except (FileNotFoundError, LookupError):
         return None
 
@@ -782,17 +783,15 @@ def session_get(path: str) -> tuple[int, dict]:
     if not m or not valid_session(m.group(1), store):
         return 400, {"error": "That is not a session id."}
     try:
-        session = _load_session(store, m.group(1))
+        session = _load_session(agent, m.group(1))
     except ValueError as e:
         return 400, {"error": str(e)}
     if session is None:
         return 404, {"error": "There is no session with that id.", "missing": True}
     if m.group(2):
-        broken = runlog.verify(session.get("log") or [])
+        # verify_session also catches a log cut short after its last saved entry.
+        broken = runlog.verify_session(session)
         return 200, {"ok": broken is None, "broken_at": broken}
-    # Saved as running, but no thread here runs it: the server stopped mid-turn.
-    if turn_state(session) == "running" and hasattr(agent, "running") and not agent.running(m.group(1)):
-        session = {**session, "interrupted": True}
     return 200, session
 
 
@@ -813,7 +812,7 @@ def ask_post(body, hosted: bool = False) -> tuple[int, dict]:
     if sid is not None:
         if not valid_session(sid, store):
             return 400, {"error": "That is not a session id."}
-        if _load_session(store, sid) is None:
+        if _load_session(agent, sid) is None:
             return 404, {"error": "There is no session with that id.", "missing": True}
     try:
         return 200, {"session": agent.start_turn(sid, question, hosted)}

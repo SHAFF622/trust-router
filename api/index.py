@@ -50,6 +50,7 @@ import app as core  # noqa: E402 - the same run logic the laptop app uses
 RUN_CAP, FIX_CAP = 2.0, 0.5          # dollars
 MAX_QUESTION, MAX_PASSAGES = 500, 20000  # characters
 STREAM_FOR = 280                     # seconds a workspace turn may stream (maxDuration is 300)
+GONE_AFTER = 3                       # reads in a row that find no session end a workspace stream
 BUSY = threading.Lock()              # one run at a time in this server copy
 
 
@@ -161,10 +162,13 @@ async def _stream_session(send, sid: str) -> None:
                 "headers": [(b"content-type", b"application/x-ndjson"),
                             (b"cache-control", b"no-store"),
                             (b"x-accel-buffering", b"no")]})
-    path, last, quiet = f"/api/session/{sid}", "", 0
+    path, last, quiet, gone = f"/api/session/{sid}", "", 0, 0
     started = changed = time.time()
     while True:
         status, session = await asyncio.to_thread(core.session_get, path)
+        gone = gone + 1 if status == 404 else 0
+        if gone >= GONE_AFTER:   # this server copy has lost it; streaming an empty session helps no one
+            break
         snap = json.dumps(session if status == 200 else {"id": sid, "turns": []})
         if snap != last:
             changed = time.time()

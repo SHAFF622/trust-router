@@ -34,10 +34,11 @@ def fake_ws(monkeypatch):
         calls.append((session_id, question, hosted))
         return session_id or "s-new"
 
-    agent = types.SimpleNamespace(start_turn=start_turn)
-    store = types.SimpleNamespace(load=lambda sid: sessions.get(sid),
+    agent = types.SimpleNamespace(start_turn=start_turn, load_session=lambda sid: sessions.get(sid))
+    store = types.SimpleNamespace(load=lambda sid: pytest.fail("reads go through agent.load_session"),
                                   list_sessions=lambda: [{"id": "s-1", "title": "q", "created": 1.0}])
-    runlog = types.SimpleNamespace(verify=lambda log: 2 if len(log) == 2 and log[1].get("bad") else None)
+    runlog = types.SimpleNamespace(
+        verify_session=lambda s: 2 if len(s["log"]) == 2 and s["log"][1].get("bad") else None)
     pkg = types.ModuleType("workspace")
     pkg.agent, pkg.store, pkg.runlog = agent, store, runlog
     monkeypatch.setitem(sys.modules, "workspace", pkg)
@@ -226,13 +227,18 @@ def test_the_stores_id_rule_wins(app_mod, fake_ws):
     assert app_mod.ask_post({"session": "other", "question": "q"})[0] == 400
 
 
-def test_a_running_turn_no_thread_runs_is_marked_interrupted(app_mod, fake_ws):
-    turn = {**SESSION["turns"][0], "state": "running"}
-    fake_ws.sessions["s-1"] = {**SESSION, "turns": [turn]}
-    fake_ws.agent.running = lambda sid: True
-    assert "interrupted" not in app_mod.session_get("/api/session/s-1")[1]
-    fake_ws.agent.running = lambda sid: False
-    assert app_mod.session_get("/api/session/s-1")[1]["interrupted"] is True
+def test_reads_go_through_load_session_so_a_dead_turn_ends(app_mod, fake_ws):
+    # agent.load_session marks a turn a stopped server left "running" as failed; the route returns that.
+    failed = {**SESSION["turns"][0], "state": "failed"}
+    fake_ws.agent.load_session = lambda sid: {**SESSION, "turns": [failed]} if sid == "s-1" else None
+    status, out = app_mod.session_get("/api/session/s-1")
+    assert status == 200 and out["turns"][0]["state"] == "failed" and app_mod.turn_state(out) == "settled"
+
+
+def test_a_hosted_stream_ends_when_the_session_is_gone(index, fake_ws):   # M9
+    fake_ws.agent.start_turn = lambda sid, q, hosted: "s-gone"   # started, then lost by this server copy
+    status, lines = _hit(index, "POST", "/api/live/ask", b'{"question": "q"}')
+    assert status == 200 and len(lines) == 1 and lines[0] == {"id": "s-gone", "turns": []}
 
 
 def test_turn_state_follows_the_turns_own_state(app_mod):
