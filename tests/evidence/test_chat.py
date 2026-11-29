@@ -49,7 +49,8 @@ def test_uncovered_question_says_so_and_cites_nothing():
 def test_uncovered_in_the_models_own_words_cites_nothing():
     # What granite3.1-dense:8b really said to this question, cut short.
     llm, _ = llm_saying("The provided information does not directly address the effectiveness of BPC-157 "
-                        "for hair loss. A rat study used 10 µg/kg.")
+                        "for hair loss. 0 trials [summary].")
+    # Grounded only by [summary] and no PMID, so this reaches the loose check, not the "not grounded" exit.
     got = chat.answer(BPC, [], "Does it work for hair loss?", llm)
     assert got["answer"] == chat.UNCOVERED and got["cited"] == []
 

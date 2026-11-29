@@ -69,6 +69,7 @@ a summary counted by code, the votes behind its tier, its lab groups, and some o
 You do not use anything you know from elsewhere.
 
 Rules:
+- Answer the question directly. Do not comment on whether the material covers it unless it does not.
 - Every sentence that uses a paper ends with that paper's citation, written exactly [PMID:12345],
   copied from the list. Never cite a PMID that is not in the list.
 - Every number taken from the summary is followed by [summary].
@@ -243,6 +244,8 @@ def answer(graph: dict, history: list[dict], question: str, llm, family: str = "
     text, cited = clean(reply, known)
     grounded = bool(cited) or bool(SUMMARY.search(text))
     first = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+    # The loose check is skipped when a paper is cited. [summary] alone does not skip it: "the papers do
+    # not address hair loss, but 0 trials [summary]" is still an uncovered question.
     said_so = SAYS_UNCOVERED.search(text) or (not cited and SAYS_UNCOVERED_LOOSELY.search(first))
     if said_so or not grounded or not text:
         return {"answer": UNCOVERED, "cited": [], "model": model_name(family, llm)}
