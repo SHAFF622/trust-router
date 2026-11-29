@@ -132,3 +132,13 @@ def test_chat_history_is_never_committed():
 
 def test_workspace_sessions_are_never_committed():
     assert "data/sessions/" in (ROOT / ".gitignore").read_text().split()
+
+
+def test_no_test_stub_ships_with_the_hosted_function():
+    globs = _include_globs()
+    # Each workspace module is named, so a stand-in left in the package never reaches the hosted site.
+    assert not any(g.startswith("workspace/") and "*" in g for g in globs)
+    bundled = [f for f in _files() if not ignored(f) and any(glob_match(f, g) for g in globs)]
+    assert {f for f in bundled if f.startswith("workspace/")} == {
+        f"workspace/{m}.py" for m in ("__init__", "env", "store", "runlog", "tools", "agent")}
+    assert not any("stub" in f for f in bundled)

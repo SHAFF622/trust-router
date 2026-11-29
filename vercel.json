@@ -7,7 +7,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 300,
-      "includeFiles": "{app.py,knowledge.py,explain.py,vendor/**,evidence/*.py,safety/**,claims/*.py,workspace/*.py,data/topics/*.json}"
+      "includeFiles": "{app.py,knowledge.py,explain.py,vendor/**,evidence/*.py,safety/**,claims/*.py,workspace/__init__.py,workspace/env.py,workspace/store.py,workspace/runlog.py,workspace/tools.py,workspace/agent.py,data/topics/*.json}"
     }
   },
   "routes": [

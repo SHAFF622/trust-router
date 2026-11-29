@@ -1,12 +1,13 @@
 """
 A stand-in for the workspace backend, for trying the Workspace page by hand.
 
-Nothing in the app imports this file. It plays a scripted turn that follows the
+It lives under tests/ so it never ships with the hosted site, and nothing in
+the app imports it. It plays a scripted turn that follows the
 session shape in docs/superpowers/specs/2026-11-29-research-workspace-design.md
 (plan, then evidence, claim, safety and answer steps over about five seconds),
 so the page's running and finished states can be seen without a model or a key.
 
-    PORT=8802 .venv/bin/python -m workspace._ui_stub     then http://localhost:8802
+    PORT=8802 .venv/bin/python tests/workspace/ui_stub.py     then http://localhost:8802
 
 A question with "fail" in it makes the claim step fail; one with "tamper" edits a
 run-log entry after the turn, so the chain check reports where it broke.
@@ -24,7 +25,7 @@ import time
 import types
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SESSIONS: dict[str, dict] = {}
 LOCK = threading.Lock()
 
@@ -39,6 +40,10 @@ def _append(session: dict, **entry) -> None:
     e = {"seq": len(log) + 1, "time": time.time(), "session": session["id"], **entry, "prev": prev}
     e["hash"] = hashlib.sha256((prev + _canon(e)).encode()).hexdigest()
     log.append(e)
+
+
+def verify_session(session: dict) -> int | None:
+    return verify(session["log"])
 
 
 def verify(log: list) -> int | None:
@@ -85,7 +90,7 @@ def _play(sid: str, ti: int, question: str, hosted: bool) -> None:
               "answer": "Write the answer"}
     t0 = time.time()
     edit(lambda s, t: (t["steps"][0].update(state="running", started=t0),
-                       _append(s, turn=ti, step_id=f"t{ti + 1}-s0", event="start", tool="plan",
+                       _append(s, turn=ti + 1, step_id=f"t{ti + 1}-s0", event="start", tool="plan",
                                args={"spend_cap": 1.0}, result=None, files=[], ms=None)))
     time.sleep(0.5)
     fallback = "fallback" in question.lower()
@@ -100,7 +105,7 @@ def _play(sid: str, ti: int, question: str, hosted: bool) -> None:
                                           "cached": False, "error": None} for i, (a, b, _) in enumerate(plan)),
                        t["notebook"].append({"step_id": f"t{ti + 1}-s0", "by": "code" if fallback else "model",
                                              "text": "Plan: " + "; ".join(f"{a}: {c}" for a, _, c in plan)}),
-                       _append(s, turn=ti, step_id=f"t{ti + 1}-s0", event="end", tool="plan", args=None,
+                       _append(s, turn=ti + 1, step_id=f"t{ti + 1}-s0", event="end", tool="plan", args=None,
                                result={"spend": 0.001}, files=[], ms=ms0)))
 
     def run(i, work, seconds, summary, output="", files=(), cached=False, fail=None, notes="", progress=None):
@@ -108,7 +113,7 @@ def _play(sid: str, ti: int, question: str, hosted: bool) -> None:
         sid_ = f"t{ti + 1}-s{i}"
         t0 = time.time()
         edit(lambda s, t: (t["steps"][i].update(state="running", started=t0),
-                           _append(s, turn=ti, step_id=sid_, event="start", tool=work,
+                           _append(s, turn=ti + 1, step_id=sid_, event="start", tool=work,
                                    args=t["steps"][i]["input"], result=None, files=[], ms=None)))
         if progress:
             for k in range(1, progress + 1):
@@ -120,15 +125,15 @@ def _play(sid: str, ti: int, question: str, hosted: bool) -> None:
         ms = int((time.time() - t0) * 1000)
         if fail:
             edit(lambda s, t: (t["steps"][i].update(state="failed", ms=ms, error=fail, summary="The step failed."),
-                               _append(s, turn=ti, step_id=sid_, event="fail", tool=work, args=None,
+                               _append(s, turn=ti + 1, step_id=sid_, event="fail", tool=work, args=None,
                                        result=fail, files=[], ms=ms)))
             return
         edit(lambda s, t: (t["steps"][i].update(state="done", ms=ms, summary=summary, output_preview=output,
                                                 files=list(files), cached=cached),
                            t["notebook"].append({"step_id": sid_, "text": notes, "by": "model"}),
-                           _append(s, turn=ti, step_id=sid_, event="end", tool=work, args=None,
+                           _append(s, turn=ti + 1, step_id=sid_, event="end", tool=work, args=None,
                                    result=summary, files=list(files), ms=ms),
-                           [_append(s, turn=ti, step_id=sid_, event="file", tool=work, args=None,
+                           [_append(s, turn=ti + 1, step_id=sid_, event="file", tool=work, args=None,
                                     result=None, files=[f], ms=None) for f in files]))
 
     run(0, "evidence", 1.6, f"{len(topic.get('papers', []))} papers, 17 labs, {topic.get('tier')}",
@@ -178,9 +183,9 @@ def start_turn(session_id: str | None, question: str, hosted: bool) -> str:
 def _install() -> None:
     """Put this stand-in where app.py looks for the real workspace modules."""
     pkg = sys.modules.get("workspace") or types.ModuleType("workspace")
-    for name, attrs in {"agent": {"start_turn": start_turn},
+    for name, attrs in {"agent": {"start_turn": start_turn, "load_session": load},
                         "store": {"load": load, "list_sessions": list_sessions},
-                        "runlog": {"verify": verify}}.items():
+                        "runlog": {"verify": verify, "verify_session": verify_session}}.items():
         mod = types.ModuleType(f"workspace.{name}")
         mod.__dict__.update(attrs)
         sys.modules[f"workspace.{name}"] = mod
@@ -191,5 +196,6 @@ def _install() -> None:
 if __name__ == "__main__":
     _install()
     os.environ.setdefault("OPENAI_API_KEY", "stub-not-used")   # app.py refuses to start with no model at all
+    sys.path.insert(0, str(ROOT))
     sys.argv = [str(ROOT / "app.py")]
     runpy.run_path(str(ROOT / "app.py"), run_name="__main__")
