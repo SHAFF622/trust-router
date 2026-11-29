@@ -8488,8 +8488,8 @@
   ],
   "summary": {
    "reported": [
-    "FAERS: 24 adverse event reports name it; most often DRUG INEFFECTIVE, DYSPNOEA, ERYTHEMA, HEADACHE, ABDOMINAL DISCOMFORT",
-    "PubMed: 1 case reports"
+    "FAERS: 24 adverse event reports name it; most often reported (ties at 2): DRUG INEFFECTIVE, DYSPNOEA, ERYTHEMA, HEADACHE, ABDOMINAL DISCOMFORT",
+    "PubMed: 1 case report"
    ],
    "flagged": [
     "FDA compounding list: nominated, then withdrawn by the nominator (formerly category 2): BPC-157. Compounded drugs containing BPC-157 may pose risk for immunogenicity for certain routes of administration and may have complexities with regard to peptide-related impurities and active pharmaceutical ingredient (API) characterization. FDA has identified no, or only limited, safety-related information for the proposed routes of administration. Therefore, the agency lacks sufficient information to know whether the drug would cause harm when administered to humans."
