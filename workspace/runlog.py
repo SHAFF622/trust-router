@@ -12,6 +12,12 @@ The chain covers the whole session: a second question's entries carry on
 from the first question's last hash. It shows edits; it does not stop
 someone who rewrites every hash after theirs, which would need a key kept
 off this laptop.
+
+The chain alone cannot show entries cut off the end: what is left still
+checks out. So append() also keeps the last hash in the session as "head",
+and verify_session() (or verify(log, head=...)) checks the log still ends
+there. That catches a cut tail, not someone who cuts it and edits "head" too.
+A session saved before "head" existed is checked by the chain alone.
 """
 
 from __future__ import annotations
@@ -54,14 +60,26 @@ def append(session: dict, **entry) -> dict:
     e = json.loads(json.dumps(e, default=str))
     e["hash"] = _hash(prev, e)
     log.append(e)
+    session["head"] = e["hash"]
     return e
 
 
-def verify(log: list[dict]) -> int | None:
-    """The seq of the first entry that does not check out, or None if the whole chain holds."""
+def verify(log: list[dict], head: str | None = None) -> int | None:
+    """
+    The seq of the first entry that does not check out, or None if the whole
+    chain holds. With `head` (the session's last hash), a log that no longer
+    ends there names the first missing seq: entries were cut off the end.
+    """
     prev = GENESIS
     for i, e in enumerate(log or [], 1):
         if not isinstance(e, dict) or e.get("seq") != i or e.get("prev") != prev or e.get("hash") != _hash(prev, e):
             return i
         prev = e["hash"]
+    if head is not None and prev != head:
+        return len(log or []) + 1
     return None
+
+
+def verify_session(session: dict) -> int | None:
+    """verify() on the session's log, checked against its "head" when it has one."""
+    return verify(session.get("log") or [], session.get("head"))

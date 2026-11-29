@@ -137,3 +137,31 @@ def test_append_rejects_unknown_fields_and_events():
         runlog.append(_session(), event="start", hash="forged")
     with pytest.raises(ValueError):
         runlog.append(_session(), event="rewrite")
+
+
+def test_env_handles_a_bom_and_inline_comments(tmp_path, monkeypatch):   # M6
+    for k in env.ALLOWED:
+        monkeypatch.delenv(k, raising=False)
+    f = tmp_path / ".env.local"
+    f.write_text("OPENAI_API_KEY=sk-one # the work key\n"
+                 'ANTHROPIC_API_KEY="sk-two"  # quoted, then a comment\n'
+                 "EVIDENCE_LOCAL_URL=http://127.0.0.1:9/v1#frag\n"
+                 "EVIDENCE_LOCAL_MODEL='a # b'\n", encoding="utf-8-sig")
+    assert env.load(f) == list(env.ALLOWED[:4])
+    assert os.environ["OPENAI_API_KEY"] == "sk-one"
+    assert os.environ["ANTHROPIC_API_KEY"] == "sk-two"
+    assert os.environ["EVIDENCE_LOCAL_URL"] == "http://127.0.0.1:9/v1#frag"   # no space before #: kept
+    assert os.environ["EVIDENCE_LOCAL_MODEL"] == "a # b"                     # inside quotes: kept
+
+
+def test_head_catches_a_deleted_tail():   # M8
+    s = _session()
+    for i in range(3):
+        runlog.append(s, event="start", tool="x", args={"i": i})
+    assert s["head"] == s["log"][-1]["hash"]
+    assert runlog.verify(s["log"], head=s["head"]) is None and runlog.verify_session(s) is None
+    assert runlog.verify(s["log"][:2]) is None                  # without the head, a cut tail cannot be seen
+    assert runlog.verify(s["log"][:2], head=s["head"]) == 3      # with it, the first missing seq is named
+    assert runlog.verify([], head=s["head"]) == 1
+    assert runlog.verify_session({**s, "log": s["log"][:2]}) == 3
+    assert runlog.verify_session({"log": s["log"]}) is None     # a session saved before "head" existed
