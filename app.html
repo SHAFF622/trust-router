@@ -303,8 +303,9 @@ span.cite{color:var(--muted)}
   </section>
 
   <div class="col" id="tbody"></div>
-  <footer>Papers from PubMed and Europe PMC. Fields read by a model are checked against the abstract
-    by plain code. The verdict comes from the router, not from a model.</footer>
+  <footer>Papers from PubMed and Europe PMC. Each field's supporting quote is checked against the
+    abstract by plain code; a field with no quote is marked. The verdict comes from the router, not
+    from a model.</footer>
 </div>
 
 <section class="lit chat" id="chat">
@@ -1004,15 +1005,25 @@ function num(value, label){ return `<div class="num"><b>${dash(value)}</b><span>
 function popText(f){
   return {human:"people", animal:"animals", in_vitro:"cells or tissue", review:"review", other:"other"}[f] || f;
 }
+// The supporting quotes of the reading shown: the first family that answered, as graph.py picks it.
+// Only quotes found word for word in the abstract are kept.
+function quotes(p){
+  const r = Object.values((p.extract || {}).by_family || {}).find(r => !r._failed);
+  return (r && r._quotes) || {};
+}
 // One extracted field: its value, "not read" when no reader gave one, or
-// "readers disagree" when the two model families read it differently.
+// "readers disagree" when the two model families read it differently. A value
+// with no supporting quote is marked, since plain code had nothing to check it
+// against ("review" and "other" mean no study of its own, so need none).
 function field(p, name, show = v => v){
   const ex = p.extract || {}, v = (ex.fields || {})[name];
   if ((ex.agree || {})[name] === false)
     return `<span class="dis" title="The two model families read this differently">readers disagree</span>${
       v != null ? ` <span class="nr">(${esc(show(v))})</span>` : ""}`;
   if (v == null || v === "") return '<span class="nr">not read</span>';
-  return esc(show(v));
+  const unquoted = !(name in quotes(p)) && !(name === "population" && (v === "review" || v === "other"));
+  return esc(show(v)) + (unquoted
+    ? ' <span class="nr" title="The reader gave no phrase from the abstract for this, so it is unchecked">&middot; no quote</span>' : "");
 }
 function doseText(p){
   const f = (p.extract || {}).fields || {};
@@ -1107,7 +1118,8 @@ function drawTopic(){
 
   <section><h2>Every paper read</h2>
     <p class="sub">Each paper has its own verdict. "Not read" means no reader found the field in the
-      abstract. "Readers disagree" means the two model families gave different answers.</p>
+      abstract. "Readers disagree" means the two model families gave different answers. "No quote"
+      means the reader gave no phrase from the abstract for that field, so plain code could not check it.</p>
     <div id="ptable">${papersTable(g)}</div>
   </section>`;
   wireSort();
