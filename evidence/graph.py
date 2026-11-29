@@ -139,9 +139,16 @@ def paper_votes(p: dict) -> list[dict]:
         else:
             votes.append({"name": "Readers partly agree", "vote": 0,
                           "detail": f"{agreed} of {compared} key fields read the same way."})
+    # The same rule as the compound referees: a field earns +1 only when two
+    # families read it the same way. One reader's word can lower trust, never raise it.
     pop = f.get("population")
     if pop == "human":
-        votes.append({"name": "Studied in people", "vote": 1, "detail": "The abstract reports human subjects."})
+        if _both_read(p["extract"], ("population",)):
+            votes.append({"name": "Studied in people", "vote": 1,
+                          "detail": "The abstract reports human subjects, read that way by both model families."})
+        else:
+            why = ONE_FAMILY if not compared else "The model families did not both read it that way."
+            votes.append({"name": "Studied in people", "vote": 0, "detail": f"The abstract reports human subjects. {why}"})
     elif pop in ("animal", "in_vitro"):
         votes.append({"name": "Animal or cell study", "vote": 0,
                       "detail": "Results in animals or cells often do not carry over to people."})
@@ -149,8 +156,12 @@ def paper_votes(p: dict) -> list[dict]:
         votes.append({"name": "No original data", "vote": -1,
                       "detail": "A review, commentary, or a paper the readers could not place."})
     n = f.get("n")
-    if pop == "human" and n and n >= 100:
-        votes.append({"name": "Large sample", "vote": 1, "detail": f"{n} people."})
+    if _counts_people(p) and n >= 100:
+        if _both_read(p["extract"], ("population", "n")):
+            votes.append({"name": "Large sample", "vote": 1, "detail": f"{n} people, a count both model families read."})
+        else:
+            why = ONE_FAMILY if not compared else "The model families did not both read it that way."
+            votes.append({"name": "Large sample", "vote": 0, "detail": f"{n} people. {why}"})
     elif n is None and pop in PRIMARY:
         votes.append({"name": "Sample size not stated", "vote": -1, "detail": "The abstract gives no number of subjects."})
     return votes

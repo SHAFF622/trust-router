@@ -275,3 +275,36 @@ def test_a_paper_every_reader_failed_on_still_counts_its_lab(monkeypatch):
     use_papers(monkeypatch, three_labs(pub_types=("Journal Article",)))
     g = graph.build("X", families=["local"], llm=FakeLLM({"local": None}))  # every reply malformed
     assert g["stats"]["groups"] == 3
+
+
+def _read(fields, families, agree):
+    by = {f: {**fields} for f in families}
+    return {"fields": {k: v for k, v in fields.items() if k != "_quotes"}, "by_family": by,
+            "agree": {f: agree for f in ("population", "species", "study_type", "n", "dose",
+                                         "dose_unit", "route", "outcome")}}
+
+
+def test_one_family_paper_reading_never_raises_a_papers_tier():
+    # One reader says: 188 people, observational, no quote for the n. That reading can lower
+    # trust but never raise it, and an n with no quote naming people is no "large sample".
+    fields = {"population": "human", "species": "human", "study_type": "observational", "n": 188,
+              "dose": None, "dose_unit": None, "route": None, "outcome": None, "_quotes": {}}
+    p = {"pmid": "1", "pub_types": ["Journal Article"], "extract": _read(fields, ["local"], None)}
+    votes = graph.paper_votes(p)
+    assert max(v["vote"] for v in votes) <= 0
+    assert graph.decide(votes)[0] != "ACT_ON"
+    # Even quoted, one family's 188 people earns nothing.
+    quoted = {**fields, "study_type": "rct", "_quotes": {"n": "188 adults"}}
+    p = {"pmid": "1", "pub_types": ["Journal Article"], "extract": _read(quoted, ["local"], None)}
+    assert max(v["vote"] for v in graph.paper_votes(p)) <= 0
+
+
+def test_two_agreeing_families_can_raise_a_papers_tier_only_for_people_counted_with_a_quote():
+    quoted = {"population": "human", "species": "human", "study_type": "rct", "n": 188, "dose": None,
+              "dose_unit": None, "route": None, "outcome": None, "_quotes": {"n": "188 adults"}}
+    p = {"pmid": "1", "pub_types": ["Journal Article"], "extract": _read(quoted, ["claude", "local"], True)}
+    names = {v["name"]: v["vote"] for v in graph.paper_votes(p)}
+    assert names["Studied in people"] == 1 and names["Large sample"] == 1
+    unquoted = {**quoted, "_quotes": {}}
+    p = {"pmid": "1", "pub_types": ["Journal Article"], "extract": _read(unquoted, ["claude", "local"], True)}
+    assert "Large sample" not in {v["name"] for v in graph.paper_votes(p) if v["vote"] > 0}
