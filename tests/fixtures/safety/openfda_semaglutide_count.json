@@ -1,0 +1,50 @@
+{
+ "meta": {
+  "disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.",
+  "terms": "https://open.fda.gov/terms/",
+  "license": "https://open.fda.gov/license/",
+  "last_updated": "2026-10-28"
+ },
+ "results": [
+  {
+   "term": "NAUSEA",
+   "count": 11308
+  },
+  {
+   "term": "OFF LABEL USE",
+   "count": 7976
+  },
+  {
+   "term": "VOMITING",
+   "count": 7673
+  },
+  {
+   "term": "DIARRHOEA",
+   "count": 6996
+  },
+  {
+   "term": "DECREASED APPETITE",
+   "count": 4961
+  },
+  {
+   "term": "CONSTIPATION",
+   "count": 4958
+  },
+  {
+   "term": "WEIGHT DECREASED",
+   "count": 4866
+  },
+  {
+   "term": "IMPAIRED GASTRIC EMPTYING",
+   "count": 4121
+  },
+  {
+   "term": "PRODUCT USE IN UNAPPROVED INDICATION",
+   "count": 3675
+  },
+  {
+   "term": "FATIGUE",
+   "count": 3432
+  }
+ ]
+}
