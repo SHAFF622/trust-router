@@ -74,7 +74,7 @@ except Exception:  # noqa: BLE001 - the app still works without papers
 import knowledge  # noqa: E402 - the world model (Quorum's), optional
 import safety  # noqa: E402 - what has been reported about a compound's harms
 from evidence import topics  # noqa: E402 - saved compound graphs and their chat
-from evidence.llm import LLM, LOCAL_MODEL, LOCAL_URL, available_families  # noqa: E402
+from evidence.llm import LLM, LOCAL_MODEL, LOCAL_URL, OPENAI_CHAT_MODEL, available_families  # noqa: E402
 import explain  # noqa: E402 - which check decided each tier, and swarm telemetry
 
 try:
@@ -554,15 +554,17 @@ def fix_claim(i: int, claim: str, cap: float) -> None:
 # ---- The Peptide tab --------------------------------------------------------
 
 MAX_BODY = 64 * 1024   # bytes of request body either server will read
-CHAT_CAP = 0.5   # dollars of Claude per chat answer, at most
+CHAT_CAP = 0.5   # dollars of Claude or OpenAI per chat answer, at most
 _family_seen = (0.0, None)   # (when, family): asking the local server every question is slow
 
 
 def chat_family() -> str | None:
-    """The best model family that can answer right now: Claude, then the local model, else None."""
+    """The best model family that can answer right now: Claude, then OpenAI, then the local model, else None."""
     global _family_seen
     if os.environ.get("ANTHROPIC_API_KEY"):
         return "claude"
+    if os.environ.get("OPENAI_API_KEY"):
+        return "openai"
     if os.environ.get("VERCEL"):
         return None   # a hosted server has no local model to ask
     when, fam = _family_seen
@@ -629,7 +631,7 @@ def build_topic(compound: str, slug: str) -> None:
         llm, t0 = LLM(cap=2.0), time.time()
         g = graph.build(compound, llm=llm, on_step=topic_step)
         g["built"] = {"seconds": round(time.time() - t0, 1), "model_calls": llm.calls,
-                      "models": {f: (llm.claude_model if f == "claude" else f"{LOCAL_MODEL} at {LOCAL_URL}")
+                      "models": {f: (f"{LOCAL_MODEL} at {LOCAL_URL}" if f == "local" else llm.model(f))
                                  for f in g["families"]},
                       "spend": round(llm.spend, 4), "at": time.strftime("%Y-%m-%d %H:%M")}
         with topics.LOCK:
@@ -685,14 +687,15 @@ def topic_post(path: str, body) -> tuple[int, dict]:
     family = chat_family()
     if family is None:
         if os.environ.get("VERCEL"):
-            return 503, {"error": "Chat needs ANTHROPIC_API_KEY. The site owner must set it."}
-        return 503, {"error": "No model is available to answer. Start the local model or set ANTHROPIC_API_KEY."}
-    # If Claude fails, the local model gets one try; the answer says which one answered.
-    fallback = "local" if family == "claude" and not os.environ.get("VERCEL") \
+            return 503, {"error": "Chat needs ANTHROPIC_API_KEY or OPENAI_API_KEY. The site owner must set one."}
+        return 503, {"error": "No model is available to answer. Start the local model or set "
+                              "ANTHROPIC_API_KEY or OPENAI_API_KEY."}
+    # If a paid model fails, the local model gets one try; the answer says which one answered.
+    fallback = "local" if family != "local" and not os.environ.get("VERCEL") \
         and "local" in available_families() else None
     try:
-        return 200, topics.ask(m.group(1), str(body.get("question") or ""), LLM(cap=CHAT_CAP), family,
-                               fallback=fallback)
+        return 200, topics.ask(m.group(1), str(body.get("question") or ""),
+                               LLM(cap=CHAT_CAP, openai_model=OPENAI_CHAT_MODEL), family, fallback=fallback)
     except ValueError as e:
         return 400, {"error": str(e)}
     except LookupError as e:

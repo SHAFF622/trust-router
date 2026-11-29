@@ -210,7 +210,7 @@ def clean(text: str, known: set[str]) -> tuple[str, list[str]]:
 
 def model_name(family: str, llm) -> str:
     """Which model answered, for the page to show."""
-    name = getattr(llm, "claude_model", "claude") if family == "claude" else LOCAL_MODEL
+    name = llm.model(family) if hasattr(llm, "model") else LOCAL_MODEL
     return f"{name} ({family})"
 
 

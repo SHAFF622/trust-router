@@ -246,7 +246,7 @@ def app_mod(tmp_path, monkeypatch):
     topics.save("bpc-157", {**BPC, "safety": {"summary": {"reported": [], "flagged": [], "not_found": []}}},
                 tmp_path)
     monkeypatch.setattr(app, "chat_family", lambda: "local")
-    monkeypatch.setattr(app, "LLM", lambda cap: LLM(local_api=FakeLocal([f"Pilot study [PMID:{PILOT}]."])))
+    monkeypatch.setattr(app, "LLM", lambda cap, **kw: LLM(local_api=FakeLocal([f"Pilot study [PMID:{PILOT}]."])))
     monkeypatch.setitem(app.STATE, "topic", None)
     return app
 
@@ -304,7 +304,7 @@ def test_http_status_codes(app_mod):
 
 
 def test_model_failure_is_a_502_with_the_reason(app_mod, monkeypatch):
-    monkeypatch.setattr(app_mod, "LLM", lambda cap: LLM(local_api=FakeLocal([RuntimeError("boom")])))
+    monkeypatch.setattr(app_mod, "LLM", lambda cap, **kw: LLM(local_api=FakeLocal([RuntimeError("boom")])))
     code, out = call(app_mod, "POST", "/api/topic/bpc-157/chat", {"question": "interstitial"}, status=True)
     assert code == 502 and "boom" in out["error"]
 
@@ -340,8 +340,50 @@ def test_hosted_chat_without_a_key_says_what_is_missing(app_mod, monkeypatch):
     monkeypatch.undo()   # the real chat_family
     monkeypatch.setenv("VERCEL", "1")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     code, out = app_mod.topic_post("/api/topic/bpc-157/chat", {"question": "q"})
-    assert code == 503 and "ANTHROPIC_API_KEY" in out["error"]
+    assert code == 503 and "ANTHROPIC_API_KEY" in out["error"] and "OPENAI_API_KEY" in out["error"]
+
+
+def test_chat_family_prefers_claude_then_openai_then_local(app_mod, monkeypatch):
+    monkeypatch.undo()
+    import app
+    monkeypatch.delenv("VERCEL", raising=False)
+    monkeypatch.setattr(app, "available_families", lambda: ["local"])
+    monkeypatch.setattr(app, "_family_seen", (0.0, None))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "a")
+    monkeypatch.setenv("OPENAI_API_KEY", "o")
+    assert app.chat_family() == "claude"
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert app.chat_family() == "openai"
+    monkeypatch.delenv("OPENAI_API_KEY")
+    assert app.chat_family() == "local"
+
+
+def test_hosted_chat_on_an_openai_key_answers_with_the_chat_model(app_mod, monkeypatch, tmp_path):
+    made = []
+
+    def llm(cap, **kw):
+        made.append(kw)
+        return LLM(openai_api=FakeLocal([f"Pilot [PMID:{PILOT}]."]), **kw)
+
+    monkeypatch.setattr(app_mod, "chat_family", lambda: "openai")
+    monkeypatch.setattr(app_mod, "LLM", llm)
+    monkeypatch.setenv("VERCEL", "1")
+    code, out = app_mod.topic_post("/api/topic/bpc-157/chat", {"question": "interstitial cystitis?"})
+    assert code == 200 and out["model"] == "gpt-4.1 (openai)"
+    assert made == [{"openai_model": "gpt-4.1"}]
+
+
+def test_hosted_setup_accepts_either_key_and_names_both(monkeypatch):
+    import importlib
+    index = importlib.import_module("api.index")
+    monkeypatch.setenv("LIVE_PASSWORD", "pw")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    assert "ANTHROPIC_API_KEY or OPENAI_API_KEY" in index._setup_problem()
+    monkeypatch.setenv("OPENAI_API_KEY", "o")
+    assert index._setup_problem() == ""
 
 
 def test_vercel_json_hides_skills():

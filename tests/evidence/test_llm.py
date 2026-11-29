@@ -92,10 +92,34 @@ def test_available_families(monkeypatch):
         status_code = 200
     monkeypatch.setattr(L.httpx, "get", lambda *a, **k: R())
     monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     assert L.available_families() == ["local", "claude"]
+    monkeypatch.setenv("OPENAI_API_KEY", "y")
+    assert L.available_families() == ["local", "claude", "openai"]
+    monkeypatch.delenv("OPENAI_API_KEY")
 
     def down(*a, **k):
         raise L.httpx.ConnectError("no")
     monkeypatch.setattr(L.httpx, "get", down)
     monkeypatch.delenv("ANTHROPIC_API_KEY")
     assert L.available_families() == []
+
+
+def test_openai_reads_with_the_small_model_and_is_priced_and_capped():
+    fake = FakeLocal(['{"population": "human", "n": 4}'])  # the OpenAI SDK shape, priced per token
+    m = L.LLM(cap=0.0009, openai_api=fake)
+    assert m.ask_json("openai", "q", KEYS) == {"population": "human", "n": 4}
+    sent = fake.sent[0]
+    assert sent["model"] == "gpt-4.1-mini" and sent["max_tokens"] == 900  # no thinking headroom
+    pin, pout = L.PRICES["gpt-4.1-mini"]
+    assert m.spend == pytest.approx((1000 * pin + 500 * pout) / 1e6)
+    with pytest.raises(RuntimeError, match="Budget cap"):
+        m.ask("openai", "q")
+    assert m.model("openai") == "gpt-4.1-mini" and m.model("local") == L.LOCAL_MODEL
+
+
+def test_openai_chat_model_is_the_larger_one():
+    fake = FakeLocal(["ok"])
+    m = L.LLM(openai_api=fake, openai_model=L.OPENAI_CHAT_MODEL)
+    m.ask("openai", "q")
+    assert fake.sent[0]["model"] == "gpt-4.1"

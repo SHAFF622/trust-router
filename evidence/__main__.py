@@ -24,9 +24,10 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=200,
                     help="read at most this many papers (every paper found is still grouped)")
     ap.add_argument("--out", help="where to save the JSON (default data/topics/<slug>.json)")
-    ap.add_argument("--families", help="comma-separated: claude,local, or none to search and group "
+    ap.add_argument("--families", help="comma-separated: claude,openai,local, or none to search and group "
                          "without reading (default: whatever is available)")
-    ap.add_argument("--cap", type=float, default=2.0, help="Claude spending cap in dollars")
+    ap.add_argument("--cap", type=float, default=2.0,
+                    help="spending cap in dollars for the paid families (Claude, OpenAI)")
     ap.add_argument("--retier", metavar="PATH", help="work out the groups, votes and tier of a saved graph "
                     "again from its saved readings, without calling a model, and save it in place")
     args = ap.parse_args()
@@ -40,7 +41,7 @@ def main() -> int:
     else:
         families = [f for f in args.families.split(",") if f and f != "none"]
     if not families:
-        print("No model family available: start the local model or set ANTHROPIC_API_KEY. "
+        print("No model family available: start the local model or set ANTHROPIC_API_KEY or OPENAI_API_KEY. "
               "Papers will be searched and grouped but not read.", file=sys.stderr)
     out = Path(args.out or f"data/topics/{graph.slug(args.compound)}.json")
     llm = LLM(cap=args.cap)
@@ -51,7 +52,7 @@ def main() -> int:
 
     g = graph.build(args.compound, families=families, limit=args.limit, llm=llm, on_step=on_step)
     g["built"] = {"seconds": round(time.time() - t0, 1), "model_calls": llm.calls,
-                  "models": {f: (llm.claude_model if f == "claude" else f"{LOCAL_MODEL} at {LOCAL_URL}")
+                  "models": {f: (f"{LOCAL_MODEL} at {LOCAL_URL}" if f == "local" else llm.model(f))
                              for f in families},
                   "spend": round(llm.spend, 4), "at": time.strftime("%Y-%m-%d %H:%M")}
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -42,10 +42,11 @@ BUSY = threading.Lock()              # one run at a time in this server copy
 
 
 def _setup_problem() -> str:
+    # Either key runs both the panel (app.USE_OPENAI) and chat (app.chat_family).
     if not os.environ.get("LIVE_PASSWORD"):
         return "Live mode is not set up. The site owner must set LIVE_PASSWORD."
     if not (os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")):
-        return "Live mode is not set up. The site owner must set an AI key."
+        return "Live mode is not set up. The site owner must set ANTHROPIC_API_KEY or OPENAI_API_KEY."
     return ""
 
 

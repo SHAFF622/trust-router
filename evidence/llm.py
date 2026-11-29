@@ -1,9 +1,9 @@
 """
-One client for the two model families the evidence graph uses.
+One client for the model families the evidence graph uses.
 
-"claude" goes to Anthropic and costs money, so it only exists when
-ANTHROPIC_API_KEY is set. "local" goes to the oMLX server on this laptop and
-costs nothing. Two families matter because two models from the same family
+"claude" goes to Anthropic and "openai" to OpenAI; both cost money, so each
+only exists when its key (ANTHROPIC_API_KEY, OPENAI_API_KEY) is set. "local"
+goes to the oMLX server on this laptop and costs nothing. Two families matter because two models from the same family
 tend to make the same mistakes; agreement only means something when the
 readers were built differently.
 
@@ -36,6 +36,11 @@ PRICES = {"claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.10, 0.50),
 LOCAL_URL = os.environ.get("EVIDENCE_LOCAL_URL", "http://127.0.0.1:8000/v1")
 LOCAL_MODEL = os.environ.get("EVIDENCE_LOCAL_MODEL", "qwen3.6-35b-a3b-4bit")
 CLAUDE_MODEL = "claude-sonnet-5-5"
+# The smaller OpenAI model reads papers (many short calls); the larger one answers chat.
+OPENAI_MODEL = "gpt-4.1-mini"
+OPENAI_CHAT_MODEL = "gpt-4.1"
+FAMILIES = ("claude", "openai", "local")
+PAID = ("claude", "openai")
 THINKING_HEADROOM = 6000
 
 
@@ -49,6 +54,8 @@ def available_families() -> list[str]:
         pass
     if os.environ.get("ANTHROPIC_API_KEY"):
         out.append("claude")
+    if os.environ.get("OPENAI_API_KEY"):
+        out.append("openai")
     return out
 
 
@@ -76,27 +83,28 @@ def parse_json(text: str, schema_keys: list[str]) -> dict | None:
 
 class LLM:
     """
-    Asks either family a question, keeps Claude spending under a cap, and
+    Asks any family a question, keeps paid spending under a cap, and
     survives a dropped connection: three tries, waiting 2s then 4s, like
     app.Client. Errors retrying cannot fix, such as a bad key, fail at once.
     The cap is checked before each call, so with several threads in flight
     it can be overrun by the calls already started (a few cents at most).
 
-    `claude_api` and `local_api` let tests pass fake clients; normally they
-    are built on first use.
+    `claude_api`, `openai_api` and `local_api` let tests pass fake clients;
+    normally they are built on first use.
     """
 
     TRIES = 3
     FATAL = ("AuthenticationError", "PermissionDeniedError",
              "BadRequestError", "NotFoundError")
 
-    def __init__(self, cap: float = 2.0, *, claude_api=None, local_api=None,
-                 claude_model: str = CLAUDE_MODEL, sleep=time.sleep):
+    def __init__(self, cap: float = 2.0, *, claude_api=None, local_api=None, openai_api=None,
+                 claude_model: str = CLAUDE_MODEL, openai_model: str = OPENAI_MODEL, sleep=time.sleep):
         self.cap = cap
         self.spend = 0.0
         self.calls = 0
         self.claude_model = claude_model
-        self._apis = {"claude": claude_api, "local": local_api}
+        self.openai_model = openai_model
+        self._apis = {"claude": claude_api, "local": local_api, "openai": openai_api}
         self._sleep = sleep
         self._lock = threading.Lock()
 
@@ -107,6 +115,9 @@ class LLM:
             if family == "claude":
                 from anthropic import Anthropic
                 api = Anthropic(timeout=120.0, max_retries=0)
+            elif family == "openai":
+                from openai import OpenAI
+                api = OpenAI(timeout=120.0, max_retries=0)  # the key comes from OPENAI_API_KEY
             else:
                 from openai import OpenAI
                 # Long timeout: a hard abstract can take the local model a while to think through.
@@ -118,10 +129,14 @@ class LLM:
         self._apis[family] = api
         return api
 
+    def model(self, family: str) -> str:
+        """The model name a family's calls go to."""
+        return {"claude": self.claude_model, "openai": self.openai_model}.get(family, LOCAL_MODEL)
+
     def ask(self, family: str, prompt: str, max_tokens: int = 900, system: str = "") -> str:
-        if family not in ("claude", "local"):
+        if family not in FAMILIES:
             raise ValueError(f"Unknown model family {family!r}")
-        if family == "claude" and self.spend >= self.cap:
+        if family in PAID and self.spend >= self.cap:
             raise RuntimeError(f"Budget cap of ${self.cap:.2f} reached.")
         api = self._api(family)
         for attempt in range(1, self.TRIES + 1):
@@ -134,9 +149,10 @@ class LLM:
                 else:
                     msgs = ([{"role": "system", "content": system}] if system else []) + \
                            [{"role": "user", "content": prompt}]
+                    local = family == "local"  # only the local model thinks before it answers
                     r = api.chat.completions.create(
-                        model=LOCAL_MODEL, max_tokens=max_tokens + THINKING_HEADROOM,
-                        messages=msgs)
+                        model=self.model(family), messages=msgs,
+                        max_tokens=max_tokens + (THINKING_HEADROOM if local else 0))
                 break
             except Exception as e:  # noqa: BLE001 - judged by name, not by type
                 name = e.__class__.__name__
@@ -147,6 +163,10 @@ class LLM:
             pin, pout = PRICES.get(self.claude_model, (4, 20))
             cost = (r.usage.input_tokens * pin + r.usage.output_tokens * pout) / 1e6
             text = "".join(b.text for b in r.content if b.type == "text")
+        elif family == "openai":
+            pin, pout = PRICES.get(self.openai_model, (2, 8))
+            cost = (r.usage.prompt_tokens * pin + r.usage.completion_tokens * pout) / 1e6
+            text = r.choices[0].message.content or ""
         else:
             cost = 0.0
             # Only `content`. The reasoning sits in `reasoning_content` and is never read.
