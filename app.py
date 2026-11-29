@@ -20,12 +20,21 @@ Then plain code sorts each claim into act on it, check first, or set aside.
 No model assigns a tier; a referee can lower trust but never raise it.
 
 Everything streams to the page as it happens.
+
+The Peptide tab works on one compound instead of one question: its papers,
+grouped into independent labs and tiered (evidence/graph.py), and a side chat
+that answers only from those papers (evidence/chat.py). It runs on the local
+model alone, so with no Anthropic or OpenAI key the server still starts, with
+only that tab working:
+
+    EVIDENCE_LOCAL_URL=http://localhost:11434/v1 EVIDENCE_LOCAL_MODEL=granite3.1-dense:8b python3 app.py
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -63,6 +72,9 @@ try:
 except Exception:  # noqa: BLE001 - the app still works without papers
     LIT = None
 import knowledge  # noqa: E402 - the world model (Quorum's), optional
+import safety  # noqa: E402 - what has been reported about a compound's harms
+from evidence import topics  # noqa: E402 - saved compound graphs and their chat
+from evidence.llm import LLM, LOCAL_MODEL, LOCAL_URL, available_families  # noqa: E402
 import explain  # noqa: E402 - which check decided each tier, and swarm telemetry
 
 try:
@@ -70,9 +82,17 @@ try:
 except Exception:  # noqa: BLE001 - the app works without it, as before
     WORLD = None
 
+# The panel needs an Anthropic or OpenAI key. Without one the server can still
+# run the Peptide tab on the local model, and the panel says it needs a key.
+PANEL_READY = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY"))
+NO_KEY = ("Ask the panel needs an Anthropic or OpenAI key, and this server started without one. "
+          "The Peptide tab works without it.")
+
 STATE: dict = {"status": "idle", "question": "", "steps": [], "claims": [],
                "papers": [], "lit_stats": {}, "spend": 0.0, "calls": 0, "error": "",
-               "trace": {"shared": [], "lanes": []}}
+               "trace": {"shared": [], "lanes": []},
+               "panel_ready": PANEL_READY,
+               "topic": None}   # the compound on the Peptide tab, and its build steps for the brain view
 LOCK = threading.Lock()
 PASSAGES = ""  # the paper passages from the last run, so a fix is checked against the same evidence
 LIB: dict = {}  # the last paper search, so each finding can be matched to its own best passages
@@ -531,6 +551,157 @@ def fix_claim(i: int, claim: str, cap: float) -> None:
             STATE["fixing"] = None
 
 
+# ---- The Peptide tab --------------------------------------------------------
+
+MAX_BODY = 64 * 1024   # bytes of request body either server will read
+CHAT_CAP = 0.5   # dollars of Claude per chat answer, at most
+_family_seen = (0.0, None)   # (when, family): asking the local server every question is slow
+
+
+def chat_family() -> str | None:
+    """The best model family that can answer right now: Claude, then the local model, else None."""
+    global _family_seen
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return "claude"
+    if os.environ.get("VERCEL"):
+        return None   # a hosted server has no local model to ask
+    when, fam = _family_seen
+    if time.time() - when > 30:
+        fam = "local" if "local" in available_families() else None
+        _family_seen = (time.time(), fam)
+    return fam
+
+
+def topic_step(key: str, label: str, state: str) -> None:
+    """graph.build's on_step: one stage of the compound build, for the brain view."""
+    with LOCK:
+        t = STATE.get("topic")
+        if t is None:
+            return
+        now = time.time()
+        for s in t["steps"]:
+            if s["key"] == key:
+                s.update(label=label, state=state, at=now)
+                return
+        t["steps"].append({"key": key, "label": label, "state": state, "started": now, "at": now})
+
+
+def topic_summary(topic: dict) -> dict:
+    """What the brain view shows about a finished graph: the tier, the votes and the counts behind it."""
+    s = topic.get("stats") or {}
+    return {"tier": topic.get("tier"), "trust": topic.get("trust"), "votes": topic.get("votes") or [],
+            "families": topic.get("families") or [],
+            "models": (topic.get("built") or {}).get("models") or {},
+            "stats": {k: s.get(k) for k in ("papers", "found", "pubmed_hits", "groups", "all_groups",
+                                            "human_papers", "animal_papers", "human_n", "human_trials",
+                                            "agreement")},
+            "top_groups": [{"label": g["label"], "papers": g["papers"]}
+                           for g in (topic.get("groups") or [])[:5]]}
+
+
+def saved_steps(topic: dict) -> list[dict]:
+    """
+    The build stages of a graph loaded from disk. They are marked done, with
+    the counts the build saved; the brain view plays them in order but knows
+    no timings for them (the topic carries "saved": True).
+    """
+    s, now = topic.get("stats") or {}, time.time()
+    steps = [("search", f"Found {s.get('found', s.get('papers', 0))} papers")]
+    steps += [(f"extract:{f}", f"Read {s.get('papers', 0)} papers ({f})") for f in topic.get("families") or []]
+    steps += [("group", f"{s.get('all_groups', 0)} groups"), ("tier", topic.get("tier") or "")]
+    return [{"key": k, "label": label, "state": "done", "started": now, "at": now} for k, label in steps]
+
+
+def show_topic(slug: str, topic: dict) -> None:
+    """Put a saved graph on the brain view, unless a build is running."""
+    with LOCK:
+        if (STATE.get("topic") or {}).get("status") == "running":
+            return
+        STATE["topic"] = {"status": "done", "compound": topic.get("compound", slug), "slug": slug,
+                          "started": time.time(), "saved": True, "steps": saved_steps(topic),
+                          "error": "", "summary": topic_summary(topic)}
+
+
+def build_topic(compound: str, slug: str) -> None:
+    """Search, read, group and tier a compound (minutes), then save it. Progress goes to STATE["topic"]."""
+    from evidence import graph   # only needed for a build
+    try:
+        llm, t0 = LLM(cap=2.0), time.time()
+        g = graph.build(compound, llm=llm, on_step=topic_step)
+        g["built"] = {"seconds": round(time.time() - t0, 1), "model_calls": llm.calls,
+                      "models": {f: (llm.claude_model if f == "claude" else f"{LOCAL_MODEL} at {LOCAL_URL}")
+                                 for f in g["families"]},
+                      "spend": round(llm.spend, 4), "at": time.strftime("%Y-%m-%d %H:%M")}
+        with topics.LOCK:
+            old = topics.load(slug) or {}
+            if old.get("chat"):
+                g["chat"] = old["chat"]   # the questions asked before stay with the compound
+            topics.save(slug, g)
+        with LOCK:
+            STATE["topic"].update(status="done", summary=topic_summary(g))
+    except Exception as e:  # noqa: BLE001 - show the failure on the page
+        traceback.print_exc()
+        with LOCK:
+            STATE["topic"].update(status="error", error=f"{e.__class__.__name__}: {e}")
+
+
+def topic_get(path: str) -> tuple[int, dict]:
+    """GET /api/topics and GET /api/topic/<slug>, as (HTTP status, body)."""
+    if path == "/api/topics":
+        return 200, {"topics": topics.listing()}
+    slug = path[len("/api/topic/"):]
+    if not topics.valid_slug(slug):
+        return 400, {"error": "That is not a topic name."}
+    topic = topics.load(slug)
+    if topic is None:
+        return 404, {"error": "There is no saved graph for this compound yet.", "missing": True}
+    if not os.environ.get("VERCEL"):   # a hosted request must not go out to FDA and PubMed; show what is saved
+        topic = topics.with_safety(slug, topic, safety.record)
+    show_topic(slug, topic)
+    return 200, {**topic, "slug": slug}
+
+
+def topic_post(path: str, body) -> tuple[int, dict]:
+    """POST /api/topic {compound} starts a build; POST /api/topic/<slug>/chat {question} answers one."""
+    if not isinstance(body, dict):
+        return 400, {"error": "The request body must be a JSON object."}
+    if path == "/api/topic":
+        try:
+            slug = topics.slug(str(body.get("compound") or ""))
+        except ValueError as e:
+            return 400, {"error": str(e)}
+        with LOCK:
+            if (STATE.get("topic") or {}).get("status") == "running":
+                return 409, {"error": "A compound is being built. Wait until it stops."}
+            compound = str(body["compound"]).strip()
+            STATE["topic"] = {"status": "running", "compound": compound, "slug": slug,
+                              "started": time.time(), "saved": False, "steps": [], "error": "",
+                              "summary": None}
+        threading.Thread(target=build_topic, args=(compound, slug), daemon=True).start()
+        return 200, {"ok": True, "slug": slug}
+    m = re.fullmatch(r"/api/topic/([^/]+)/chat", path)
+    if not m or not topics.valid_slug(m.group(1)):
+        return 400, {"error": "That is not a topic name."}
+    family = chat_family()
+    if family is None:
+        if os.environ.get("VERCEL"):
+            return 503, {"error": "Chat needs ANTHROPIC_API_KEY. The site owner must set it."}
+        return 503, {"error": "No model is available to answer. Start the local model or set ANTHROPIC_API_KEY."}
+    # If Claude fails, the local model gets one try; the answer says which one answered.
+    fallback = "local" if family == "claude" and not os.environ.get("VERCEL") \
+        and "local" in available_families() else None
+    try:
+        return 200, topics.ask(m.group(1), str(body.get("question") or ""), LLM(cap=CHAT_CAP), family,
+                               fallback=fallback)
+    except ValueError as e:
+        return 400, {"error": str(e)}
+    except LookupError as e:
+        return 404, {"error": str(e)}
+    except Exception as e:  # noqa: BLE001 - say what failed rather than drop the connection
+        traceback.print_exc()
+        return 502, {"error": f"The answer failed: {e.__class__.__name__}: {e}"}
+
+
 def page(name: str = "app.html") -> str:
     """
     Read the page from disk on every request.
@@ -543,8 +714,8 @@ def page(name: str = "app.html") -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _send(self, body: bytes, ctype: str) -> None:
-        self.send_response(200)
+    def _send(self, body: bytes, ctype: str, status: int = 200) -> None:
+        self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -561,6 +732,9 @@ class Handler(BaseHTTPRequestHandler):
                     out["error"] = ("The run stopped before the end. "
                                     "Click Run the panel again.")
                 self._send(json.dumps(out).encode(), "application/json")
+        elif path == "/api/topics" or path.startswith("/api/topic/"):
+            status, out = topic_get(path)
+            self._send(json.dumps(out).encode(), "application/json", status)
         elif path == "/source.js":
             self._send(page("source.js").encode(), "text/javascript; charset=utf-8")
         elif path == "/brain":
@@ -568,11 +742,39 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send(page().encode(), "text/html; charset=utf-8")
 
+    def _same_origin(self) -> bool:
+        """A browser page on another site can POST here too; only this app's own pages may."""
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        origin = self.headers.get("Origin")
+        return ctype == "application/json" and (
+            origin is None or origin in (f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"))
+
     def do_POST(self):
         path = urlparse(self.path).path
-        n = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(n) or b"{}")
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            n = -1
+        if not 0 <= n <= MAX_BODY:
+            self.close_connection = True   # the body is not read, so the connection cannot be reused
+            return self._send(json.dumps({"error": "The request is too large." if n > 0
+                                          else "Bad Content-Length."}).encode(),
+                              "application/json", 413 if n > 0 else 400)
+        raw = self.rfile.read(n)
+        is_topic = path == "/api/topic" or path.startswith("/api/topic/")
+        if is_topic and not self._same_origin():
+            return self._send(b'{"error": "Not allowed from here."}', "application/json", 403)
+        try:
+            body = json.loads(raw or b"{}")
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            return self._send(json.dumps({"error": "The request body must be a JSON object."}).encode(),
+                              "application/json", 400)
         reply = lambda d: self._send(json.dumps(d).encode(), "application/json")
+        if is_topic:
+            status, out = topic_post(path, body)
+            return self._send(json.dumps(out).encode(), "application/json", status)
         if path in ("/api/fix", "/api/dismiss"):
             i = int(body.get("i", -1))
             if not 0 <= i < len(STATE["trace"]["lanes"]):
@@ -594,6 +796,8 @@ class Handler(BaseHTTPRequestHandler):
         if path != "/api/run":
             return self._send(b"{}", "application/json")
         q = (body.get("question") or "").strip()
+        if not PANEL_READY:
+            return reply({"error": NO_KEY})
         if alive():
             return self._send(json.dumps({"error": "A run is in progress. Wait until it stops."}).encode(),
                               "application/json")
@@ -609,12 +813,16 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY")):
+    if PANEL_READY:
+        print(f"Agents on {'OpenAI' if USE_OPENAI else 'Claude'}: "
+              f"{ANALYST}, {LIBRARIAN}, {CRITIC}")
+    elif "local" in available_families():
+        print(f"No Anthropic or OpenAI key, so only the Peptide tab works, on {LOCAL_MODEL} at {LOCAL_URL}.")
+    else:
         sys.exit("Set an API key first, either one:\n"
                  "  ANTHROPIC_API_KEY=sk-ant-... python3 app.py\n"
-                 "  OPENAI_API_KEY=sk-...        python3 app.py")
-    print(f"Agents on {'OpenAI' if USE_OPENAI else 'Claude'}: "
-          f"{ANALYST}, {LIBRARIAN}, {CRITIC}")
+                 "  OPENAI_API_KEY=sk-...        python3 app.py\n"
+                 "Or start the local model for the Peptide tab alone (see evidence/llm.py).")
     print(f"Open http://localhost:{PORT}  (ctrl-C to stop)")
     print(f"Papers: {'on, via Quorum' if LIT else 'off'}")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

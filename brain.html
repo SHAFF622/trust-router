@@ -13,6 +13,10 @@
   still. A finding the papers or the reviewer objected to blinks red. Click it
   to see why, correct it, and only that finding's checks run again.
 
+  A compound opened on the Peptide tab shows as its own chain of steps: search
+  the papers, read them (one dot per model family), group them by lab, tier
+  the compound. A build in progress lights each step as graph.build reports it.
+
   All data comes from /api/state on the same server (app.py). Nothing here is
   made up.
 -->
@@ -82,6 +86,7 @@
   <span><i style="background:#2A7F8F"></i>Papers</span>
   <span><i style="background:#D8F3EA"></i>World model</span>
   <span><i style="background:#5B7F85"></i>Plain code</span>
+  <span><i style="background:#4FB3A9"></i>Paper reader (peptide)</span>
   <span><i style="background:transparent;box-shadow:0 0 0 1.5px #E9D8A6"></i>Decided the tier</span>
   <span><i style="background:#AE2012"></i>Problem</span>
   <span><i style="background:#EE9B00"></i>Uses a problem</span>
@@ -95,7 +100,8 @@
 <script>
 document.querySelectorAll('a.home').forEach(a=>a.href=TR.home);
 // Every role takes a colour from the cool half of the palette; the warm half is reserved for trouble.
-const COL={router:'#E9D8A6',analyst:'#0A9396',librarian:'#94D2BD',critic:'#5FA8C8',paper:'#2A7F8F',code:'#5B7F85',world:'#D8F3EA'};
+const COL={router:'#E9D8A6',analyst:'#0A9396',librarian:'#94D2BD',critic:'#5FA8C8',paper:'#2A7F8F',code:'#5B7F85',world:'#D8F3EA',reader:'#4FB3A9'};
+const TLABEL={ACT_ON:'Act on it',CHECK:'Check first',SET_ASIDE:'Set aside'};
 const RED='#AE2012', AMBER='#EE9B00', FIXED='#94D2BD';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hex=h=>{const n=parseInt(h.slice(1),16);return `${n>>16},${n>>8&255},${n&255}`};
@@ -116,9 +122,12 @@ function build(s){
   const sh=Object.fromEntries((tr.shared||[]).map(n=>[n.key,n]));
   const lanes=(tr.lanes||[]).filter(l=>l.claim);
   const problems=lanes.filter(l=>l.problem&&!l.dismissed);
-  const Q=add({key:'q',lvl:0,role:'router',x:0,y:0,r:15,label:'Question',t:0,
-    info:{kind:'question',text:s.question}});
-  if(problems.length)Q.dep=true;
+  const tp=s.topic&&(s.topic.steps||[]).length?s.topic:null;
+  const panel=!!(lanes.length||(tr.shared||[]).length||s.status==='running')||!tp;
+  // With only a compound open, the panel's question dot would be an empty circle, so it is left out.
+  const Q=panel?add({key:'q',lvl:0,role:'router',x:0,y:0,r:15,label:'Question',t:0,
+    info:{kind:'question',text:s.question}}):null;
+  if(Q&&problems.length)Q.dep=true;
   if(sh.papers){const P=add({key:'papers',lvl:1,role:'librarian',x:80,y:40,r:7,label:sh.papers.label,t:rel(sh.papers.at),
       info:{kind:'shared',n:sh.papers}},Q);
     (s.papers||[]).forEach((p,k)=>{const a=k*2.4, rr=34+k*7;
@@ -169,7 +178,33 @@ function build(s){
     (ln.fixes||[]).forEach((fx,k)=>add({key:`f${i}-fix${k}`,lvl:3,role:'router',x:F.x+Math.cos(a)*-40+k*8,y:F.y+Math.sin(a)*-40,r:2.4,
       label:'Before your fix: '+short(fx.before,60),t:rel(fx.at),info:{kind:'leaf',title:'What it said before you corrected it',text:fx.before}},F));
   });
-  G={nodes,edges,byKey,problems:problems.length,lanes};
+  if(tp)topicChain(tp,panel?560:0,add,edges);
+  G={nodes,edges,byKey,problems:problems.length,lanes,panel,topic:tp};
+}
+
+// The compound's build: search, read (one dot per model family), group, tier.
+// A graph opened from disk kept no timings, so its steps play in order, 0.6s apart.
+function topicChain(tp,oy,add,edges){
+  const base=tp.started||0, ox=-260;
+  const T=add({key:'topic',lvl:0,role:'router',x:ox,y:oy,r:13,label:tp.compound,t:0,info:{kind:'topic',tp}});
+  const at=(st,k)=>tp.saved?k*.6:Math.max(0,(st.started||base)-base);
+  const done=(st,k)=>st.state!=='done'?Infinity:tp.saved?k*.6+.45:Math.max(0,st.at-base);
+  const role=k=>k==='search'?'paper':k.startsWith('extract:')?'reader':k==='group'?'code':'router';
+  const stage=(st,k,x,y,parents)=>{
+    const N=add({key:'t-'+st.key,lvl:1,stage:true,role:role(st.key),x,y,r:7,label:st.label,t:at(st,k),doneT:done(st,k),
+      info:{kind:'tstep',st,tp}},parents[0]);
+    for(const p of parents.slice(1))edges.push([N,p]);
+    return N;};
+  const by=k=>(tp.steps||[]).filter(x=>k(x.key));
+  let prev=[T];
+  const search=by(k=>k==='search')[0];
+  if(search)prev=[stage(search,0,ox+140,oy,prev)];
+  const reads=by(k=>k.startsWith('extract:'));
+  if(reads.length)prev=reads.map((st,j)=>stage(st,1,ox+280,oy+(j-(reads.length-1)/2)*90,prev));
+  const group=by(k=>k==='group')[0];
+  if(group)prev=[stage(group,2,ox+420,oy,prev)];
+  const tier=by(k=>k==='tier')[0];
+  if(tier){const N=stage(tier,3,ox+560,oy,prev);if(tp.summary)N.label=`${TLABEL[tp.summary.tier]||tp.summary.tier} · trust ${tp.summary.trust}`;}
 }
 
 // ---------- the clock: live while running, a once-through replay afterwards ----------
@@ -208,8 +243,12 @@ function captionAt(t){let best=null;
     if(n.err)ev.push([disp(n.errT),n,'err']);
     for(const e of ev)if(e[0]<=t&&(!best||e[0]>=best[0])&&n.lvl<=2)best=e;}
   if(!best)return null;
-  if(S.status==='done'&&S.fixing==null&&t>=disp(lastTime())+.3)
-    return [G.problems?RED:FIXED,G.problems?`Answer ready. ${G.problems} finding${G.problems>1?'s look':' looks'} wrong: click the red dot${G.problems>1?'s':''}.`:'Answer ready. No problems flagged.'];const [,n,kind]=best, who={router:'The panel',analyst:'Analyst',librarian:'Librarian',critic:'Critic',code:'Plain code',paper:'Papers',world:'World model'}[n.role];
+  if(!G.panel&&G.topic&&G.topic.status==='done'&&G.topic.summary&&t>=disp(lastTime())+.3)
+    return [COL.router,`${G.topic.compound}: ${TLABEL[G.topic.summary.tier]||G.topic.summary.tier}. Click a dot to see why.`];
+  if(G.panel&&S.status==='done'&&S.fixing==null&&t>=disp(lastTime())+.3)
+    return [G.problems?RED:FIXED,G.problems?`Answer ready. ${G.problems} finding${G.problems>1?'s look':' looks'} wrong: click the red dot${G.problems>1?'s':''}.`:'Answer ready. No problems flagged.'];const [,n,kind]=best, who={router:'The panel',analyst:'Analyst',librarian:'Librarian',critic:'Critic',code:'Plain code',paper:'Papers',world:'World model',reader:'Paper reader'}[n.role];
+  if(n.info.kind==='topic')return [COL.router,'Compound opened: '+n.label];
+  if(n.info.kind==='tstep')return [COL[n.role],kind==='start'&&n.info.st.state!=='done'?`${who}: ${n.label.toLowerCase()}…`:`${who}: ${n.label}`];
   if(kind==='err')return [RED,`Problem: the checks do not agree with “${short(n.info.ln.claim,80)}”. Click the red dot.`];
   if(n.key==='q')return [COL.router,'Question asked: '+short(S.question,110)];
   if(n.info.kind==='finding')return [COL.analyst,'Analyst wrote: “'+short(n.info.ln.claim,90)+'”'];
@@ -238,7 +277,7 @@ function frame(ts){
   for(const n of G.nodes){if(!n.parent)continue;
     const arrive=disp(n.t),h=hop(n,n.parent),k=(sim-(arrive-h))/h;
     pulse(n.parent,n,k,COL[n.role]);
-    if(n.doneT!=null&&n.lvl===2){const back=disp(n.doneT),k2=(sim-back)/h;pulse(n,n.parent,k2,COL[n.role]);}
+    if(n.doneT!=null&&(n.lvl===2||n.stage)){const back=disp(n.doneT),k2=(sim-back)/h;pulse(n,n.parent,k2,COL[n.role]);}
     if(n.fixedT!=null){const ft=disp(n.fixedT),k3=(sim-ft)/h;pulse(n,n.parent,k3,FIXED);}}
   // dots
   for(const n of G.nodes){const [x,y]=toS(n.x,n.y);if(x<-60||x>W+60||y<-60||y>H+60)continue;
@@ -246,7 +285,7 @@ function frame(ts){
     if(!lit(n)){ctx.fillStyle='#0B2A33';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();continue;}
     const c=colorOf(n),age=sim-disp(n.t);
     if(age>=0&&age<.7){ctx.fillStyle=`rgba(${hex(c)},${.5*(1-age/.7)})`;ctx.beginPath();ctx.arc(x,y,r*(1+age*5),0,7);ctx.fill();}
-    const running=n.lvl===2&&(n.doneT==null||disp(n.doneT)>sim);
+    const running=(n.lvl===2||n.stage)&&(n.doneT==null||disp(n.doneT)>sim);
     if(running){ctx.strokeStyle=`rgba(${hex(c)},${.3+.5*blink})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r+3+blink*2,0,7);ctx.stroke();ctx.lineWidth=Math.max(.4,zoom*.5);}
     if(n.err&&disp(n.errT)<=sim&&!(n.fixedT!=null&&disp(n.fixedT)<=sim)){const R=r*(2.6+blink*1.4),hg=ctx.createRadialGradient(x,y,r*.6,x,y,R);
       hg.addColorStop(0,`rgba(187,62,3,${.55*blink+.15})`);hg.addColorStop(.5,`rgba(174,32,18,${.35*blink})`);hg.addColorStop(1,'rgba(155,34,38,0)');
@@ -274,6 +313,10 @@ function pulse(a,b,k,col){if(k<0||k>1)return;const [x,y]=toS(a.x+(b.x-a.x)*k,a.y
   const g=ctx.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,`rgba(${hex(col)},.95)`);g.addColorStop(1,`rgba(${hex(col)},0)`);
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*4,0,7);ctx.fill();}
 function statusText(){
+  if(!G.panel&&G.topic){const tp=G.topic;
+    if(tp.status==='running')return `Building ${tp.compound}…`;
+    if(tp.status==='error')return 'The build stopped: '+short(tp.error,60);
+    return `${tp.compound} · ${tp.summary?TLABEL[tp.summary.tier]||tp.summary.tier:'done'}`;}
   if(S.status==='running')return 'Live run…';
   if(S.fixing!=null)return `Checking finding ${S.fixing+1} again…`;
   if(S.status==='error')return 'The run stopped: '+short(S.error,60);
@@ -287,16 +330,19 @@ requestAnimationFrame(frame);
 async function poll(){
   try{const s=await TR.getState();
     if(s.demoMissing)document.getElementById('emptymsg').textContent='The recorded run is not ready yet.';
-    const first=!S;S=s;started=s.started||0;offset=(s.now||Date.now()/1000)-Date.now()/1000;
-    const hasRun=!!(s.trace&&s.trace.lanes&&s.trace.lanes.length)||s.status==='running';
+    const first=!S;S=s;offset=(s.now||Date.now()/1000)-Date.now()/1000;
+    const tp=s.topic&&(s.topic.steps||[]).length?s.topic:null, building=!!tp&&tp.status==='running';
+    // The live clock counts from whichever is running: a compound build or the panel's run.
+    started=building?tp.started:(s.started||(tp&&tp.started)||0);
+    const hasRun=!!(s.trace&&s.trace.lanes&&s.trace.lanes.length)||s.status==='running'||!!tp;
     document.getElementById('empty').style.display=hasRun?'none':'flex';
-    const key=String(s.started||'');
+    const key=`${s.started||''}|${tp?tp.started:''}`;
     build(s);
     if(key!==runKey){runKey=key;fitted=false;
       // a finished run plays back once; a run in progress is shown live
-      if(s.status==='running')goLive();else startReplay();}
+      if(s.status==='running'||building)goLive();else startReplay();}
     if(!fitted&&G.nodes.length>3){fit();fitted=true;}
-    if((s.status==='running'||s.fixing!=null)&&mode!=='live')goLive();
+    if((s.status==='running'||s.fixing!=null||building)&&mode!=='live')goLive();
     if(sel){const again=G.byKey[sel.key];if(again){sel=again;if(panel.classList.contains('open')&&!typing())openPanel(again);}}
   }catch(e){statusEl.textContent='The app does not respond. Make sure app.py is running.';}
 }
@@ -366,6 +412,8 @@ function openPanel(n){
       ${n.dep?box('','This verdict uses a finding that failed a check.','warn'):''}`;
   } else if(I.kind==='finding'){
     h=findingPanel(n,I.ln,I.i);
+  } else if(I.kind==='topic'||I.kind==='tstep'){
+    h=topicPanel(I);
   }
   pb.innerHTML=h;panel.classList.add('open');wire(I);
 }
@@ -378,6 +426,26 @@ function teamText(t){
     `<br>Paper searches: ${t.searches_made} made, ${t.searches_skipped} skipped`+
     `<br>Cost per finding kept: ${t.cost_per_kept_finding==null?'none kept':'$'+t.cost_per_kept_finding.toFixed(3)}`+
     `<br>Which check decided the tiers: ${esc(dec)}`;
+}
+// A compound's build step: who did it, what it found, and for the tier the votes behind it.
+function topicPanel(I){
+  const tp=I.tp, sm=tp.summary||{}, st=sm.stats||{};
+  const saved=tp.saved?box('','Opened from the saved graph. The build ran earlier, so its timings were not kept.'):'';
+  const votes=(sm.votes||[]).map(v=>box('',`${v.vote>0?'✓':v.vote<0?'✗':'–'} <b>${esc(v.name)}</b><br>${esc(v.detail)}`)).join('');
+  const labs=(sm.top_groups||[]).map(g=>`${esc(g.label)}: ${g.papers} papers`).join('<br>');
+  if(I.kind==='topic')return `<h3>${esc(tp.compound)}</h3><div class="who">Peptide evidence graph</div>
+    ${sm.tier?box('Verdict',`${esc(TLABEL[sm.tier]||sm.tier)} · trust ${esc(sm.trust)}`):box('','The build is running.')}
+    ${sm.stats?box('Counted by code',`${st.found} papers found · ${st.papers} read · ${st.groups} independent labs with original data · ${st.human_papers} papers in people · ${st.human_trials} controlled trials in people · ${st.human_n} people studied`):''}${saved}`;
+  const k=I.st.key, fam=k.startsWith('extract:')?k.slice(8):'';
+  const who=k==='search'?'PubMed and Europe PMC':fam?`Paper reader · ${esc((sm.models||{})[fam]||fam)}`:'Plain code · no model';
+  const what=k==='search'?'Every paper naming the compound or one of its other names. Retracted papers are taken out.'
+    :fam?'A model reads each abstract and fills in what was studied: population, species, n, dose and route, each with a quote. Plain code checks the quotes are in the abstract.'
+    :k==='group'?'Papers that share a senior author, two or more authors, or an institution are one lab. Many papers from one lab count as one source.'
+    :'Plain referees vote on the whole body of work, and the router adds the votes up. No model chooses the verdict.';
+  return `<h3>${esc(I.st.label)}</h3><div class="who">${who}${I.st.state==='running'?' · running now':''}</div>
+    ${box('What this step does',what)}
+    ${k==='group'&&labs?box('Largest labs, in the papers read',labs):''}
+    ${k==='tier'?votes:''}${saved}`;
 }
 function findingPanel(n,ln,i){
   const steps=Object.fromEntries((ln.steps||[]).map(s=>[s.key,s]));

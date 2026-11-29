@@ -13,10 +13,12 @@ Three rules keep this safe, because the site is public:
   2. A run can spend at most $2, and a fix at most $0.50, of the AI key.
   3. One run at a time per server copy, so two runs cannot mix their state.
 
-Routes (vercel.json sends /api/live/* here):
+Routes (vercel.json sends /api/live/*, /api/topics and /api/topic/* here):
   POST /api/live/check   is the password right, and is live mode set up?
   POST /api/live/run     {question, budget}          streams the run
   POST /api/live/fix     {state, i, claim}           streams the re-check
+  GET  /api/topics, /api/topic/<slug>                a saved peptide graph (public, costs nothing)
+  POST /api/live/topic/<slug>/chat  {question}       one chat answer about it (needs the password)
 """
 
 from __future__ import annotations
@@ -88,17 +90,23 @@ def _start_fix(state: dict, i: int, claim: str) -> threading.Thread:
     return t
 
 
-async def _read_body(receive) -> dict:
+async def _read_body(receive) -> tuple[dict, int, str]:
+    """(the JSON object sent, 0, "") or ({}, the HTTP status to answer with, why)."""
     body = b""
     while True:
         msg = await receive()
         body += msg.get("body", b"")
+        if len(body) > core.MAX_BODY:
+            return {}, 413, "The request is too large."
         if not msg.get("more_body"):
             break
     try:
-        return json.loads(body or b"{}")
-    except json.JSONDecodeError:
-        return {}
+        data = json.loads(body or b"{}")
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return {}, 400, "The request body must be a JSON object."
+    return data, 0, ""
 
 
 async def _reply(send, status: int, data: dict) -> None:
@@ -138,10 +146,15 @@ async def app(scope, receive, send):
     if scope["type"] != "http":
         return
     path, method = scope.get("path", ""), scope.get("method", "")
+    if method == "GET" and (path == "/api/topics" or path.startswith("/api/topic/")):
+        status, out = await asyncio.to_thread(core.topic_get, path)
+        return await _reply(send, status, out)
     if method != "POST" or not path.startswith("/api/live/"):
         return await _reply(send, 404, {"error": "Not found."})
     headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
-    body = await _read_body(receive)
+    body, bad, why = await _read_body(receive)
+    if bad:
+        return await _reply(send, bad, {"error": why})
 
     problem = _setup_problem()
     if problem:
@@ -149,6 +162,11 @@ async def app(scope, receive, send):
     if not _password_ok(headers.get("x-live-password", "")):
         return await _reply(send, 401, {"error": "The password is wrong."})
 
+    # A chat answer: one short model call, no run lock. Only /chat: a build (POST /api/topic)
+    # takes minutes and is for the laptop app, never the hosted site.
+    if path.startswith("/api/live/topic/") and path.endswith("/chat"):
+        status, out = await asyncio.to_thread(core.topic_post, "/api" + path[len("/api/live"):], body)
+        return await _reply(send, status, out)
     route = path.rsplit("/", 1)[-1]
     if route == "check":
         return await _reply(send, 200, {"ok": True})

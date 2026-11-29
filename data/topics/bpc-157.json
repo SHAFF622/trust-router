@@ -7789,5 +7789,711 @@
   },
   "spend": 0.0,
   "at": "2026-11-29 01:08"
+ },
+ "safety": {
+  "faers": {
+   "total": 24,
+   "top_reactions": [
+    {
+     "reaction": "DRUG INEFFECTIVE",
+     "count": 3
+    },
+    {
+     "reaction": "DYSPNOEA",
+     "count": 3
+    },
+    {
+     "reaction": "ERYTHEMA",
+     "count": 3
+    },
+    {
+     "reaction": "HEADACHE",
+     "count": 3
+    },
+    {
+     "reaction": "ABDOMINAL DISCOMFORT",
+     "count": 2
+    },
+    {
+     "reaction": "BALANCE DISORDER",
+     "count": 2
+    },
+    {
+     "reaction": "DIZZINESS",
+     "count": 2
+    },
+    {
+     "reaction": "DRUG EFFECT LESS THAN EXPECTED",
+     "count": 2
+    },
+    {
+     "reaction": "DRUG INTOLERANCE",
+     "count": 2
+    },
+    {
+     "reaction": "FATIGUE",
+     "count": 2
+    },
+    {
+     "reaction": "FLUSHING",
+     "count": 2
+    },
+    {
+     "reaction": "HYPERSENSITIVITY",
+     "count": 2
+    },
+    {
+     "reaction": "NAUSEA",
+     "count": 2
+    },
+    {
+     "reaction": "PRODUCT LABEL ISSUE",
+     "count": 2
+    },
+    {
+     "reaction": "PRODUCT USE IN UNAPPROVED INDICATION",
+     "count": 2
+    },
+    {
+     "reaction": "SUSPECTED PRODUCT CONTAMINATION",
+     "count": 2
+    },
+    {
+     "reaction": "SWELLING",
+     "count": 2
+    },
+    {
+     "reaction": "URTICARIA",
+     "count": 2
+    },
+    {
+     "reaction": "ABDOMINAL PAIN",
+     "count": 1
+    },
+    {
+     "reaction": "ABDOMINAL PAIN UPPER",
+     "count": 1
+    },
+    {
+     "reaction": "ADJUSTMENT DISORDER WITH DEPRESSED MOOD",
+     "count": 1
+    },
+    {
+     "reaction": "ADVERSE DRUG REACTION",
+     "count": 1
+    },
+    {
+     "reaction": "ALOPECIA",
+     "count": 1
+    },
+    {
+     "reaction": "ANAEMIA",
+     "count": 1
+    },
+    {
+     "reaction": "ANAPHYLACTIC SHOCK",
+     "count": 1
+    },
+    {
+     "reaction": "ANXIETY",
+     "count": 1
+    },
+    {
+     "reaction": "ARTHROPATHY",
+     "count": 1
+    },
+    {
+     "reaction": "ASTHENIA",
+     "count": 1
+    },
+    {
+     "reaction": "BACK PAIN",
+     "count": 1
+    },
+    {
+     "reaction": "BELL^S PALSY",
+     "count": 1
+    },
+    {
+     "reaction": "BLOOD GLUCOSE DECREASED",
+     "count": 1
+    },
+    {
+     "reaction": "BLOOD INSULIN DECREASED",
+     "count": 1
+    },
+    {
+     "reaction": "BLOOD PRESSURE DECREASED",
+     "count": 1
+    },
+    {
+     "reaction": "BLOOD PRESSURE INCREASED",
+     "count": 1
+    },
+    {
+     "reaction": "BRAIN FOG",
+     "count": 1
+    },
+    {
+     "reaction": "BRUXISM",
+     "count": 1
+    },
+    {
+     "reaction": "CEREBRAL DISORDER",
+     "count": 1
+    },
+    {
+     "reaction": "CHOKING",
+     "count": 1
+    },
+    {
+     "reaction": "CHRONIC INFLAMMATORY DEMYELINATING POLYRADICULONEUROPATHY",
+     "count": 1
+    },
+    {
+     "reaction": "COLD SWEAT",
+     "count": 1
+    },
+    {
+     "reaction": "COLITIS ULCERATIVE",
+     "count": 1
+    },
+    {
+     "reaction": "CONDITION AGGRAVATED",
+     "count": 1
+    },
+    {
+     "reaction": "CONVULSIVE THRESHOLD LOWERED",
+     "count": 1
+    },
+    {
+     "reaction": "DEMENTIA ALZHEIMER^S TYPE",
+     "count": 1
+    },
+    {
+     "reaction": "DEPRESSION",
+     "count": 1
+    },
+    {
+     "reaction": "DEVICE RELATED INFECTION",
+     "count": 1
+    },
+    {
+     "reaction": "DIABETIC NEUROPATHY",
+     "count": 1
+    },
+    {
+     "reaction": "ENDOCARDITIS",
+     "count": 1
+    },
+    {
+     "reaction": "EPHELIDES",
+     "count": 1
+    },
+    {
+     "reaction": "FEELING ABNORMAL",
+     "count": 1
+    },
+    {
+     "reaction": "GAIT DISTURBANCE",
+     "count": 1
+    },
+    {
+     "reaction": "GASTROINTESTINAL HAEMORRHAGE",
+     "count": 1
+    },
+    {
+     "reaction": "GINGIVAL HYPERPIGMENTATION",
+     "count": 1
+    },
+    {
+     "reaction": "HEART RATE DECREASED",
+     "count": 1
+    },
+    {
+     "reaction": "HEART RATE INCREASED",
+     "count": 1
+    },
+    {
+     "reaction": "HIP ARTHROPLASTY",
+     "count": 1
+    },
+    {
+     "reaction": "HISTAMINE ABNORMAL",
+     "count": 1
+    },
+    {
+     "reaction": "HOT FLUSH",
+     "count": 1
+    },
+    {
+     "reaction": "HYPERHIDROSIS",
+     "count": 1
+    },
+    {
+     "reaction": "HYPERSOMNIA",
+     "count": 1
+    },
+    {
+     "reaction": "HYPERTONIC BLADDER",
+     "count": 1
+    },
+    {
+     "reaction": "HYPOAESTHESIA",
+     "count": 1
+    },
+    {
+     "reaction": "ILLNESS",
+     "count": 1
+    },
+    {
+     "reaction": "IMMOBILE",
+     "count": 1
+    },
+    {
+     "reaction": "INJECTION SITE ERYTHEMA",
+     "count": 1
+    },
+    {
+     "reaction": "INJECTION SITE SWELLING",
+     "count": 1
+    },
+    {
+     "reaction": "INTERNATIONAL NORMALISED RATIO FLUCTUATION",
+     "count": 1
+    },
+    {
+     "reaction": "IRRITABILITY",
+     "count": 1
+    },
+    {
+     "reaction": "KNEE ARTHROPLASTY",
+     "count": 1
+    },
+    {
+     "reaction": "LIMB DISCOMFORT",
+     "count": 1
+    },
+    {
+     "reaction": "LIP DISCOLOURATION",
+     "count": 1
+    },
+    {
+     "reaction": "LOSS OF CONSCIOUSNESS",
+     "count": 1
+    },
+    {
+     "reaction": "MALAISE",
+     "count": 1
+    },
+    {
+     "reaction": "MANUFACTURING PRODUCTION ISSUE",
+     "count": 1
+    },
+    {
+     "reaction": "MUSCLE DISCOMFORT",
+     "count": 1
+    },
+    {
+     "reaction": "MUSCLE RUPTURE",
+     "count": 1
+    },
+    {
+     "reaction": "MUSCLE SPASMS",
+     "count": 1
+    },
+    {
+     "reaction": "MUSCULAR WEAKNESS",
+     "count": 1
+    },
+    {
+     "reaction": "NERVOUS SYSTEM DISORDER",
+     "count": 1
+    },
+    {
+     "reaction": "NO REACTION ON PREVIOUS EXPOSURE TO DRUG",
+     "count": 1
+    },
+    {
+     "reaction": "OBSESSIVE-COMPULSIVE DISORDER",
+     "count": 1
+    },
+    {
+     "reaction": "OFF LABEL USE",
+     "count": 1
+    },
+    {
+     "reaction": "PAIN IN EXTREMITY",
+     "count": 1
+    },
+    {
+     "reaction": "PALLOR",
+     "count": 1
+    },
+    {
+     "reaction": "PERIPHERAL COLDNESS",
+     "count": 1
+    },
+    {
+     "reaction": "PERIPHERAL SWELLING",
+     "count": 1
+    },
+    {
+     "reaction": "POST-ACUTE COVID-19 SYNDROME",
+     "count": 1
+    },
+    {
+     "reaction": "POST-TRAUMATIC STRESS DISORDER",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT ADMINISTRATION INTERRUPTED",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT ADVERTISING ISSUE",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT AVAILABILITY ISSUE",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT CONTAMINATION",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT DISPENSING ERROR",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT DOSE OMISSION ISSUE",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT INFORMATION CONTENT COMPLAINT",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT QUALITY ISSUE",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT STERILITY ISSUE",
+     "count": 1
+    },
+    {
+     "reaction": "PRODUCT STERILITY LACKING",
+     "count": 1
+    },
+    {
+     "reaction": "PRURITUS",
+     "count": 1
+    },
+    {
+     "reaction": "ROTATOR CUFF SYNDROME",
+     "count": 1
+    }
+   ],
+   "reports": [
+    {
+     "id": "19422121",
+     "date": "20210614",
+     "reactions": [
+      "Injection site swelling",
+      "Product sterility lacking",
+      "Injection site erythema"
+     ],
+     "serious": true
+    },
+    {
+     "id": "20060834",
+     "date": "20211112",
+     "reactions": [
+      "Peripheral swelling",
+      "Pain in extremity",
+      "Gait disturbance"
+     ],
+     "serious": false
+    },
+    {
+     "id": "20611306",
+     "date": "20220318",
+     "reactions": [
+      "Condition aggravated",
+      "Drug intolerance",
+      "Drug ineffective",
+      "Off label use"
+     ],
+     "serious": true
+    },
+    {
+     "id": "20650532",
+     "date": "20220329",
+     "reactions": [
+      "Cerebral disorder",
+      "Feeling abnormal",
+      "Obsessive-compulsive disorder",
+      "Depression",
+      "Drug ineffective"
+     ],
+     "serious": true
+    },
+    {
+     "id": "21961041",
+     "date": "20230207",
+     "reactions": [
+      "Knee arthroplasty",
+      "Knee arthroplasty",
+      "Device related infection",
+      "Thrombosis",
+      "Gastrointestinal haemorrhage",
+      "Hip arthroplasty",
+      "Anaemia",
+      "Arthropathy",
+      "Hypertonic bladder",
+      "Swelling",
+      "Balance disorder",
+      "Vomiting",
+      "Blood glucose decreased",
+      "Cold sweat",
+      "Ulcer",
+      "International normalised ratio fluctuation",
+      "Tremor",
+      "Abdominal discomfort",
+      "Muscular weakness",
+      "Muscle spasms",
+      "Abdominal pain upper",
+      "Nausea",
+      "Drug ineffective",
+      "Product dose omission issue"
+     ],
+     "serious": true
+    },
+    {
+     "id": "22943603",
+     "date": "20230914",
+     "reactions": [
+      "Peripheral coldness",
+      "Hypoaesthesia"
+     ],
+     "serious": true
+    },
+    {
+     "id": "22996640",
+     "date": "20230928",
+     "reactions": [
+      "Bell^s palsy",
+      "Surgery",
+      "Endocarditis",
+      "Bruxism",
+      "Adverse drug reaction",
+      "Vitamin B1 increased",
+      "Drug effect less than expected",
+      "Product administration interrupted"
+     ],
+     "serious": true
+    },
+    {
+     "id": "23130696",
+     "date": "20231026",
+     "reactions": [
+      "Dyspnoea"
+     ],
+     "serious": true
+    },
+    {
+     "id": "24917988",
+     "date": "20250203",
+     "reactions": [
+      "Colitis ulcerative",
+      "Hypersomnia",
+      "Balance disorder",
+      "Back pain",
+      "Seasonal allergy",
+      "Serum serotonin increased",
+      "Drug intolerance",
+      "Post-traumatic stress disorder",
+      "Product availability issue",
+      "Heart rate increased",
+      "Abdominal discomfort",
+      "Fatigue",
+      "Blood pressure increased",
+      "Anxiety",
+      "Headache",
+      "Dizziness",
+      "Nausea"
+     ],
+     "serious": true
+    },
+    {
+     "id": "25484639",
+     "date": "20250626",
+     "reactions": [
+      "Hypersensitivity",
+      "Heart rate decreased",
+      "Blood pressure decreased",
+      "Hyperhidrosis",
+      "Flushing",
+      "Vision blurred",
+      "Immobile",
+      "Loss of consciousness",
+      "Pallor",
+      "Syncope",
+      "Anaphylactic shock"
+     ],
+     "serious": true
+    },
+    {
+     "id": "26053573",
+     "date": "20251116",
+     "reactions": [
+      "Suspected product contamination",
+      "Gingival hyperpigmentation",
+      "Flushing",
+      "Ephelides",
+      "Skin discolouration",
+      "Hot flush",
+      "Erythema",
+      "Lip discolouration"
+     ],
+     "serious": true
+    },
+    {
+     "id": "26268884",
+     "date": "20260114",
+     "reactions": [
+      "Hypersensitivity",
+      "Product label issue"
+     ],
+     "serious": true
+    },
+    {
+     "id": "26394134",
+     "date": "20260216",
+     "reactions": [
+      "Chronic inflammatory demyelinating polyradiculoneuropathy",
+      "Dementia Alzheimer^s type",
+      "Diabetic neuropathy",
+      "Headache",
+      "Nervous system disorder"
+     ],
+     "serious": true
+    },
+    {
+     "id": "26455240",
+     "date": "20260226",
+     "reactions": [
+      "No reaction on previous exposure to drug",
+      "Abdominal pain",
+      "Dyspnoea",
+      "Urticaria",
+      "Swelling face",
+      "Erythema",
+      "Urticaria"
+     ],
+     "serious": true
+    },
+    {
+     "id": "26495698",
+     "date": "20260312",
+     "reactions": [
+      "Malaise",
+      "Blood insulin decreased",
+      "Product dispensing error",
+      "Product label issue",
+      "Wrong product administered",
+      "Manufacturing production issue"
+     ],
+     "serious": true
+    },
+    {
+     "id": "26587128",
+     "date": "20260406",
+     "reactions": [
+      "Illness",
+      "Suspected product quality issue",
+      "Product use in unapproved indication"
+     ],
+     "serious": true
+    },
+    {
+     "id": "26725788",
+     "date": "20260506",
+     "reactions": [
+      "Seizure",
+      "Convulsive threshold lowered",
+      "Product use in unapproved indication",
+      "Product information content complaint",
+      "Product contamination",
+      "Product sterility issue",
+      "Product advertising issue"
+     ],
+     "serious": true
+    },
+    {
+     "id": "26917344",
+     "date": "20260623",
+     "reactions": [
+      "Alopecia",
+      "Erythema",
+      "Pruritus"
+     ],
+     "serious": false
+    },
+    {
+     "id": "27003595",
+     "date": "20260715",
+     "reactions": [
+      "Post-acute COVID-19 syndrome",
+      "Suspected product contamination"
+     ],
+     "serious": true
+    },
+    {
+     "id": "27135267",
+     "date": "20260818",
+     "reactions": [
+      "Muscle rupture",
+      "Muscle discomfort",
+      "Rotator cuff syndrome",
+      "Somnolence",
+      "Brain fog",
+      "Limb discomfort",
+      "Therapeutic response unexpected"
+     ],
+     "serious": true
+    }
+   ]
+  },
+  "fda_lists": [
+   {
+    "list": "FDA bulk drug substances (compounding)",
+    "category": "2 (withdrawn by nominator)",
+    "note": "BPC-157. Compounded drugs containing BPC-157 may pose risk for immunogenicity for certain routes of administration and may have complexities with regard to peptide-related impurities and active pharmaceutical ingredient (API) characterization. FDA has identified no, or only limited, safety-related information for the proposed routes of administration. Therefore, the agency lacks sufficient information to know whether the drug would cause harm when administered to humans."
+   }
+  ],
+  "case_reports": [
+   {
+    "pmid": "42876687",
+    "title": "Case Report: Regenerative peptides for Inferior alveolar nerve injury: a narrative review with hypothesis-generating three clinical cases.",
+    "year": 2026,
+    "journal": "Front Oral Health",
+    "pub_types": [
+     "Case Reports",
+     "Journal Article"
+    ]
+   }
+  ],
+  "summary": {
+   "reported": [
+    "FAERS: 24 adverse event reports name it; most often DRUG INEFFECTIVE, DYSPNOEA, ERYTHEMA, HEADACHE, ABDOMINAL DISCOMFORT",
+    "PubMed: 1 case reports"
+   ],
+   "flagged": [
+    "FDA compounding list: nominated, then withdrawn by the nominator (formerly category 2): BPC-157. Compounded drugs containing BPC-157 may pose risk for immunogenicity for certain routes of administration and may have complexities with regard to peptide-related impurities and active pharmaceutical ingredient (API) characterization. FDA has identified no, or only limited, safety-related information for the proposed routes of administration. Therefore, the agency lacks sufficient information to know whether the drug would cause harm when administered to humans."
+   ],
+   "not_found": []
+  }
  }
 }
