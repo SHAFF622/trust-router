@@ -106,7 +106,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 13
+   "group": 4
   },
   {
    "pmid": "43056390",
@@ -178,7 +178,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 15
+   "group": 19
   },
   {
    "pmid": "43042351",
@@ -243,7 +243,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 16
+   "group": 20
   },
   {
    "pmid": "43011877",
@@ -339,7 +339,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 4
+   "group": 5
   },
   {
    "pmid": "43006127",
@@ -444,7 +444,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 17
+   "group": 6
   },
   {
    "pmid": "42943255",
@@ -706,7 +706,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.5,
-   "group": 5
+   "group": 7
   },
   {
    "pmid": "42885452",
@@ -784,7 +784,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 18
+   "group": 21
   },
   {
    "pmid": "42876687",
@@ -877,13 +877,13 @@
    "votes": [
     {
      "name": "Studied in people",
-     "vote": 1,
-     "detail": "The abstract reports human subjects."
+     "vote": 0,
+     "detail": "The abstract reports human subjects. Only one model family read the papers, so this can lower trust but not raise it."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.625,
-   "group": 4
+   "trust": 0.5,
+   "group": 5
   },
   {
    "pmid": "42794771",
@@ -1027,7 +1027,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 19
+   "group": 22
   },
   {
    "pmid": "42752426",
@@ -1099,7 +1099,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 20
+   "group": 23
   },
   {
    "pmid": "42667535",
@@ -1202,7 +1202,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 6
+   "group": 8
   },
   {
    "pmid": "42635865",
@@ -1286,7 +1286,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 21
+   "group": 24
   },
   {
    "pmid": "42578445",
@@ -1387,7 +1387,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 22
+   "group": 9
   },
   {
    "pmid": "42555375",
@@ -1495,7 +1495,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 7
+   "group": 10
   },
   {
    "pmid": "42542926",
@@ -1610,7 +1610,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.5,
-   "group": 8
+   "group": 11
   },
   {
    "pmid": "42533460",
@@ -1906,7 +1906,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 23
+   "group": 25
   },
   {
    "pmid": "42356491",
@@ -2192,7 +2192,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 24
+   "group": 12
   },
   {
    "pmid": "42278509",
@@ -2370,7 +2370,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 25
+   "group": 26
   },
   {
    "pmid": "42204242",
@@ -2581,7 +2581,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 26
+   "group": 27
   },
   {
    "pmid": "42160466",
@@ -2689,7 +2689,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 27
+   "group": 28
   },
   {
    "pmid": "42123471",
@@ -2761,7 +2761,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 28
+   "group": 29
   },
   {
    "pmid": "42123221",
@@ -2864,7 +2864,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 29
+   "group": 13
   },
   {
    "pmid": "42021992",
@@ -5074,7 +5074,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.5,
-   "group": 9
+   "group": 14
   },
   {
    "pmid": "40756949",
@@ -5176,7 +5176,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 13
+   "group": 4
   },
   {
    "pmid": "40573323",
@@ -5577,13 +5577,13 @@
    "votes": [
     {
      "name": "Studied in people",
-     "vote": 1,
-     "detail": "The abstract reports human subjects."
+     "vote": 0,
+     "detail": "The abstract reports human subjects. Only one model family read the papers, so this can lower trust but not raise it."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.625,
-   "group": 10
+   "trust": 0.5,
+   "group": 15
   },
   {
    "pmid": "40005999",
@@ -5832,7 +5832,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 14
+   "group": 18
   },
   {
    "pmid": "39861766",
@@ -6104,8 +6104,8 @@
    "votes": [
     {
      "name": "Studied in people",
-     "vote": 1,
-     "detail": "The abstract reports human subjects."
+     "vote": 0,
+     "detail": "The abstract reports human subjects. Only one model family read the papers, so this can lower trust but not raise it."
     },
     {
      "name": "Sample size not stated",
@@ -6114,8 +6114,8 @@
     }
    ],
    "tier": "CHECK",
-   "trust": 0.5,
-   "group": 11
+   "trust": 0.375,
+   "group": 16
   },
   {
    "pmid": "39325560",
@@ -6193,13 +6193,13 @@
    "votes": [
     {
      "name": "Studied in people",
-     "vote": 1,
-     "detail": "The abstract reports human subjects."
+     "vote": 0,
+     "detail": "The abstract reports human subjects. Only one model family read the papers, so this can lower trust but not raise it."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.625,
-   "group": 12
+   "trust": 0.5,
+   "group": 17
   },
   {
    "pmid": "39265666",
@@ -6271,7 +6271,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 14
+   "group": 18
   },
   {
    "pmid": "39204186",
@@ -7241,7 +7241,7 @@
  "groups": [
   {
    "id": 1,
-   "label": "Skrtic A lab, University of Zagreb",
+   "label": "Sikiric P lab, University of Zagreb",
    "pmids": [
     "42943255",
     "42533460",
@@ -7299,6 +7299,19 @@
   },
   {
    "id": 4,
+   "label": "Apostolakos J lab, Case Western Reserve University",
+   "pmids": [
+    "43065586",
+    "40756949"
+   ],
+   "institution": "Case Western Reserve University",
+   "papers": 2,
+   "human": 0,
+   "animal": 0,
+   "primary": 1
+  },
+  {
+   "id": 5,
    "label": "LaValle J lab, Lincoln Memorial University",
    "pmids": [
     "43011877",
@@ -7311,7 +7324,19 @@
    "primary": 1
   },
   {
-   "id": 5,
+   "id": 6,
+   "label": "Trofa D lab, Department of Orthopaedic Surgery New York-Presbyterian…",
+   "pmids": [
+    "43006127"
+   ],
+   "institution": "Department of Orthopaedic Surgery New York-Presbyterian…",
+   "papers": 1,
+   "human": 0,
+   "animal": 0,
+   "primary": 1
+  },
+  {
+   "id": 7,
    "label": "Kennedy J lab",
    "pmids": [
     "42937313"
@@ -7323,7 +7348,7 @@
    "primary": 1
   },
   {
-   "id": 6,
+   "id": 8,
    "label": "Zhang H lab, Tianjin University of Science & Technology",
    "pmids": [
     "42667535"
@@ -7335,7 +7360,19 @@
    "primary": 1
   },
   {
-   "id": 7,
+   "id": 9,
+   "label": "Kremen T lab",
+   "pmids": [
+    "42578445"
+   ],
+   "institution": "",
+   "papers": 1,
+   "human": 0,
+   "animal": 0,
+   "primary": 1
+  },
+  {
+   "id": 10,
    "label": "Bajpai S lab, Banaras Hindu University",
    "pmids": [
     "42555375"
@@ -7347,7 +7384,7 @@
    "primary": 1
   },
   {
-   "id": 8,
+   "id": 11,
    "label": "Bayrak B lab",
    "pmids": [
     "42542926"
@@ -7359,7 +7396,31 @@
    "primary": 1
   },
   {
-   "id": 9,
+   "id": 12,
+   "label": "Van Eenoo P lab, Ghent University",
+   "pmids": [
+    "42328738"
+   ],
+   "institution": "Ghent University",
+   "papers": 1,
+   "human": 0,
+   "animal": 0,
+   "primary": 1
+  },
+  {
+   "id": 13,
+   "label": "Pehlivanoglu B lab, Hacettepe University",
+   "pmids": [
+    "42123221"
+   ],
+   "institution": "Hacettepe University",
+   "papers": 1,
+   "human": 0,
+   "animal": 0,
+   "primary": 1
+  },
+  {
+   "id": 14,
    "label": "Whitehouse M lab, Griffith University",
    "pmids": [
     "40759852"
@@ -7371,7 +7432,7 @@
    "primary": 1
   },
   {
-   "id": 10,
+   "id": 15,
    "label": "Burgess K lab",
    "pmids": [
     "40131143"
@@ -7383,7 +7444,7 @@
    "primary": 1
   },
   {
-   "id": 11,
+   "id": 16,
    "label": "Nair K lab, University of Colorado Anschutz Medical Campus",
    "pmids": [
     "39776466"
@@ -7395,7 +7456,7 @@
    "primary": 1
   },
   {
-   "id": 12,
+   "id": 17,
    "label": "Ayadi B lab",
    "pmids": [
     "39325560"
@@ -7407,20 +7468,7 @@
    "primary": 1
   },
   {
-   "id": 13,
-   "label": "Apostolakos J lab, Case Western Reserve University",
-   "pmids": [
-    "43065586",
-    "40756949"
-   ],
-   "institution": "Case Western Reserve University",
-   "papers": 2,
-   "human": 0,
-   "animal": 0,
-   "primary": 0
-  },
-  {
-   "id": 14,
+   "id": 18,
    "label": "Dekker T lab",
    "pmids": [
     "39909207",
@@ -7433,7 +7481,7 @@
    "primary": 0
   },
   {
-   "id": 15,
+   "id": 19,
    "label": "Davila J lab",
    "pmids": [
     "43056390"
@@ -7445,7 +7493,7 @@
    "primary": 0
   },
   {
-   "id": 16,
+   "id": 20,
    "label": "Harris S lab",
    "pmids": [
     "43042351"
@@ -7457,19 +7505,7 @@
    "primary": 0
   },
   {
-   "id": 17,
-   "label": "Trofa D lab, Department of Orthopaedic Surgery New York-Presbyterian…",
-   "pmids": [
-    "43006127"
-   ],
-   "institution": "Department of Orthopaedic Surgery New York-Presbyterian…",
-   "papers": 1,
-   "human": 0,
-   "animal": 0,
-   "primary": 0
-  },
-  {
-   "id": 18,
+   "id": 21,
    "label": "Kazmi A lab",
    "pmids": [
     "42885452"
@@ -7481,7 +7517,7 @@
    "primary": 0
   },
   {
-   "id": 19,
+   "id": 22,
    "label": "O'Keefe J lab, The University of Missouri-Kansas City",
    "pmids": [
     "42757290"
@@ -7493,7 +7529,7 @@
    "primary": 0
   },
   {
-   "id": 20,
+   "id": 23,
    "label": "Vu N lab, University of Oklahoma College of Pharmacy",
    "pmids": [
     "42752426"
@@ -7505,7 +7541,7 @@
    "primary": 0
   },
   {
-   "id": 21,
+   "id": 24,
    "label": "Fonseca A lab, Harvard University",
    "pmids": [
     "42635865"
@@ -7517,19 +7553,7 @@
    "primary": 0
   },
   {
-   "id": 22,
-   "label": "Kremen T lab",
-   "pmids": [
-    "42578445"
-   ],
-   "institution": "",
-   "papers": 1,
-   "human": 0,
-   "animal": 0,
-   "primary": 0
-  },
-  {
-   "id": 23,
+   "id": 25,
    "label": "Fredericson M lab, Stanford University",
    "pmids": [
     "42385164"
@@ -7541,19 +7565,7 @@
    "primary": 0
   },
   {
-   "id": 24,
-   "label": "Van Eenoo P lab, Ghent University",
-   "pmids": [
-    "42328738"
-   ],
-   "institution": "Ghent University",
-   "papers": 1,
-   "human": 0,
-   "animal": 0,
-   "primary": 0
-  },
-  {
-   "id": 25,
+   "id": 26,
    "label": "Mazza A lab",
    "pmids": [
     "42222211"
@@ -7565,7 +7577,7 @@
    "primary": 0
   },
   {
-   "id": 26,
+   "id": 27,
    "label": "Enache A lab, Timisoara Institute of Legal Medicine",
    "pmids": [
     "42198317"
@@ -7577,7 +7589,7 @@
    "primary": 0
   },
   {
-   "id": 27,
+   "id": 28,
    "label": "Philippon M lab, The Steadman Philippon Research Institute",
    "pmids": [
     "42160466"
@@ -7589,24 +7601,12 @@
    "primary": 0
   },
   {
-   "id": 28,
+   "id": 29,
    "label": "Chinellato L lab, Instituto Lucas Chinellato",
    "pmids": [
     "42123471"
    ],
    "institution": "Instituto Lucas Chinellato",
-   "papers": 1,
-   "human": 0,
-   "animal": 0,
-   "primary": 0
-  },
-  {
-   "id": 29,
-   "label": "Pehlivanoglu B lab, Hacettepe University",
-   "pmids": [
-    "42123221"
-   ],
-   "institution": "Hacettepe University",
    "papers": 1,
    "human": 0,
    "animal": 0,
@@ -7689,7 +7689,7 @@
   {
    "name": "Three or more independent groups",
    "vote": 1,
-   "detail": "12 separate labs published original data (people, animals or cells)."
+   "detail": "17 separate labs published original data (by PubMed's publication types: not a review, letter, editorial or comment)."
   },
   {
    "name": "No human trial",
@@ -7711,14 +7711,14 @@
  "trust": 0.5,
  "stats": {
   "papers": 60,
-  "groups": 12,
+  "groups": 17,
   "human_papers": 4,
   "animal_papers": 13,
   "human_n": 12,
   "agreement": null,
   "pubmed_hits": 242,
   "all_groups": 35,
-  "top_group_share": 0.368,
+  "top_group_share": 0.292,
   "found": 322,
   "sample": "All 322 papers found were grouped; the first 60 in PubMed's order (newest first, then papers only Europe PMC has) were read by model.",
   "hit_groups": {
@@ -7751,7 +7751,7 @@
    "groups": 35,
    "top": [
     {
-     "label": "Skrtic A lab, University of Zagreb",
+     "label": "Sikiric P lab, University of Zagreb",
      "papers": 19
     },
     {
@@ -7788,7 +7788,8 @@
    "local": "granite3.1-dense:8b at http://localhost:11434/v1"
   },
   "spend": 0.0,
-  "at": "2026-11-29 01:08"
+  "at": "2026-11-29 01:08",
+  "retiered": "2026-11-29 01:51"
  },
  "safety": {
   "faers": {
