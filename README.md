@@ -105,7 +105,8 @@ those papers, and cites them.
   (Sikirić, Zagreb).
 - **0 controlled trials in people.** Two uncontrolled pilots are listed. 12
   people in total across trials and case reports.
-- 12 separate labs published original data in the 60 papers read.
+- 17 separate labs published original data in the 60 papers read (counted
+  from authors, affiliations and PubMed's publication types, not from a model).
 - Tier: **Check first** (trust 0.5). Votes: +1 independent labs, −1 no
   controlled human trial, 0 people studied, 0 reader agreement (one model
   family only).
@@ -123,7 +124,7 @@ every field blank. Lab grouping: pairwise F1 0.99.
 | `claims/` | Claim as written on a vendor page → the primary paper, or "nothing supports it" | `python -m claims "BPC-157 heals tendons in humans"` |
 | `safety/` | FDA adverse-event reports, FDA compounding lists, PubMed case reports | `python -m safety "BPC-157"` |
 | `predict/` | Grades a model's predictions of a measured property on unseen sequences | `python -m predict --data predict/data/hemopi2.csv ...` |
-| `skills/` | Four K-Dense Scientific Agent Skills (MIT), loaded into prompts | |
+| `skills/` | Four K-Dense Scientific Agent Skills (MIT); `scientific-critical-thinking` is loaded into the paper-reading prompt | |
 
 `claims` keeps "true in rats" apart from "true in people":
 
@@ -141,9 +142,14 @@ The app opens without an API key in peptide-only mode if a local model is
 running. Set `EVIDENCE_LOCAL_URL` / `EVIDENCE_LOCAL_MODEL` for an
 OpenAI-compatible local server.
 
-**A rule we follow:** when only one model family reads the papers, what it
-reads can lower a compound's trust but never raise it. A second family (Claude
-plus a local model) is needed before extracted fields can earn a +1.
+**A rule we follow:** a model's reading can lower trust but never raise it on
+its own word. The lab count, the one vote that can earn +1 without a model,
+comes from author and affiliation metadata, and "original data" from PubMed's
+publication types (not a review, letter, editorial or comment, not retracted).
+Every field a model reads (people studied, trials, sample size), for the
+compound and for each paper, earns +1 only when two model families (any two of
+Claude, OpenAI and a local model) read it the same way; one family's reading
+votes 0 at most.
 
 ## Honest limits
 
@@ -152,7 +158,9 @@ plus a local model) is needed before extracted fields can earn a +1.
 - Peptides: the BPC-157 run used one local model family (granite3.1-dense:8b),
   so reader agreement is untested. The gold set was filled from abstracts by an
   agent and has not been checked by a person. The model reads the 60 newest
-  papers; the other 262 are grouped by author but not read.
+  papers; the other 262 are grouped by author but not read. "Original data"
+  trusts PubMed's publication types, so a lab whose only paper is mistyped (a
+  website survey filed as a journal article) still counts as a lab.
 - Those are zero-shot baselines, not full agentic runs. The agentic benchmark
   needs Docker and hours.
 - Applied to Kosmos hypotheses the router sorts but cannot be scored, because
