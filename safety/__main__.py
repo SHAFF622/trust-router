@@ -12,7 +12,7 @@ import argparse
 import json
 
 from . import lists
-from .record import record
+from .report import record
 
 BPC157_SYNONYMS = ["BPC 157", "PL 14736", "bepecin", "body protection compound 157"]
 
@@ -42,6 +42,8 @@ def main() -> None:
     print(f"Safety record for {args.compound}")
     for line in result["summary"]["reported"]:
         print(f"  found      {line}")
+    for line in result["summary"]["flagged"]:
+        print(f"  flagged    {line}")
     for line in result["summary"]["not_found"]:
         print(f"  not found  {line}")
     for p in result["case_reports"]:

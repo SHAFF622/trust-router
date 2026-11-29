@@ -61,6 +61,8 @@ def parse(html: str, fetched: str, note: str = "") -> list[dict]:
         for cells in table[1:]:
             if len(cells) < 2:
                 continue
+            if "appears in the table" in cells[0]:  # a footnote FDA put in the name cell, not a substance
+                continue
             base = {"source_url": SOURCE_URL, "fetched": fetched, "note": note}
             if len(cells) >= 4:  # the current category 2 table
                 rows.append({**base, "substance": cells[0], "category": "2", "applies_to": cells[1],

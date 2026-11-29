@@ -6,7 +6,9 @@ Three places, each answering a different question:
   - FDA's bulk drug substance lists: has FDA flagged the compound for compounding?
   - PubMed case reports: has a clinician written up a case?
 
-Each is reported as found. Nothing here scores or weighs them. A compound with no
+Each is reported as found. Nothing here scores or weighs them. FDA list entries are
+regulatory risk assessments, not harm reports, so they are filed under "flagged", never
+under "reported". A compound with no
 reports in any of them is "not found", which is not the same as "safe", and the
 summary says so by listing it under not_found.
 """
@@ -30,6 +32,7 @@ OPENFDA = "https://api.fda.gov/drug/event.json"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 FAERS_LIMIT = 20
 CASE_REPORT_LIMIT = 20
+CACHE_TTL = 7 * 24 * 3600  # seconds
 NCBI_GAP = 0.34  # at most 3 requests a second
 
 # fetch(url) -> (http status, body text). Tests pass their own.
@@ -39,12 +42,13 @@ _last_ncbi = 0.0
 
 
 def fetch_cached(url: str) -> tuple[int, str]:
-    """GET a URL, keeping the answer on disk keyed by the URL's hash. A 404 is kept too."""
+    """GET a URL, keeping the answer on disk for CACHE_TTL. Only 200s and 404s are kept."""
     path = CACHE_DIR / (hashlib.sha256(url.encode()).hexdigest() + ".json")
     try:
         saved = json.loads(path.read_text(encoding="utf-8"))
-        return saved["status"], saved["body"]
-    except (OSError, ValueError, KeyError):
+        if time.time() - saved["saved_at"] < CACHE_TTL:
+            return saved["status"], saved["body"]
+    except (OSError, ValueError, KeyError, TypeError):
         pass
     global _last_ncbi
     if "ncbi.nlm.nih.gov" in url:
@@ -56,9 +60,10 @@ def fetch_cached(url: str) -> tuple[int, str]:
             status, body = resp.status, resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         status, body = e.code, e.read().decode("utf-8", "replace")
-    if status < 500 and status != 429:  # do not keep a passing outage
+    if status < 400 or status == 404:  # a 400, 403 or 429 may be our request or a passing limit; do not keep it
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"status": status, "body": body}), encoding="utf-8")
+        path.write_text(json.dumps({"status": status, "body": body, "saved_at": time.time()}),
+                        encoding="utf-8")
     return status, body
 
 
@@ -77,40 +82,62 @@ def _names(compound: str, synonyms: Iterable[str]) -> list[str]:
     return out
 
 
+def _openfda(search: str, fetch: Fetch, extra: dict | None = None) -> dict | None:
+    """One openFDA query. None means 404, which openFDA uses for zero matches."""
+    params = "&".join(f"{k}={v}" for k, v in {"search": search, **(extra or {})}.items())
+    status, body = fetch(f"{OPENFDA}?{params}")
+    if status == 404:
+        return None
+    if status != 200:
+        raise RuntimeError(f"openFDA answered {status} for {search!r}")
+    return json.loads(body)
+
+
 def _faers(names: list[str], fetch: Fetch) -> dict:
-    """Adverse event reports that name the compound. A 404 from openFDA means zero reports."""
-    total = 0
-    reports: dict[str, dict] = {}
-    for name in names:
-        query = urllib.parse.urlencode(
-            {"search": f'patient.drug.medicinalproduct:"{name}"', "limit": FAERS_LIMIT})
-        status, body = fetch(f"{OPENFDA}?{query}")
-        if status == 404:
-            continue
-        if status != 200:
-            raise RuntimeError(f"openFDA answered {status} for {name!r}")
-        data = json.loads(body)
-        total += int(data.get("meta", {}).get("results", {}).get("total", 0))
-        for r in data.get("results", []):
-            rid = str(r.get("safetyreportid", ""))
-            if rid and rid not in reports:
-                reports[rid] = {
-                    "id": rid,
-                    "date": r.get("receivedate", ""),
-                    "reactions": [x["reactionmeddrapt"] for x in r.get("patient", {}).get("reaction", [])
-                                  if x.get("reactionmeddrapt")],
-                    "serious": r.get("serious") == "1",
-                }
-    return {"total": total, "reports": list(reports.values())}
+    """
+    Adverse event reports that name the compound under any of its names.
+
+    One query ORs every name, so openFDA counts a report once however many of the names
+    it carries. "suspect_total" narrows that to reports where the compound was the
+    suspect drug (drugcharacterization 1) rather than a co-medication. The top reactions
+    come from openFDA's count endpoint over every matching report; "reports" is only a
+    sample of up to FAERS_LIMIT for listing examples.
+    """
+    drug = "+OR+".join(f'"{urllib.parse.quote_plus(n)}"' for n in names)
+    search = f"patient.drug.medicinalproduct:({drug})"
+    data = _openfda(search, fetch, {"limit": FAERS_LIMIT})
+    if data is None:
+        return {"total": 0, "suspect_total": 0, "top_reactions": [], "reports": []}
+    total = int(data.get("meta", {}).get("results", {}).get("total", 0))
+    suspect = _openfda(f"{search}+AND+patient.drug.drugcharacterization:1", fetch, {"limit": 1})
+    suspect_total = int(suspect.get("meta", {}).get("results", {}).get("total", 0)) if suspect else 0
+    counted = _openfda(search, fetch, {"count": "patient.reaction.reactionmeddrapt.exact"})
+    top = [{"reaction": x["term"], "count": int(x["count"])} for x in (counted or {}).get("results", [])]
+    reports = []
+    for r in data.get("results", []):
+        rid = str(r.get("safetyreportid", ""))
+        if rid:
+            reports.append({
+                "id": rid,
+                "date": r.get("receivedate", ""),
+                "reactions": [x["reactionmeddrapt"] for x in r.get("patient", {}).get("reaction", [])
+                              if x.get("reactionmeddrapt")],
+                "serious": r.get("serious") == "1",
+            })
+    return {"total": total, "suspect_total": suspect_total, "top_reactions": top, "reports": reports}
+
+
+def _tokens(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower())
 
 
 def _fda_lists(names: list[str], rows: list[dict]) -> list[dict]:
-    """List entries whose substance name contains the compound or one of its synonyms."""
-    keys = [_norm(n) for n in names if len(_norm(n)) >= 4]
+    """List entries whose substance name contains a whole name of the compound or of a synonym."""
+    keys = [t for t in (_tokens(n) for n in names) if len("".join(t)) >= 3]
     found = []
     for row in rows:
-        substance = _norm(row["substance"])
-        if any(k in substance for k in keys):
+        substance = _tokens(row["substance"])
+        if any(_contains(substance, k) for k in keys):
             where = f' ({row["applies_to"]})' if row.get("applies_to") else ""
             note = f'{row["substance"]}{where}. {row.get("risk", "")}'.strip()
             if row.get("date_added"):
@@ -118,6 +145,11 @@ def _fda_lists(names: list[str], rows: list[dict]) -> list[dict]:
             found.append({"list": "FDA bulk drug substances (compounding)",
                           "category": row["category"], "note": note})
     return found
+
+
+def _contains(tokens: list[str], key: list[str]) -> bool:
+    """True if key appears in tokens as a run of whole tokens."""
+    return any(tokens[i:i + len(key)] == key for i in range(len(tokens) - len(key) + 1))
 
 
 def _case_reports(names: list[str], fetch: Fetch) -> list[dict]:
@@ -130,7 +162,12 @@ def _case_reports(names: list[str], fetch: Fetch) -> list[dict]:
         status, body = fetch(f"{EUTILS}/esearch.fcgi?{urllib.parse.urlencode(params)}")
         if status != 200:
             raise RuntimeError(f"PubMed search answered {status} for {name!r}")
-        ids = [i for i in json.loads(body).get("esearchresult", {}).get("idlist", []) if i not in papers]
+        found = json.loads(body)
+        if "error" in found or "esearchresult" not in found:  # NCBI can answer 200 with an error
+            raise RuntimeError(f"PubMed search failed for {name!r}: {found.get('error', 'no esearchresult')}")
+        if "ERROR" in found["esearchresult"]:
+            raise RuntimeError(f"PubMed search failed for {name!r}: {found['esearchresult']['ERROR']}")
+        ids = [i for i in found["esearchresult"].get("idlist", []) if i not in papers]
         if not ids:
             continue
         params = {"db": "pubmed", "retmode": "json", "tool": "trust-router", "id": ",".join(ids)}
@@ -149,14 +186,6 @@ def _case_reports(names: list[str], fetch: Fetch) -> list[dict]:
     return list(papers.values())
 
 
-def _top_reactions(reports: list[dict], n: int = 5) -> list[str]:
-    counts: dict[str, int] = {}
-    for r in reports:
-        for reaction in set(r["reactions"]):
-            counts[reaction] = counts.get(reaction, 0) + 1
-    return [k for k, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n]]
-
-
 def record(compound: str, synonyms: Iterable[str] = (), fetch: Fetch | None = None,
            list_rows: list[dict] | None = None) -> dict:
     """What has been reported about this compound's harms, and where nothing was found."""
@@ -167,15 +196,21 @@ def record(compound: str, synonyms: Iterable[str] = (), fetch: Fetch | None = No
     cases = _case_reports(names, fetch)
 
     reported: list[str] = []
+    flagged: list[str] = []
     not_found: list[str] = []
     if faers["total"]:
-        top = _top_reactions(faers["reports"])
-        line = f'FAERS: {faers["total"]} adverse event reports name it'
+        top = [x["reaction"] for x in faers["top_reactions"][:5]]
+        line = (f'FAERS: {faers["total"]} adverse event reports name it '
+                f'({faers["suspect_total"]} as the suspect drug)')
         reported.append(line + (f'; most often {", ".join(top)}' if top else ""))
     else:
         not_found.append("FAERS adverse event reports")
     for entry in fda:
-        reported.append(f'FDA bulk list, category {entry["category"]}: {entry["note"]}')
+        if entry["category"].startswith("2 (withdrawn"):
+            head = "FDA compounding list: nominated, then withdrawn by the nominator (formerly category 2)"
+        else:
+            head = f'FDA compounding list, category {entry["category"]}'
+        flagged.append(f'{head}: {entry["note"]}')
     if not fda:
         not_found.append("FDA bulk drug substance lists")
     if cases:
@@ -183,4 +218,4 @@ def record(compound: str, synonyms: Iterable[str] = (), fetch: Fetch | None = No
     else:
         not_found.append("PubMed case reports")
     return {"faers": faers, "fda_lists": fda, "case_reports": cases,
-            "summary": {"reported": reported, "not_found": not_found}}
+            "summary": {"reported": reported, "flagged": flagged, "not_found": not_found}}
