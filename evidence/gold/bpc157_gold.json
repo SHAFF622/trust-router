@@ -1,0 +1,358 @@
+{
+ "compound": "BPC-157",
+ "verified_by": "subagent from abstracts, not yet spot-checked by a human",
+ "how": "Each field filled by reading the title, abstract and author list by hand, not with a model. A list means any of those answers is accepted. null means the abstract does not state it. dose is the first dose the abstract gives, with its unit.",
+ "papers": [
+  {
+   "pmid": "42555375",
+   "population": "in_vitro",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Bajpai S, Banaras Hindu University",
+   "note": "Hydrogel made and characterised; no animals or people dosed."
+  },
+  {
+   "pmid": "42542926",
+   "population": "animal",
+   "species": "rat",
+   "n": 32,
+   "dose": 10,
+   "dose_unit": "µg/kg",
+   "route": "intraperitoneal",
+   "lab": "Bayrak BY, Turkey (orthopaedics)"
+  },
+  {
+   "pmid": "42533460",
+   "population": "animal",
+   "species": "rat",
+   "n": null,
+   "dose": 10,
+   "dose_unit": "µg/kg",
+   "route": [
+    "oral",
+    "intraperitoneal"
+   ],
+   "lab": "Sikirić P, University of Zagreb",
+   "note": "Given in drinking water or daily ip; number of rats not stated."
+  },
+  {
+   "pmid": "42356491",
+   "population": "animal",
+   "species": "rat",
+   "n": null,
+   "dose": 10,
+   "dose_unit": "µg/kg",
+   "route": "intragastric",
+   "lab": "Sikirić P, University of Zagreb",
+   "note": "'/kg ig (10 µg, 10 ng)'."
+  },
+  {
+   "pmid": "42278509",
+   "population": "in_vitro",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Kleczkowska P / Kamysz W, Warsaw-Gdansk",
+   "note": "Enzyme assay; shares Józwiak M, Kamysz W, Kleczkowska P with the Warsaw review."
+  },
+  {
+   "pmid": "42204242",
+   "population": "animal",
+   "species": "rat",
+   "n": 24,
+   "dose": 20,
+   "dose_unit": "µg/kg",
+   "route": "intraperitoneal",
+   "lab": "Arslan M, Gazi University"
+  },
+  {
+   "pmid": "42123221",
+   "population": [
+    "in_vitro",
+    "human"
+   ],
+   "species": "human",
+   "n": 12,
+   "dose": 0.01,
+   "dose_unit": "mg/mL",
+   "route": null,
+   "lab": "Pehlivanoglu B, Hacettepe University",
+   "note": "Artery rings from 12 bypass patients, tested ex vivo; nobody was dosed."
+  },
+  {
+   "pmid": "41832718",
+   "population": "review",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Sikirić P, University of Zagreb",
+   "note": "Typed 'Journal Article' but the abstract says 'This review explores'."
+  },
+  {
+   "pmid": "41599787",
+   "population": "animal",
+   "species": "rat",
+   "n": null,
+   "dose": 10,
+   "dose_unit": "ng/kg",
+   "route": "intragastric",
+   "lab": "Sikirić P, University of Zagreb"
+  },
+  {
+   "pmid": "41599743",
+   "population": "animal",
+   "species": "rat",
+   "n": null,
+   "dose": 10,
+   "dose_unit": "µg/kg",
+   "route": [
+    "oral",
+    "intraperitoneal"
+   ],
+   "lab": "Sikirić P, University of Zagreb"
+  },
+  {
+   "pmid": "40131143",
+   "population": "human",
+   "species": "human",
+   "n": 2,
+   "dose": 10,
+   "dose_unit": "mg",
+   "route": "intravenous",
+   "lab": "Lee E, private clinic, Florida",
+   "note": "Day 1 10 mg, day 2 20 mg."
+  },
+  {
+   "pmid": "40005408",
+   "population": "animal",
+   "species": "rat",
+   "n": 24,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Arslan M, Gazi University",
+   "note": "Dose and route not stated in the abstract."
+  },
+  {
+   "pmid": "39861766",
+   "population": "animal",
+   "species": "rat",
+   "n": null,
+   "dose": 10,
+   "dose_unit": "µg/kg",
+   "route": "oral",
+   "lab": "Sikirić P, University of Zagreb",
+   "note": "Last author listed at Mostar; co-authors Seiwerth, Skrtic, Sikirić (Zagreb)."
+  },
+  {
+   "pmid": "39325560",
+   "population": "human",
+   "species": "human",
+   "n": 12,
+   "dose": 10,
+   "dose_unit": "mg",
+   "route": [
+    "local_injection",
+    "other"
+   ],
+   "lab": "Lee E, private clinic, Florida",
+   "note": "Injected around the bladder lesion during cystoscopy."
+  },
+  {
+   "pmid": "42667535",
+   "population": [
+    "animal",
+    "other"
+   ],
+   "species": "rat",
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Zhang H, Tianjin University of Science & Technology",
+   "note": "Mostly a production method; activity checked in a rat ulcer model."
+  },
+  {
+   "pmid": "42328738",
+   "population": [
+    "other",
+    "in_vitro"
+   ],
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Van Eenoo P, Ghent University",
+   "note": "Doping-control lab assay; BPC-157 is one of 54 analytes."
+  },
+  {
+   "pmid": "43065586",
+   "population": "other",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Apostolakos JM, Case Western Reserve University",
+   "note": "Content analysis of chatbot answers."
+  },
+  {
+   "pmid": "43006127",
+   "population": "other",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Trofa DP, Columbia University",
+   "note": "Analysis of Google questions and websites."
+  },
+  {
+   "pmid": "42876687",
+   "population": [
+    "human",
+    "review"
+   ],
+   "species": "human",
+   "n": 3,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "LaValle J, American Academy of Anti-Aging Medicine",
+   "note": "Narrative review with three uncontrolled clinical cases."
+  },
+  {
+   "pmid": "39865815",
+   "population": [
+    "other",
+    "review"
+   ],
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Sikirić P, University of Zagreb",
+   "note": "Withdrawal notice for a review."
+  },
+  {
+   "pmid": "39776466",
+   "population": "other",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Nair KV, University of Colorado",
+   "note": "Survey of websites selling compounded GLP-1; BPC-157 in 1 of 93."
+  },
+  {
+   "pmid": "41155565",
+   "population": [
+    "other",
+    "review"
+   ],
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Sikirić P, University of Zagreb",
+   "note": "Comment defending BPC-157."
+  },
+  {
+   "pmid": "41155566",
+   "population": [
+    "other",
+    "review"
+   ],
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Kleczkowska P / Kamysz W, Warsaw-Gdansk",
+   "note": "One-line reply to a comment."
+  },
+  {
+   "pmid": "42943255",
+   "population": "review",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Sikirić P, University of Zagreb"
+  },
+  {
+   "pmid": "42885452",
+   "population": "review",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Kazmi A, University of Nottingham"
+  },
+  {
+   "pmid": "42794771",
+   "population": "review",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Arslan M, Gazi University",
+   "note": "Single-author review by Demirtaş H, a co-author on the Arslan rat studies."
+  },
+  {
+   "pmid": "40756949",
+   "population": "review",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Apostolakos JM, Case Western Reserve University"
+  },
+  {
+   "pmid": "41754849",
+   "population": "review",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Sikirić P, University of Zagreb"
+  },
+  {
+   "pmid": "40005999",
+   "population": "review",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Kleczkowska P / Kamysz W, Warsaw-Gdansk"
+  },
+  {
+   "pmid": "39204186",
+   "population": "review",
+   "species": null,
+   "n": null,
+   "dose": null,
+   "dose_unit": null,
+   "route": null,
+   "lab": "Sikirić P, University of Zagreb",
+   "note": "Last author's affiliation is Sarajevo; Sikirić and Seiwerth are co-authors."
+  }
+ ]
+}

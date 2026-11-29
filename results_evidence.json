@@ -1,0 +1,37 @@
+{
+  "per_field": {
+    "population": 0.733,
+    "species": 0.767,
+    "n": 0.8,
+    "dose": 0.8,
+    "dose_unit": 0.8,
+    "route": 0.867
+  },
+  "agreed_acc": null,
+  "disagreed_acc": null,
+  "group_purity": 1.0,
+  "overall_acc": 0.794,
+  "null_baseline_acc": 0.561,
+  "per_family": {
+    "local": {
+      "population": 0.733,
+      "species": 0.767,
+      "n": 0.8,
+      "dose": 0.8,
+      "dose_unit": 0.8,
+      "route": 0.867
+    }
+  },
+  "n_agreed": 0,
+  "n_disagreed": 0,
+  "gold_papers": 30,
+  "gold_papers_in_graph": 30,
+  "gold_labs": 14,
+  "computed_groups": 15,
+  "graph": "data/topics/bpc-157.json",
+  "gold": "bpc157_gold.json",
+  "families": [
+    "local"
+  ],
+  "gold_verified_by": "subagent from abstracts, not yet spot-checked by a human"
+}
