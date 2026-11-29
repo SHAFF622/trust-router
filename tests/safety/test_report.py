@@ -19,7 +19,7 @@ def _text(name):
 def _router(faers=None, esearch=None, esummary=None):
     """A fake fetch that answers by URL and counts the calls.
 
-    faers is (sample, suspect, count) fixture names; None means openFDA answers 404 to all.
+    faers is (sample, count) fixture names; None means openFDA answers 404 to all.
     """
     calls = []
 
@@ -28,10 +28,10 @@ def _router(faers=None, esearch=None, esummary=None):
         if "api.fda.gov" in url:
             if faers is None:
                 return 404, _text("openfda_404.json")
-            sample, suspect, count = faers
+            sample, count = faers
             if "count=" in url:
                 return 200, _text(count)
-            return 200, _text(suspect if "drugcharacterization:1" in url else sample)
+            return 200, _text(sample)
         if "esearch" in url:
             return 200, esearch or json.dumps({"esearchresult": {"idlist": []}})
         if "esummary" in url:
@@ -42,7 +42,7 @@ def _router(faers=None, esearch=None, esummary=None):
     return fetch
 
 
-SEMA = ("openfda_semaglutide_or.json", "openfda_semaglutide_suspect.json", "openfda_semaglutide_count.json")
+SEMA = ("openfda_semaglutide_or.json", "openfda_semaglutide_count.json")
 
 
 def _fda_rows():
@@ -51,7 +51,7 @@ def _fda_rows():
 
 def test_openfda_404_means_zero_reports():
     out = record("BPC-517ZZ", fetch=_router(), list_rows=[])
-    assert out["faers"] == {"total": 0, "suspect_total": 0, "top_reactions": [], "reports": []}
+    assert out["faers"] == {"total": 0, "top_reactions": [], "reports": []}
     assert "FAERS adverse event reports" in out["summary"]["not_found"]
 
 
@@ -67,8 +67,7 @@ def test_openfda_reports_are_parsed():
 def test_several_names_are_one_query_so_one_report_is_counted_once():
     fetch = _router(faers=SEMA)
     out = record("semaglutide", ["Ozempic"], fetch=fetch, list_rows=[])
-    sample = [u for u in fetch.calls if "api.fda.gov" in u and "count=" not in u
-              and "drugcharacterization" not in u]
+    sample = [u for u in fetch.calls if "api.fda.gov" in u and "count=" not in u]
     assert len(sample) == 1 and '"semaglutide"+OR+"Ozempic"' in sample[0]
     # the total is whatever the server reports for the OR query, not a sum over names
     assert out["faers"]["total"] == 78930
@@ -81,12 +80,17 @@ def test_a_multiword_name_is_quoted_in_the_query():
     assert '"BPC-157"+OR+"PL+14736"' in fetch.calls[0]
 
 
-def test_suspect_total_is_only_reports_where_it_was_the_suspect_drug():
+def test_faers_asks_openfda_twice_and_has_no_suspect_total():
+    # openFDA does not tie array fields together, so a drugcharacterization:1 AND would match
+    # reports where ANY drug is the suspect. Only the OR query and the count query are made.
     fetch = _router(faers=SEMA)
     out = record("semaglutide", fetch=fetch, list_rows=[])
-    assert out["faers"]["suspect_total"] == 78619 < out["faers"]["total"]
-    assert any("AND+patient.drug.drugcharacterization:1" in u for u in fetch.calls)
-    assert "(78619 as the suspect drug)" in out["summary"]["reported"][0]
+    openfda = [u for u in fetch.calls if "api.fda.gov" in u]
+    assert len(openfda) == 2
+    assert sum("count=" in u for u in openfda) == 1
+    assert not any("drugcharacterization" in u for u in openfda)
+    assert "suspect_total" not in out["faers"]
+    assert "as the suspect drug" not in out["summary"]["reported"][0]
 
 
 def test_top_reactions_come_from_the_count_endpoint_not_the_sample():

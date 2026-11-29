@@ -98,19 +98,17 @@ def _faers(names: list[str], fetch: Fetch) -> dict:
     Adverse event reports that name the compound under any of its names.
 
     One query ORs every name, so openFDA counts a report once however many of the names
-    it carries. "suspect_total" narrows that to reports where the compound was the
-    suspect drug (drugcharacterization 1) rather than a co-medication. The top reactions
-    come from openFDA's count endpoint over every matching report; "reports" is only a
-    sample of up to FAERS_LIMIT for listing examples.
+    it carries. The top reactions come from openFDA's count endpoint over every matching
+    report; "reports" is only a sample of up to FAERS_LIMIT for listing examples.
     """
     drug = "+OR+".join(f'"{urllib.parse.quote_plus(n)}"' for n in names)
     search = f"patient.drug.medicinalproduct:({drug})"
     data = _openfda(search, fetch, {"limit": FAERS_LIMIT})
     if data is None:
-        return {"total": 0, "suspect_total": 0, "top_reactions": [], "reports": []}
+        return {"total": 0, "top_reactions": [], "reports": []}
     total = int(data.get("meta", {}).get("results", {}).get("total", 0))
-    suspect = _openfda(f"{search}+AND+patient.drug.drugcharacterization:1", fetch, {"limit": 1})
-    suspect_total = int(suspect.get("meta", {}).get("results", {}).get("total", 0)) if suspect else 0
+    # Do not add "+AND+patient.drug.drugcharacterization:1" to narrow to suspect-drug reports:
+    # openFDA does not tie array fields together, so it matches reports where ANY drug is suspect.
     counted = _openfda(search, fetch, {"count": "patient.reaction.reactionmeddrapt.exact"})
     top = [{"reaction": x["term"], "count": int(x["count"])} for x in (counted or {}).get("results", [])]
     reports = []
@@ -124,7 +122,7 @@ def _faers(names: list[str], fetch: Fetch) -> dict:
                               if x.get("reactionmeddrapt")],
                 "serious": r.get("serious") == "1",
             })
-    return {"total": total, "suspect_total": suspect_total, "top_reactions": top, "reports": reports}
+    return {"total": total, "top_reactions": top, "reports": reports}
 
 
 def _tokens(text: str) -> list[str]:
@@ -200,8 +198,7 @@ def record(compound: str, synonyms: Iterable[str] = (), fetch: Fetch | None = No
     not_found: list[str] = []
     if faers["total"]:
         top = [x["reaction"] for x in faers["top_reactions"][:5]]
-        line = (f'FAERS: {faers["total"]} adverse event reports name it '
-                f'({faers["suspect_total"]} as the suspect drug)')
+        line = f'FAERS: {faers["total"]} adverse event reports name it'
         reported.append(line + (f'; most often {", ".join(top)}' if top else ""))
     else:
         not_found.append("FAERS adverse event reports")
