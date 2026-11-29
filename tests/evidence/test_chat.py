@@ -418,3 +418,21 @@ def test_hosted_api_body_checks_and_status_codes(app_mod, monkeypatch):
     assert hit("POST", "/api/live/topic/bpc-157/chat", b"[]")[0] == 400
     assert hit("POST", "/api/live/topic/bpc-157/chat", b"x" * 70000)[0] == 413
     assert hit("POST", "/api/live/topic/bpc-157/chat", b'{"question": "interstitial"}')[0] == 200
+
+
+def test_rebuild_searches_again_and_keeps_the_safety_record_and_chat(app_mod, monkeypatch, tmp_path):
+    from evidence import graph
+    old = {**BPC, "safety": {"summary": {"reported": ["kept"]}}, "chat": [{"role": "user", "content": "hi"}]}
+    topics.save("bpc-157", old, tmp_path)
+    asked = {}
+
+    def build(compound, llm=None, on_step=None, fresh=False):
+        asked["fresh"] = fresh
+        return {**{k: v for k, v in BPC.items() if k not in ("safety", "chat")}, "tier": "SET_ASIDE"}
+
+    monkeypatch.setattr(graph, "build", build)
+    monkeypatch.setitem(app_mod.STATE, "topic", {"status": "running", "steps": []})
+    app_mod.build_topic("BPC-157", "bpc-157")
+    assert asked == {"fresh": True}
+    saved = topics.load("bpc-157", (tmp_path,))
+    assert saved["tier"] == "SET_ASIDE" and saved["safety"] == old["safety"] and saved["chat"] == old["chat"]

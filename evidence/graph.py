@@ -273,7 +273,7 @@ def _sample(read: int, found: int) -> str:
 
 
 def build(compound: str, synonyms=(), families=None, limit=200, llm=None, on_step=None,
-          search_limit=2000) -> dict:
+          search_limit=2000, fresh=False) -> dict:
     """
     {"compound", "papers", "groups", "votes", "tier", "trust", "stats"}.
 
@@ -281,6 +281,9 @@ def build(compound: str, synonyms=(), families=None, limit=200, llm=None, on_ste
     no model; only the first `limit` are read, and `papers`, `groups` and the
     tier cover those. Retracted papers are taken out and listed in
     stats.retracted.
+
+    `fresh` searches PubMed and Europe PMC again rather than reading the
+    search cache, so a rebuild finds papers published since.
 
     `on_step(key, label, state)` is told as each stage starts ("running") and
     ends ("done"), for the brain view. Keys: search, extract:<family>, group, tier.
@@ -292,12 +295,12 @@ def build(compound: str, synonyms=(), families=None, limit=200, llm=None, on_ste
     llm = llm or LLM()
 
     step("search", "Search PubMed and Europe PMC", "running")
-    found = sources.search(compound, synonyms, limit=max(limit, search_limit))
+    found = sources.search(compound, synonyms, limit=max(limit, search_limit), fresh=fresh)
     retracted = [p for p in found if _is_retracted(p)]
     every = [p for p in found if not _is_retracted(p)]
     papers = every[:limit]
     try:
-        hits = sources.count(compound, synonyms) if found else 0
+        hits = sources.count(compound, synonyms, fresh=fresh) if found else 0
     except Exception:  # noqa: BLE001 - the total is a nicety; the papers in hand are what count
         hits = len(found)
     step("search", f"Found {len(every)} papers", "done")

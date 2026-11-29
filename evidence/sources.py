@@ -58,9 +58,9 @@ def _paper(**kw) -> dict:
 
 # --- PubMed -----------------------------------------------------------------
 
-def _pubmed_ids(query: str, limit: int) -> list[str]:
+def _pubmed_ids(query: str, limit: int, fresh: bool = False) -> list[str]:
     body = cache.get(f"{EUTILS}/esearch.fcgi",
-                     {"db": "pubmed", "term": query, "retmode": "json", "retmax": limit, **NCBI_TOOL})
+                     {"db": "pubmed", "term": query, "retmode": "json", "retmax": limit, **NCBI_TOOL}, fresh)
     return json.loads(body).get("esearchresult", {}).get("idlist", [])
 
 
@@ -106,13 +106,13 @@ def parse_pubmed_xml(xml: bytes | str) -> list[dict]:
     return out
 
 
-def _pubmed(query: str, limit: int) -> list[dict]:
-    ids = _pubmed_ids(query, limit)
+def _pubmed(query: str, limit: int, fresh: bool = False) -> list[dict]:
+    ids = _pubmed_ids(query, limit, fresh)
     out = []
     for i in range(0, len(ids), FETCH_BATCH):
         batch = ids[i:i + FETCH_BATCH]
         body = cache.get(f"{EUTILS}/efetch.fcgi",
-                         {"db": "pubmed", "id": ",".join(batch), "retmode": "xml", **NCBI_TOOL})
+                         {"db": "pubmed", "id": ",".join(batch), "retmode": "xml", **NCBI_TOOL}, fresh)
         out.extend(parse_pubmed_xml(body))
     return out
 
@@ -148,14 +148,14 @@ def paper_from_epmc(r: dict) -> dict:
     )
 
 
-def _epmc(query: str, limit: int) -> list[dict]:
+def _epmc(query: str, limit: int, fresh: bool = False) -> list[dict]:
     # Journal articles and preprints only; Europe PMC also indexes patents and theses.
     q = f"({query}) AND (SRC:MED OR SRC:PMC OR SRC:PPR)"
     out, cursor, size = [], "*", min(1000, limit)
     while len(out) < limit:
         body = cache.get(f"{EUROPE_PMC}/search",
                          {"query": q, "format": "json", "resultType": "core",
-                          "pageSize": size, "cursorMark": cursor})
+                          "pageSize": size, "cursorMark": cursor}, fresh)
         data = json.loads(body)
         results = data.get("resultList", {}).get("result", [])
         out.extend(paper_from_epmc(r) for r in results)
@@ -196,17 +196,21 @@ def merge(*lists: list[dict]) -> list[dict]:
     return out
 
 
-def search(compound: str, synonyms: list[str] = (), limit: int = 500) -> list[dict]:
-    """Every paper naming the compound or a synonym, newest first by PubMed's order, at most `limit`."""
+def search(compound: str, synonyms: list[str] = (), limit: int = 500, fresh: bool = False) -> list[dict]:
+    """
+    Every paper naming the compound or a synonym, newest first by PubMed's
+    order, at most `limit`. `fresh` searches again instead of reading the
+    cache (and refreshes it), so papers published since show up.
+    """
     query = _query(compound, synonyms)
-    return merge(_pubmed(query, limit), _epmc(query, limit))[:limit]
+    return merge(_pubmed(query, limit, fresh), _epmc(query, limit, fresh))[:limit]
 
 
-def count(compound: str, synonyms: list[str] = ()) -> int:
+def count(compound: str, synonyms: list[str] = (), fresh: bool = False) -> int:
     """How many PubMed papers name the compound, without fetching any of them."""
     body = cache.get(f"{EUTILS}/esearch.fcgi",
                      {"db": "pubmed", "term": _query(compound, synonyms), "retmode": "json",
-                      "retmax": 0, **NCBI_TOOL})
+                      "retmax": 0, **NCBI_TOOL}, fresh)
     return int(json.loads(body).get("esearchresult", {}).get("count") or 0)
 
 

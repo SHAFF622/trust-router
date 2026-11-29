@@ -21,8 +21,8 @@ def animal_reading(prompt):
 
 
 def use_papers(monkeypatch, papers, hits=None):
-    monkeypatch.setattr(graph.sources, "search", lambda c, s, limit: copy.deepcopy(papers)[:limit])
-    monkeypatch.setattr(graph.sources, "count", lambda c, s: len(papers) if hits is None else hits)
+    monkeypatch.setattr(graph.sources, "search", lambda c, s, limit, fresh=False: copy.deepcopy(papers)[:limit])
+    monkeypatch.setattr(graph.sources, "count", lambda c, s, fresh=False: len(papers) if hits is None else hits)
 
 
 def test_zagreb_only_is_one_group_and_not_trusted(monkeypatch):

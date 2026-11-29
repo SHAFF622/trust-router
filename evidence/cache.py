@@ -3,7 +3,8 @@ Every HTTP response the evidence graph needs, kept on disk.
 
 Searching 500 papers twice should not mean asking NCBI twice. Each response
 is saved under vendor/data_cache/evidence/, named by a hash of the URL and its
-parameters, and a second request for the same thing is read from disk.
+parameters, and a second request for the same thing is read from disk, unless
+the caller asks for a fresh answer (a rebuild searching again).
 
 NCBI allows about three requests a second without a key, so calls to the same
 host are spaced out. Busy or failing servers (429, 5xx) get three tries.
@@ -61,11 +62,14 @@ def _wait_turn(host: str) -> None:
         time.sleep(start - now)
 
 
-def get(url: str, params: dict | None = None) -> bytes:
-    """The response body for this URL and parameters, from disk if it was fetched before."""
+def get(url: str, params: dict | None = None, fresh: bool = False) -> bytes:
+    """
+    The response body for this URL and parameters, from disk if it was fetched
+    before. `fresh` asks the server again and replaces what is on disk.
+    """
     params = dict(params or {})
     path = DIR / f"{key(url, params)}.bin"
-    if path.exists():
+    if path.exists() and not fresh:
         return path.read_bytes()
     _wait_turn(urlparse(url).netloc)
     body = TRANSPORT(url, params)

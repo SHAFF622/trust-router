@@ -625,19 +625,24 @@ def show_topic(slug: str, topic: dict) -> None:
 
 
 def build_topic(compound: str, slug: str) -> None:
-    """Search, read, group and tier a compound (minutes), then save it. Progress goes to STATE["topic"]."""
+    """
+    Search again, read, group and tier a compound (minutes), then save it.
+    Progress goes to STATE["topic"]. The search skips the cache, so a rebuild
+    finds papers published since; the saved safety record and chat are kept.
+    """
     from evidence import graph   # only needed for a build
     try:
         llm, t0 = LLM(cap=2.0), time.time()
-        g = graph.build(compound, llm=llm, on_step=topic_step)
+        g = graph.build(compound, llm=llm, on_step=topic_step, fresh=True)
         g["built"] = {"seconds": round(time.time() - t0, 1), "model_calls": llm.calls,
                       "models": {f: (f"{LOCAL_MODEL} at {LOCAL_URL}" if f == "local" else llm.model(f))
                                  for f in g["families"]},
                       "spend": round(llm.spend, 4), "at": time.strftime("%Y-%m-%d %H:%M")}
         with topics.LOCK:
             old = topics.load(slug) or {}
-            if old.get("chat"):
-                g["chat"] = old["chat"]   # the questions asked before stay with the compound
+            for kept in ("safety", "chat"):   # fetched or asked before; a rebuild does not redo them
+                if old.get(kept):
+                    g[kept] = old[kept]
             topics.save(slug, g)
         with LOCK:
             STATE["topic"].update(status="done", summary=topic_summary(g))

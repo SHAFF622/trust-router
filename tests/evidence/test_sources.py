@@ -113,3 +113,26 @@ def test_full_text_joins_sections(monkeypatch):
     assert sources.full_text("PMC1") == "Methods: Rats got 10 µg/kg."
     monkeypatch.setattr(sources.LIT, "full_text", lambda pmcid: [])
     assert sources.full_text("PMC1") == ""
+
+
+def test_fresh_search_asks_again_and_refreshes_the_cache(offline):
+    sources.search("BPC-157", SYN, limit=50)
+    sources.count("BPC-157", SYN)
+    n = len(offline)
+    sources.search("BPC-157", SYN, limit=50)
+    sources.count("BPC-157", SYN)
+    assert len(offline) == n  # from disk
+    sources.search("BPC-157", SYN, limit=50, fresh=True)
+    sources.count("BPC-157", SYN, fresh=True)
+    assert len(offline) == 2 * n  # every search call went out again
+    sources.search("BPC-157", SYN, limit=50)
+    assert len(offline) == 2 * n  # and what came back is what the cache now holds
+
+
+def test_fresh_get_overwrites_the_saved_answer(offline, tmp_path, monkeypatch):
+    replies = iter([b"old", b"new"])
+    monkeypatch.setattr(cache, "TRANSPORT", lambda url, params: next(replies))
+    assert cache.get("https://x.test/a", {"q": 1}) == b"old"
+    assert cache.get("https://x.test/a", {"q": 1}) == b"old"
+    assert cache.get("https://x.test/a", {"q": 1}, fresh=True) == b"new"
+    assert cache.get("https://x.test/a", {"q": 1}) == b"new"
