@@ -1,31 +1,46 @@
 {
   "per_field": {
-    "population": 0.733,
-    "species": 0.767,
-    "n": 0.8,
-    "dose": 0.8,
-    "dose_unit": 0.8,
-    "route": 0.867
+    "population": 0.793,
+    "species": 0.828,
+    "n": 0.793,
+    "dose": 0.897,
+    "dose_unit": 0.897,
+    "route": 0.897
   },
   "agreed_acc": null,
   "disagreed_acc": null,
   "group_purity": 1.0,
-  "overall_acc": 0.794,
-  "null_baseline_acc": 0.561,
+  "overall_acc": 0.851,
+  "null_baseline_acc": 0.557,
+  "model_read": {
+    "papers": 20,
+    "per_field": {
+      "population": 0.7,
+      "species": 0.75,
+      "n": 0.7,
+      "dose": 0.85,
+      "dose_unit": 0.85,
+      "route": 0.85
+    },
+    "overall_acc": 0.783,
+    "null_baseline_acc": 0.433
+  },
+  "group_inverse_purity": 0.966,
+  "group_pairwise_f1": 0.99,
   "per_family": {
     "local": {
-      "population": 0.733,
-      "species": 0.767,
-      "n": 0.8,
-      "dose": 0.8,
-      "dose_unit": 0.8,
-      "route": 0.867
+      "population": 0.793,
+      "species": 0.828,
+      "n": 0.793,
+      "dose": 0.897,
+      "dose_unit": 0.897,
+      "route": 0.897
     }
   },
   "n_agreed": 0,
   "n_disagreed": 0,
   "gold_papers": 30,
-  "gold_papers_in_graph": 30,
+  "gold_papers_in_graph": 29,
   "gold_labs": 14,
   "computed_groups": 15,
   "graph": "data/topics/bpc-157.json",

@@ -69,7 +69,7 @@
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "AI tools cannot substitute for clinical counseling on unregulated peptides"
+     "outcome": "AI tools provide inconsistent information on unregulated peptides for musculoskeletal recovery"
     },
     "by_family": {
      "local": {
@@ -80,11 +80,9 @@
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "AI tools cannot substitute for clinical counseling on unregulated peptides",
+      "outcome": "AI tools provide inconsistent information on unregulated peptides for musculoskeletal recovery",
       "_quotes": {
-       "population": "patients increasingly consult artificial intelligence (AI) tools",
-       "study_type": "a cross-sectional content analysis study",
-       "outcome": "AI tools cannot substitute for clinical counseling on unregulated peptides"
+       "outcome": "accuracy, completeness, and readability of AI-generated information"
       }
      }
     },
@@ -108,7 +106,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 4
+   "group": 13
   },
   {
    "pmid": "43056390",
@@ -180,7 +178,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 18
+   "group": 15
   },
   {
    "pmid": "43042351",
@@ -245,7 +243,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 19
+   "group": 16
   },
   {
    "pmid": "43011877",
@@ -341,7 +339,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 5
+   "group": 4
   },
   {
    "pmid": "43006127",
@@ -401,27 +399,28 @@
    "extract": {
     "fields": {
      "population": null,
-     "species": "human",
+     "species": null,
      "study_type": "review",
-     "n": null,
+     "n": 300,
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "the most common online patient questions pertain to the structure, function, and risks associated with peptide therapy"
+     "outcome": "most common online patient questions pertain to structure, function, and risks associated with peptide therapy"
     },
     "by_family": {
      "local": {
       "population": null,
-      "species": "human",
+      "species": null,
       "study_type": "review",
-      "n": null,
+      "n": 300,
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "the most common online patient questions pertain to the structure, function, and risks associated with peptide therapy",
+      "outcome": "most common online patient questions pertain to structure, function, and risks associated with peptide therapy",
       "_quotes": {
-       "study_type": "To identify the common patient questions",
-       "outcome": "the most common online patient questions pertain to the structure, function, and risks associated with peptide therapy"
+       "study_type": "Three orthopaedic peptide searches were entered",
+       "n": "300 total",
+       "outcome": "structure, function, and risks associated with peptide therapy"
       }
      }
     },
@@ -445,7 +444,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 6
+   "group": 17
   },
   {
    "pmid": "42943255",
@@ -660,29 +659,30 @@
    ],
    "extract": {
     "fields": {
-     "population": "human",
-     "species": null,
-     "study_type": "observational",
+     "population": "animal",
+     "species": "rat",
+     "study_type": "animal_study",
      "n": 1,
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "limited to one small retrospective uncontrolled case series"
+     "outcome": "preclinical evidence for BPC-157 in tendon, ligament, muscle, inflammatory joint disease, and bone"
     },
     "by_family": {
      "local": {
-      "population": "human",
-      "species": null,
-      "study_type": "observational",
+      "population": "animal",
+      "species": "rat",
+      "study_type": "animal_study",
       "n": 1,
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "limited to one small retrospective uncontrolled case series",
+      "outcome": "preclinical evidence for BPC-157 in tendon, ligament, muscle, inflammatory joint disease, and bone",
       "_quotes": {
-       "study_type": "One small retrospective uncontrolled case series",
+       "population": "predominantly small-animal studies",
+       "species": "rat",
        "n": "1",
-       "outcome": "limited to one small retrospective uncontrolled case series"
+       "outcome": "involving tendon, ligament, muscle, inflammatory joint disease, and bone"
       }
      }
     },
@@ -699,14 +699,14 @@
    },
    "votes": [
     {
-     "name": "Studied in people",
-     "vote": 1,
-     "detail": "The abstract reports human subjects."
+     "name": "Animal or cell study",
+     "vote": 0,
+     "detail": "Results in animals or cells often do not carry over to people."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.625,
-   "group": 7
+   "trust": 0.5,
+   "group": 5
   },
   {
    "pmid": "42885452",
@@ -784,7 +784,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 20
+   "group": 18
   },
   {
    "pmid": "42876687",
@@ -841,10 +841,10 @@
      "population": "human",
      "species": "human",
      "study_type": "case_report",
-     "n": null,
+     "n": 3,
      "dose": null,
      "dose_unit": null,
-     "route": null,
+     "route": "local_injection",
      "outcome": "neurosensory recovery"
     },
     "by_family": {
@@ -852,12 +852,13 @@
       "population": "human",
       "species": "human",
       "study_type": "case_report",
-      "n": null,
+      "n": 3,
       "dose": null,
       "dose_unit": null,
-      "route": null,
+      "route": "local_injection",
       "outcome": "neurosensory recovery",
       "_quotes": {
+       "population": "This narrative review analyzes the biological rationale for regenerative peptides as potential adjuncts in peripheral nerve repair and presents three hypothesis-generating clinical cases managed using a multimodal approach.",
        "outcome": "neurosensory recovery"
       }
      }
@@ -878,16 +879,11 @@
      "name": "Studied in people",
      "vote": 1,
      "detail": "The abstract reports human subjects."
-    },
-    {
-     "name": "Sample size not stated",
-     "vote": -1,
-     "detail": "The abstract gives no number of subjects."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.5,
-   "group": 5
+   "trust": 0.625,
+   "group": 4
   },
   {
    "pmid": "42794771",
@@ -1031,7 +1027,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 21
+   "group": 19
   },
   {
    "pmid": "42752426",
@@ -1103,7 +1099,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 22
+   "group": 20
   },
   {
    "pmid": "42667535",
@@ -1163,7 +1159,7 @@
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "Gastroprotective and therapeutic activity against ethanol-induced acute gastric ulcer"
+     "outcome": "Both proteins showed gastroprotective and therapeutic activity"
     },
     "by_family": {
      "local": {
@@ -1174,10 +1170,10 @@
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "Gastroprotective and therapeutic activity against ethanol-induced acute gastric ulcer",
+      "outcome": "Both proteins showed gastroprotective and therapeutic activity",
       "_quotes": {
-       "population": "rat",
-       "outcome": "Both proteins showed gastroprotective and therapeutic activity, with ulcer inhibition rates ranging from 75.3% to 82.9% protective regime and 80.4% to 84.6% therapeutic regime"
+       "population": "in a rat model",
+       "outcome": "both proteins showed gastroprotective and therapeutic activity, with ulcer inhibition rates ranging from 75.3% to 82.9% protective regime and 80.4% to 84.6% therapeutic regime. Histological analysis showed that the treatment reduced mucosal inflammation and stimulated glandular repair. ELISA showed significant downregulation of proinflammatory cytokines TNF-α, IL-1β, and IL-6 in gastric tissue."
       }
      }
     },
@@ -1206,7 +1202,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 8
+   "group": 6
   },
   {
    "pmid": "42635865",
@@ -1290,7 +1286,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 23
+   "group": 21
   },
   {
    "pmid": "42578445",
@@ -1349,30 +1345,26 @@
    ],
    "extract": {
     "fields": {
-     "population": "animal",
-     "species": "rat",
+     "population": null,
+     "species": "most commonly rats",
      "study_type": "animal_study",
      "n": null,
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "Each compound demonstrated unique mechanisms with promising but variable effects on tendon, muscle, bone, and ligament healing"
+     "outcome": "each compound demonstrated unique mechanisms with promising but variable effects on tendon, muscle, bone, and ligament healing"
     },
     "by_family": {
      "local": {
-      "population": "animal",
-      "species": "rat",
+      "population": null,
+      "species": "most commonly rats",
       "study_type": "animal_study",
       "n": null,
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "Each compound demonstrated unique mechanisms with promising but variable effects on tendon, muscle, bone, and ligament healing",
-      "_quotes": {
-       "population": "animal models",
-       "species": "most commonly rats",
-       "outcome": "Each compound demonstrated unique mechanisms with promising but variable effects on tendon, muscle, bone, and ligament healing"
-      }
+      "outcome": "each compound demonstrated unique mechanisms with promising but variable effects on tendon, muscle, bone, and ligament healing",
+      "_quotes": {}
      }
     },
     "agree": {
@@ -1388,19 +1380,14 @@
    },
    "votes": [
     {
-     "name": "Animal or cell study",
-     "vote": 0,
-     "detail": "Results in animals or cells often do not carry over to people."
-    },
-    {
-     "name": "Sample size not stated",
+     "name": "No original data",
      "vote": -1,
-     "detail": "The abstract gives no number of subjects."
+     "detail": "A review, commentary, or a paper the readers could not place."
     }
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 9
+   "group": 22
   },
   {
    "pmid": "42555375",
@@ -1459,29 +1446,27 @@
    ],
    "extract": {
     "fields": {
-     "population": null,
+     "population": "in_vitro",
      "species": null,
      "study_type": "in_vitro",
      "n": null,
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "The composite hydrogel exhibited a balanced water vapor transmission rate, injectability, self-healing capability, and adhesiveness. It demonstrated excellent encapsulation of BPC-157 and potent antibacterial efficacy, with a hemolysis rate of less than 5%."
+     "outcome": "fabricated and characterized CH/BPC composite hydrogel with desirable physicochemical and antibacterial characteristics"
     },
     "by_family": {
      "local": {
-      "population": null,
+      "population": "in_vitro",
       "species": null,
       "study_type": "in_vitro",
       "n": null,
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "The composite hydrogel exhibited a balanced water vapor transmission rate, injectability, self-healing capability, and adhesiveness. It demonstrated excellent encapsulation of BPC-157 and potent antibacterial efficacy, with a hemolysis rate of less than 5%.",
+      "outcome": "fabricated and characterized CH/BPC composite hydrogel with desirable physicochemical and antibacterial characteristics",
       "_quotes": {
-       "population": "In this study",
-       "study_type": "The formulation exhibited a porous structure, analyzed through scanning electron microscopy (SEM) and transmission electron microscopy (TEM)",
-       "outcome": "The composite hydrogel exhibited a balanced water vapor transmission rate (2,270 ± 35 g/m2 /day), along with remarkable properties of injectability, self-healing capability, and adhesiveness. Furthermore, the hydrogel demonstrated excellent encapsulation (98.9 ± 0.8%) of BPC-157, with release profile of 81.2 ± 2.9% within 24 h. In addition, the CH/BPC hydrogel demonstrated potent antibacterial efficacy, achieving up to 45.9% (Escherichia coli) and 65.0% (Staphylococcus aureus) inhibition. The fabricated hydrogel also showed a hemolysis rate of less than 5%, indicating acceptable hemocompatibility."
+       "population": "In this study, CH/BPC composite hydrogel was fabricated and characterized"
       }
      }
     },
@@ -1498,14 +1483,19 @@
    },
    "votes": [
     {
-     "name": "No original data",
+     "name": "Animal or cell study",
+     "vote": 0,
+     "detail": "Results in animals or cells often do not carry over to people."
+    },
+    {
+     "name": "Sample size not stated",
      "vote": -1,
-     "detail": "A review, commentary, or a paper the readers could not place."
+     "detail": "The abstract gives no number of subjects."
     }
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 10
+   "group": 7
   },
   {
    "pmid": "42542926",
@@ -1590,14 +1580,13 @@
       "route": "intraperitoneal",
       "outcome": "Improved histopathological parameters and extracellular matrix organization during early Achilles tendon repair",
       "_quotes": {
-       "population": "rats",
+       "population": "Thirty-two male Sprague-Dawley rats",
        "species": "rats",
-       "study_type": "This study",
-       "n": "Thirty-two",
+       "n": "eight rats in each group",
        "dose": "10 µg/kg/day",
        "dose_unit": "µg/kg/day",
-       "route": "intraperitoneally",
-       "outcome": "improved tendon architecture, collagen alignment, and reduced degenerative changes"
+       "route": "administered intraperitoneally",
+       "outcome": "Biomechanical testing revealed higher maximum load to failure values in the BPC-157 and TB-500 groups"
       }
      }
     },
@@ -1621,7 +1610,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.5,
-   "group": 11
+   "group": 8
   },
   {
    "pmid": "42533460",
@@ -1795,7 +1784,7 @@
      "dose": 10.0,
      "dose_unit": "µg/kg",
      "route": "intraperitoneal",
-     "outcome": "BPC 157 counteracted gentamicin-induced nephrotoxicity in rats"
+     "outcome": "BPC 157 counteracts gentamicin-induced nephrotoxicity in rats"
     },
     "by_family": {
      "local": {
@@ -1806,15 +1795,10 @@
       "dose": 10.0,
       "dose_unit": "µg/kg",
       "route": "intraperitoneal",
-      "outcome": "BPC 157 counteracted gentamicin-induced nephrotoxicity in rats",
+      "outcome": "BPC 157 counteracts gentamicin-induced nephrotoxicity in rats",
       "_quotes": {
-       "population": "In rats",
-       "species": "rats",
-       "n": "daily through 8 days",
-       "dose": "100 mg/kg",
-       "dose_unit": "mg/kg",
-       "route": "ip/daily",
-       "outcome": "L-arginine (a further increase of urea and creatinine serum values, polyuria, oliguria)"
+       "population": "in rats",
+       "dose_unit": "in drinking water or daily intraperitoneally"
       }
      }
     },
@@ -1922,7 +1906,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 24
+   "group": 23
   },
   {
    "pmid": "42356491",
@@ -2074,30 +2058,26 @@
      "population": "animal",
      "species": "rat",
      "study_type": "animal_study",
-     "n": 1,
+     "n": null,
      "dose": 10.0,
-     "dose_unit": "µg",
-     "route": "intraperitoneal",
-     "outcome": "BPC 157 therapy counteracted lesions, attenuated/eliminated arrhythmias, and reversed Virchow's triad circumstances in rats after unilateral adrenalectomy"
+     "dose_unit": "µg/kg",
+     "route": "intragastric",
+     "outcome": "Unilateral adrenalectomy in rats leads to integrated gross and morphological changes, vascular alterations, and oxidative stress parameters."
     },
     "by_family": {
      "local": {
       "population": "animal",
       "species": "rat",
       "study_type": "animal_study",
-      "n": 1,
+      "n": null,
       "dose": 10.0,
-      "dose_unit": "µg",
-      "route": "intraperitoneal",
-      "outcome": "BPC 157 therapy counteracted lesions, attenuated/eliminated arrhythmias, and reversed Virchow's triad circumstances in rats after unilateral adrenalectomy",
+      "dose_unit": "µg/kg",
+      "route": "intragastric",
+      "outcome": "Unilateral adrenalectomy in rats leads to integrated gross and morphological changes, vascular alterations, and oxidative stress parameters.",
       "_quotes": {
-       "population": "This rat study",
-       "species": "in rats",
-       "study_type": "reveals a new point",
-       "n": "1",
-       "dose": "10 µg",
-       "dose_unit": "µg",
-       "route": "(/kg ig)"
+       "population": "In rats",
+       "species": "rats",
+       "dose": "10 µg, 10 ng"
       }
      }
     },
@@ -2117,10 +2097,15 @@
      "name": "Animal or cell study",
      "vote": 0,
      "detail": "Results in animals or cells often do not carry over to people."
+    },
+    {
+     "name": "Sample size not stated",
+     "vote": -1,
+     "detail": "The abstract gives no number of subjects."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.5,
+   "trust": 0.375,
    "group": 1
   },
   {
@@ -2169,7 +2154,7 @@
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "development of a rapid and harmonized analytical workflow for detecting doping agents in blood matrices"
+     "outcome": "Analytical workflow developed for detecting 54 prohibited compounds in dried and liquid blood matrices"
     },
     "by_family": {
      "local": {
@@ -2180,10 +2165,10 @@
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "development of a rapid and harmonized analytical workflow for detecting doping agents in blood matrices",
+      "outcome": "Analytical workflow developed for detecting 54 prohibited compounds in dried and liquid blood matrices",
       "_quotes": {
        "population": "dried blood spots, serum, and plasma",
-       "study_type": "Sample preparation is based on a single microextraction step"
+       "study_type": "analytical workflow"
       }
      }
     },
@@ -2207,7 +2192,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 12
+   "group": 24
   },
   {
    "pmid": "42278509",
@@ -2272,9 +2257,9 @@
    ],
    "extract": {
     "fields": {
-     "population": "animal",
-     "species": "rat",
-     "study_type": "animal_study",
+     "population": "in_vitro",
+     "species": "human",
+     "study_type": "in_vitro",
      "n": null,
      "dose": null,
      "dose_unit": null,
@@ -2283,20 +2268,15 @@
     },
     "by_family": {
      "local": {
-      "population": "animal",
-      "species": "rat",
-      "study_type": "animal_study",
+      "population": "in_vitro",
+      "species": "human",
+      "study_type": "in_vitro",
       "n": null,
       "dose": null,
       "dose_unit": null,
       "route": null,
       "outcome": "BPC-157 and its hybrid analogs act as reversible competitive AChE inhibitors",
-      "_quotes": {
-       "population": "This study",
-       "species": "The gastric pentadecapeptide BPC-157",
-       "study_type": "The inhibitory potential of the",
-       "outcome": "demonstrated the highest inhibitory potency"
-      }
+      "_quotes": {}
      }
     },
     "agree": {
@@ -2435,30 +2415,29 @@
      "population": "animal",
      "species": "rat",
      "study_type": "animal_study",
-     "n": 6,
+     "n": 24,
      "dose": 20.0,
      "dose_unit": "µg/kg",
      "route": "intraperitoneal",
-     "outcome": "BPC 157 reduces oxidative stress, modulates apoptosis, reduces inflammation, and supports angiogenic activity in rats with lower limb I/R injury"
+     "outcome": "BPC 157 ameliorates ischemia-reperfusion injury"
     },
     "by_family": {
      "local": {
       "population": "animal",
       "species": "rat",
       "study_type": "animal_study",
-      "n": 6,
+      "n": 24,
       "dose": 20.0,
       "dose_unit": "µg/kg",
       "route": "intraperitoneal",
-      "outcome": "BPC 157 reduces oxidative stress, modulates apoptosis, reduces inflammation, and supports angiogenic activity in rats with lower limb I/R injury",
+      "outcome": "BPC 157 ameliorates ischemia-reperfusion injury",
       "_quotes": {
        "population": "rats",
-       "species": "rat",
+       "species": "Rat",
        "study_type": "This study",
        "dose": "20 µg/kg",
        "dose_unit": "µg/kg",
-       "route": "intraperitoneal",
-       "outcome": "exert protective effects against skeletal muscle I/R injury"
+       "route": "intraperitoneal"
       }
      }
     },
@@ -2835,30 +2814,33 @@
    ],
    "extract": {
     "fields": {
-     "population": "human",
+     "population": null,
      "species": "human",
-     "study_type": "controlled_trial",
+     "study_type": "in_vitro",
      "n": 12,
-     "dose": null,
-     "dose_unit": null,
-     "route": null,
-     "outcome": "BPC 157 induces concentration-dependent vasorelaxation in human arterial tissue"
+     "dose": 0.01,
+     "dose_unit": "mg/mL",
+     "route": "local_injection",
+     "outcome": "BPC 157 induces concentration-dependent vasorelaxation in human arterial tissue via endothelium-dependent NO pathway"
     },
     "by_family": {
      "local": {
-      "population": "human",
+      "population": null,
       "species": "human",
-      "study_type": "controlled_trial",
+      "study_type": "in_vitro",
       "n": 12,
-      "dose": null,
-      "dose_unit": null,
-      "route": null,
-      "outcome": "BPC 157 induces concentration-dependent vasorelaxation in human arterial tissue",
+      "dose": 0.01,
+      "dose_unit": "mg/mL",
+      "route": "local_injection",
+      "outcome": "BPC 157 induces concentration-dependent vasorelaxation in human arterial tissue via endothelium-dependent NO pathway",
       "_quotes": {
-       "population": "Residual IMA segments obtained from elective coronary artery bypass graft surgeries (n = 12)",
-       "study_type": "This study investigated",
+       "population": "residual IMA segments obtained from elective coronary artery bypass graft surgeries",
+       "study_type": "Residual IMA segments",
        "n": "n = 12",
-       "outcome": "BPC 157 induces concentration-dependent vasorelaxation in human arterial tissue"
+       "dose": "BPC 157 (0.01-1 mg/mL)",
+       "dose_unit": "mg/mL",
+       "route": "the rings were challenged by phenylephrine (PheE; 3 × 10-6 M) to induce contraction",
+       "outcome": "BPC 157 produced a concentration-dependent reduction in PheE-induced contraction"
       }
      }
     },
@@ -2875,14 +2857,14 @@
    },
    "votes": [
     {
-     "name": "Studied in people",
-     "vote": 1,
-     "detail": "The abstract reports human subjects."
+     "name": "No original data",
+     "vote": -1,
+     "detail": "A review, commentary, or a paper the readers could not place."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.625,
-   "group": 13
+   "trust": 0.375,
+   "group": 29
   },
   {
    "pmid": "42021992",
@@ -2960,7 +2942,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 29
+   "group": 30
   },
   {
    "pmid": "41966639",
@@ -3032,7 +3014,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 30
+   "group": 31
   },
   {
    "pmid": "41901308",
@@ -3356,7 +3338,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 31
+   "group": 32
   },
   {
    "pmid": "41832718",
@@ -3508,24 +3490,25 @@
      "population": "animal",
      "species": "rat",
      "study_type": "animal_study",
-     "n": null,
-     "dose": null,
-     "dose_unit": null,
-     "route": "other",
-     "outcome": "BPC 157 mitigates electrolyte disturbances including hyperkalemia, hypokalemia, hypermagnesemia, and hyperlithiemia in rats"
+     "n": 30,
+     "dose": 100.0,
+     "dose_unit": "µg/kg",
+     "route": "intraperitoneal",
+     "outcome": "BPC 157 mitigated symptoms of electrolyte imbalances in rats"
     },
     "by_family": {
      "local": {
       "population": "animal",
       "species": "rat",
       "study_type": "animal_study",
-      "n": null,
-      "dose": null,
-      "dose_unit": null,
-      "route": "other",
-      "outcome": "BPC 157 mitigates electrolyte disturbances including hyperkalemia, hypokalemia, hypermagnesemia, and hyperlithiemia in rats",
+      "n": 30,
+      "dose": 100.0,
+      "dose_unit": "µg/kg",
+      "route": "intraperitoneal",
+      "outcome": "BPC 157 mitigated symptoms of electrolyte imbalances in rats",
       "_quotes": {
-       "population": "This review explores the therapeutic potential of the stable gastric pentadecapeptide BPC 157 in addressing electrolyte imbalances, specifically hyperkalemia, hypokalemia, hypermagnesemia, and hyperlithiemia."
+       "route": "intraperitoneal",
+       "outcome": "demonstrated a comprehensive counteractive effect"
       }
      }
     },
@@ -3545,15 +3528,10 @@
      "name": "Animal or cell study",
      "vote": 0,
      "detail": "Results in animals or cells often do not carry over to people."
-    },
-    {
-     "name": "Sample size not stated",
-     "vote": -1,
-     "detail": "The abstract gives no number of subjects."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.375,
+   "trust": 0.5,
    "group": 1
   },
   {
@@ -4090,25 +4068,28 @@
      "population": "animal",
      "species": "rat",
      "study_type": "animal_study",
-     "n": null,
-     "dose": null,
-     "dose_unit": null,
+     "n": 48,
+     "dose": 10.0,
+     "dose_unit": "ng/kg",
      "route": "intragastric",
-     "outcome": "BPC 157 rapidly remodels aortic wall toward a more structurally stable and functionally favorable state after unilateral adrenalectomy"
+     "outcome": "BPC 157 produced a clear separation of aortic spectra from control samples"
     },
     "by_family": {
      "local": {
       "population": "animal",
       "species": "rat",
       "study_type": "animal_study",
-      "n": null,
-      "dose": null,
-      "dose_unit": null,
+      "n": 48,
+      "dose": 10.0,
+      "dose_unit": "ng/kg",
       "route": "intragastric",
-      "outcome": "BPC 157 rapidly remodels aortic wall toward a more structurally stable and functionally favorable state after unilateral adrenalectomy",
+      "outcome": "BPC 157 produced a clear separation of aortic spectra from control samples",
       "_quotes": {
        "population": "To extend these findings and highlight the BPC 157 vascular background in the special circumstances of the course following unilateral adrenalectomy",
-       "route": "BPC 157 (10 ng/kg intragatrically immediately after unilateral adrenalectomy)"
+       "study_type": "Abdominal aortas were collected",
+       "n": "at 15 min, 5 h, and 24 h after unilateral adrenalectomy",
+       "dose": "BPC 157 (10 ng/kg intragatrically immediately after unilateral adrenalectomy)",
+       "outcome": "produced a clear, reproducible separation of aortic spectra from control samples at all time points"
       }
      }
     },
@@ -4128,15 +4109,10 @@
      "name": "Animal or cell study",
      "vote": 0,
      "detail": "Results in animals or cells often do not carry over to people."
-    },
-    {
-     "name": "Sample size not stated",
-     "vote": -1,
-     "detail": "The abstract gives no number of subjects."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.375,
+   "trust": 0.5,
    "group": 1
   },
   {
@@ -4295,27 +4271,25 @@
      "population": "animal",
      "species": "rat",
      "study_type": "animal_study",
-     "n": 50,
+     "n": null,
      "dose": 10.0,
      "dose_unit": "µg",
-     "route": "other",
-     "outcome": "BPC 157 therapy rapidly resolved tracheocutaneous fistula in rats"
+     "route": "intraperitoneal",
+     "outcome": "BPC 157 therapy resulted in rapid recovery of tracheocutaneous fistulas in rats"
     },
     "by_family": {
      "local": {
       "population": "animal",
       "species": "rat",
       "study_type": "animal_study",
-      "n": 50,
+      "n": null,
       "dose": 10.0,
       "dose_unit": "µg",
-      "route": "other",
-      "outcome": "BPC 157 therapy rapidly resolved tracheocutaneous fistula in rats",
+      "route": "intraperitoneal",
+      "outcome": "BPC 157 therapy resulted in rapid recovery of tracheocutaneous fistulas in rats",
       "_quotes": {
        "population": "rats",
-       "study_type": "7-day rat tracheocutaneous fistula study",
        "dose": "10 µg",
-       "dose_unit": "µg",
        "route": "intraperitoneally"
       }
      }
@@ -4336,10 +4310,15 @@
      "name": "Animal or cell study",
      "vote": 0,
      "detail": "Results in animals or cells often do not carry over to people."
+    },
+    {
+     "name": "Sample size not stated",
+     "vote": -1,
+     "detail": "The abstract gives no number of subjects."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.5,
+   "trust": 0.375,
    "group": 1
   },
   {
@@ -4418,7 +4397,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 32
+   "group": 33
   },
   {
    "pmid": "41476424",
@@ -4526,7 +4505,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 33
+   "group": 34
   },
   {
    "pmid": "41471311",
@@ -5030,7 +5009,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 34
+   "group": 35
   },
   {
    "pmid": "40759852",
@@ -5053,29 +5032,26 @@
    ],
    "extract": {
     "fields": {
-     "population": "review",
-     "species": null,
-     "study_type": "review",
-     "n": null,
-     "dose": null,
-     "dose_unit": null,
-     "route": null,
-     "outcome": "BPC-157 acts as a cytoprotectant and is believed to protect the gastro-intestinal tract (GIT)"
+     "population": "animal",
+     "species": "rat",
+     "study_type": "animal_study",
+     "n": 24,
+     "dose": 200.0,
+     "dose_unit": "µg/kg",
+     "route": "intraperitoneal",
+     "outcome": "BPC-157 protected the gastrointestinal tract from damage"
     },
     "by_family": {
      "local": {
-      "population": "review",
-      "species": null,
-      "study_type": "review",
-      "n": null,
-      "dose": null,
-      "dose_unit": null,
-      "route": null,
-      "outcome": "BPC-157 acts as a cytoprotectant and is believed to protect the gastro-intestinal tract (GIT)",
-      "_quotes": {
-       "population": "This article discusses the lengthy review",
-       "study_type": "This article discusses the lengthy review"
-      }
+      "population": "animal",
+      "species": "rat",
+      "study_type": "animal_study",
+      "n": 24,
+      "dose": 200.0,
+      "dose_unit": "µg/kg",
+      "route": "intraperitoneal",
+      "outcome": "BPC-157 protected the gastrointestinal tract from damage",
+      "_quotes": {}
      }
     },
     "agree": {
@@ -5091,14 +5067,14 @@
    },
    "votes": [
     {
-     "name": "No original data",
-     "vote": -1,
-     "detail": "A review, commentary, or a paper the readers could not place."
+     "name": "Animal or cell study",
+     "vote": 0,
+     "detail": "Results in animals or cells often do not carry over to people."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.375,
-   "group": 35
+   "trust": 0.5,
+   "group": 9
   },
   {
    "pmid": "40756949",
@@ -5200,7 +5176,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 4
+   "group": 13
   },
   {
    "pmid": "40573323",
@@ -5566,7 +5542,7 @@
      "dose": 10.0,
      "dose_unit": "mg",
      "route": "intravenous",
-     "outcome": "Intravenous infusion of up to 20 mg of BPC-157 in 2 healthy adults showed no adverse effects and was well-tolerated"
+     "outcome": "no adverse effects"
     },
     "by_family": {
      "local": {
@@ -5577,14 +5553,13 @@
       "dose": 10.0,
       "dose_unit": "mg",
       "route": "intravenous",
-      "outcome": "Intravenous infusion of up to 20 mg of BPC-157 in 2 healthy adults showed no adverse effects and was well-tolerated",
+      "outcome": "no adverse effects",
       "_quotes": {
-       "population": "participants",
-       "n": "2",
+       "study_type": "pilot study",
        "dose": "10 mg",
        "dose_unit": "mg",
        "route": "intravenous",
-       "outcome": "showed no adverse effects and was well-tolerated"
+       "outcome": "no adverse effects"
       }
      }
     },
@@ -5608,7 +5583,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.625,
-   "group": 14
+   "group": 10
   },
   {
    "pmid": "40005999",
@@ -5752,7 +5727,7 @@
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "BPC-157 exerts a significant protective effect against distant organ damage in the liver, kidneys, and lungs following lower extremity ischemia-reperfusion injury in rats."
+     "outcome": "BPC-157 exerts a significant protective effect against distant organ damage in the liver, kidneys, and lungs"
     },
     "by_family": {
      "local": {
@@ -5763,13 +5738,12 @@
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "BPC-157 exerts a significant protective effect against distant organ damage in the liver, kidneys, and lungs following lower extremity ischemia-reperfusion injury in rats.",
+      "outcome": "BPC-157 exerts a significant protective effect against distant organ damage in the liver, kidneys, and lungs",
       "_quotes": {
-       "population": "24 male Wistar albino rats",
+       "population": "A total of 24 male Wistar albino rats",
        "species": "Wistar albino rats",
-       "study_type": "rat model",
-       "n": "24",
-       "outcome": "BPC-157 exerts a significant protective effect against distant organ damage"
+       "study_type": "This study",
+       "outcome": "demonstrate that BPC-157 exerts a significant protective effect"
       }
      }
     },
@@ -5858,204 +5832,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 17
-  },
-  {
-   "pmid": "39865815",
-   "doi": "10.2174/011570159X349612241205065330",
-   "pmcid": null,
-   "title": "Withdrawn: Stable Gastric Pentadecapeptide BPC 157 as a Therapy of Severe Electrolyte Disturbances in Rats",
-   "year": 2025,
-   "journal": "Curr Neuropharmacol",
-   "abstract": "UNLABELLED: The article has been withdrawn at the author's request from the website of the journal Current Neuropharmacology. Bentham Science apologizes to the readers of the journal for any inconvenience this may have caused. The Bentham Editorial Policy on Article Withdrawal can be found at https://benthamscience.com/editorial-policies-main.php BENTHAM SCIENCE DISCLAIMER: It is a condition of publication that manuscripts submitted to this journal have not been published and will not be simultaneously submitted or published elsewhere. Furthermore, any data, illustration, structure or table that has been published elsewhere must be reported, and copyright permission for reproduction must be obtained. Plagiarism is strictly forbidden, and by submitting the article for publication the authors agree that the publishers have the legal right to take appropriate action against the authors, if plagiarism or fabricated information is discovered. By submitting a manuscript, the authors agree that the copyright of their article is transferred to the publishers if and when the article is accepted for publication.",
-   "pub_types": [
-    "Journal Article",
-    "Retracted Publication"
-   ],
-   "authors": [
-    {
-     "name": "Marija Medvidovic Grubisic",
-     "last": "Grubisic",
-     "initials": "MM",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Sanja Strbe",
-     "last": "Strbe",
-     "initials": "S",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Ivan Barisic",
-     "last": "Barisic",
-     "initials": "I",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Dijana Balenovic",
-     "last": "Balenovic",
-     "initials": "D",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Vasilije Stambolija",
-     "last": "Stambolija",
-     "initials": "V",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia.; Department of Anesthesiology, Resuscitation and Intensive Care, University Hospital Centre Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Marin Lozic",
-     "last": "Lozic",
-     "initials": "M",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia.; Department of Anesthesiology, Resuscitation and Intensive Care, University Hospital Centre Zagreb, Zagreb, Croatia.; Department of Pediatric and Preventive Dentistry, School of Dental Medicine, University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Sanja Barsic Ostojic",
-     "last": "Ostojic",
-     "initials": "SB",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia.; Department of Diagnostic and Interventional Radiology, Sestre Milosrdnice University Hospital Center, Zagreb, Croatia."
-    },
-    {
-     "name": "Ivana Oreskovic",
-     "last": "Oreskovic",
-     "initials": "I",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Helena Zizek",
-     "last": "Zizek",
-     "initials": "H",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia.; Department of Diagnostic and Interventional Radiology, Sestre Milosrdnice University Hospital Center, Zagreb, Croatia."
-    },
-    {
-     "name": "Klara Brcic",
-     "last": "Brcic",
-     "initials": "K",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Luka Coric",
-     "last": "Coric",
-     "initials": "L",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Mario Staresinic",
-     "last": "Staresinic",
-     "initials": "M",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia.; Department of Surgery, School of Medicine, University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Vladimir Blagaic",
-     "last": "Blagaic",
-     "initials": "V",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Lidija Beketic Oreskovic",
-     "last": "Oreskovic",
-     "initials": "LB",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Zeljka Belosic Halle",
-     "last": "Halle",
-     "initials": "ZB",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Danijel Matek",
-     "last": "Matek",
-     "initials": "D",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Dragan Soldo",
-     "last": "Soldo",
-     "initials": "D",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Boris Grizelj",
-     "last": "Grizelj",
-     "initials": "B",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Alenka Boban Blagaic",
-     "last": "Blagaic",
-     "initials": "AB",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Anita Skrtic",
-     "last": "Skrtic",
-     "initials": "A",
-     "affiliation": "Department of Pathology, School of Medicine, University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Predrag Sikiric",
-     "last": "Sikiric",
-     "initials": "P",
-     "affiliation": "Department of Pathology, School of Medicine, University of Zagreb, Zagreb, Croatia."
-    },
-    {
-     "name": "Sven Seiwerth",
-     "last": "Seiwerth",
-     "initials": "S",
-     "affiliation": "Department of Pharmacology, School of Medicine University of Zagreb, Zagreb, Croatia."
-    }
-   ],
-   "extract": {
-    "fields": {
-     "population": "animal",
-     "species": "rat",
-     "study_type": "animal_study",
-     "n": null,
-     "dose": null,
-     "dose_unit": null,
-     "route": null,
-     "outcome": "BPC 157 therapy of electrolyte disturbances"
-    },
-    "by_family": {
-     "local": {
-      "population": "animal",
-      "species": "rat",
-      "study_type": "animal_study",
-      "n": null,
-      "dose": null,
-      "dose_unit": null,
-      "route": null,
-      "outcome": "BPC 157 therapy of electrolyte disturbances",
-      "_quotes": {}
-     }
-    },
-    "agree": {
-     "population": null,
-     "species": null,
-     "study_type": null,
-     "n": null,
-     "dose": null,
-     "dose_unit": null,
-     "route": null,
-     "outcome": null
-    }
-   },
-   "votes": [
-    {
-     "name": "Animal or cell study",
-     "vote": 0,
-     "detail": "Results in animals or cells often do not carry over to people."
-    },
-    {
-     "name": "Sample size not stated",
-     "vote": -1,
-     "detail": "The abstract gives no number of subjects."
-    }
-   ],
-   "tier": "CHECK",
-   "trust": 0.375,
-   "group": 1
+   "group": 14
   },
   {
    "pmid": "39861766",
@@ -6195,26 +5972,27 @@
      "population": "animal",
      "species": "rat",
      "study_type": "animal_study",
-     "n": null,
+     "n": 1,
      "dose": 10.0,
-     "dose_unit": "µg",
-     "route": "other",
-     "outcome": "BPC 157 therapy recovered quadriceps muscle-to-bone detachment"
+     "dose_unit": "µg/kg",
+     "route": "oral",
+     "outcome": "BPC 157 therapy restored quadriceps muscle-to-bone reattachment in rats after muscle detachment"
     },
     "by_family": {
      "local": {
       "population": "animal",
       "species": "rat",
       "study_type": "animal_study",
-      "n": null,
+      "n": 1,
       "dose": 10.0,
-      "dose_unit": "µg",
-      "route": "other",
-      "outcome": "BPC 157 therapy recovered quadriceps muscle-to-bone detachment",
+      "dose_unit": "µg/kg",
+      "route": "oral",
+      "outcome": "BPC 157 therapy restored quadriceps muscle-to-bone reattachment in rats after muscle detachment",
       "_quotes": {
        "population": "This is a novel rat study",
-       "dose": "BPC 157/kg/day 10 µg, 10 ng",
-       "route": "per-oral"
+       "study_type": "using native peptide therapy",
+       "route": "per-oral",
+       "outcome": "revealed that BPC 157 therapy recovering effects for all time points were consistent"
       }
      }
     },
@@ -6234,15 +6012,10 @@
      "name": "Animal or cell study",
      "vote": 0,
      "detail": "Results in animals or cells often do not carry over to people."
-    },
-    {
-     "name": "Sample size not stated",
-     "vote": -1,
-     "detail": "The abstract gives no number of subjects."
     }
    ],
    "tier": "CHECK",
-   "trust": 0.375,
+   "trust": 0.5,
    "group": 1
   },
   {
@@ -6293,26 +6066,27 @@
      "population": "human",
      "species": "human",
      "study_type": "observational",
-     "n": 188,
+     "n": null,
      "dose": null,
      "dose_unit": null,
      "route": null,
-     "outcome": "unapproved glucagon-like peptide-1 products being compounded and advertised"
+     "outcome": "identified several instances of unapproved glucagon-like peptide-1 products being compounded and advertised"
     },
     "by_family": {
      "local": {
       "population": "human",
       "species": "human",
       "study_type": "observational",
-      "n": 188,
+      "n": null,
       "dose": null,
       "dose_unit": null,
       "route": null,
-      "outcome": "unapproved glucagon-like peptide-1 products being compounded and advertised",
+      "outcome": "identified several instances of unapproved glucagon-like peptide-1 products being compounded and advertised",
       "_quotes": {
-       "study_type": "cross-sectional study of websites",
+       "population": "Direct-to-consumer providers of compounded glucagon-like peptide-1 products for weight loss",
+       "study_type": "A cross-sectional study of websites",
        "n": "188 physical locations throughout Colorado",
-       "outcome": "several instances of unapproved glucagon-like peptide-1 products being compounded and advertised"
+       "outcome": "unapproved glucagon-like peptide-1 products being compounded and advertised"
       }
      }
     },
@@ -6334,14 +6108,14 @@
      "detail": "The abstract reports human subjects."
     },
     {
-     "name": "Large sample",
-     "vote": 1,
-     "detail": "188 people."
+     "name": "Sample size not stated",
+     "vote": -1,
+     "detail": "The abstract gives no number of subjects."
     }
    ],
-   "tier": "ACT_ON",
-   "trust": 0.75,
-   "group": 15
+   "tier": "CHECK",
+   "trust": 0.5,
+   "group": 11
   },
   {
    "pmid": "39325560",
@@ -6383,7 +6157,7 @@
      "dose": 10.0,
      "dose_unit": "mg",
      "route": "local_injection",
-     "outcome": "12/12 patients reported complete or partial resolution of symptoms after one treatment"
+     "outcome": "complete resolution of symptoms in 10 of 12 patients, with most symptoms resolved in the remaining 2"
     },
     "by_family": {
      "local": {
@@ -6394,13 +6168,14 @@
       "dose": 10.0,
       "dose_unit": "mg",
       "route": "local_injection",
-      "outcome": "12/12 patients reported complete or partial resolution of symptoms after one treatment",
+      "outcome": "complete resolution of symptoms in 10 of 12 patients, with most symptoms resolved in the remaining 2",
       "_quotes": {
        "population": "12 women",
        "n": "12",
        "dose": "10 mg",
        "dose_unit": "mg",
-       "outcome": "Complete resolution of symptoms after one treatment was reported in 10 of 12 patients, who rated their success at 100%. The remaining 2 of 12 patients rated their success at 80%, with most symptoms resolved but about 20% of their symptoms lingering."
+       "route": "injections of the peptide BPC-157 (total of 10 mg) around the area of inflammation of the bladder",
+       "outcome": "Complete resolution of symptoms after one treatment was reported in 10 of 12 patients, who rated their success at 100%. The remaining 2 of 12 patients rated their success at 80%"
       }
      }
     },
@@ -6424,7 +6199,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.625,
-   "group": 16
+   "group": 12
   },
   {
    "pmid": "39265666",
@@ -6496,7 +6271,7 @@
    ],
    "tier": "CHECK",
    "trust": 0.375,
-   "group": 17
+   "group": 14
   },
   {
    "pmid": "39204186",
@@ -7247,6 +7022,220 @@
    "tier": "CHECK",
    "trust": 0.375,
    "group": 1
+  },
+  {
+   "pmid": "38004420",
+   "doi": "10.3390/ph16111554",
+   "pmcid": "PMC10675657",
+   "title": "Stable Gastric Pentadecapeptide BPC 157 Therapy: Effect on Reperfusion Following Maintained Intra-Abdominal Hypertension (Grade III and IV) in Rats",
+   "year": 2023,
+   "journal": "Pharmaceuticals (Basel)",
+   "abstract": "Given in reperfusion, the use of stable gastric pentadecapeptide BPC 157 is an effective therapy in rats. It strongly counteracted, as a whole, decompression/reperfusion-induced occlusion/occlusion-like syndrome following the worst circumstances of acute abdominal compartment and intra-abdominal hypertension, grade III and grade IV, as well as compression/ischemia-occlusion/occlusion-like syndrome. Before decompression (calvariectomy, laparotomy), rats had long-lasting severe intra-abdominal hypertension, grade III (25 mmHg/60 min) (i) and grade IV (30 mmHg/30 min; 40 mmHg/30 min) (ii/iii), and severe occlusion/occlusion-like syndrome. Further worsening was caused by reperfusion for 60 min (i) or 30 min (ii/iii). Severe vascular and multiorgan failure (brain, heart, liver, kidney, and gastrointestinal lesions), widespread thrombosis (peripherally and centrally) severe arrhythmias, intracranial (superior sagittal sinus) hypertension, portal and caval hypertension, and aortal hypotension were aggravated. Contrarily, BPC 157 therapy (10 µg/kg, 10 ng/kg sc) given at 3 min reperfusion times eliminated/attenuated venous hypertension (intracranial (superior sagittal sinus), portal, and caval) and aortal hypotension and counteracted the increases in organ lesions and malondialdehyde values (blood ˃ heart, lungs, liver, kidney ˃ brain, gastrointestinal tract). Vascular recovery promptly occurred (i.e., congested inferior caval and superior mesenteric veins reversed to the normal vessel presentation, the collapsed azygos vein reversed to a fully functioning state, the inferior caval vein-superior caval vein shunt was recovered, and direct blood delivery returned). BPC 157 therapy almost annihilated thrombosis and hemorrhage (i.e., intracerebral hemorrhage) as proof of the counteracted general stasis and Virchow triad circumstances and reorganized blood flow. In conclusion, decompression/reperfusion-induced occlusion/occlusion-like syndrome counteracted by BPC 157 therapy in rats is likely for translation in patients. It is noteworthy that by rapidly counteracting the reperfusion course, it also reverses previous ischemia-course lesions, thus inducing complete recovery.",
+   "pub_types": [
+    "Journal Article"
+   ],
+   "authors": [
+    {
+     "name": "Marijan Tepes",
+     "last": "Tepes",
+     "initials": "M",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia.; Department of Clinical Medicine, Faculty of Dental Medicine and Health Osijek, 31000 Osijek, Croatia.; PhD Program Translational Research in Biomedicine-TRIBE, School of Medicine, University of Split, 21000 Split, Croatia."
+    },
+    {
+     "name": "Ivan Krezic",
+     "last": "Krezic",
+     "initials": "I",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Hrvoje Vranes",
+     "last": "Vranes",
+     "initials": "H",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Ivan Maria Smoday",
+     "last": "Smoday",
+     "initials": "IM",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Luka Kalogjera",
+     "last": "Kalogjera",
+     "initials": "L",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Helena Zizek",
+     "last": "Zizek",
+     "initials": "H",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Vlasta Vukovic",
+     "last": "Vukovic",
+     "initials": "V",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Katarina Oroz",
+     "last": "Oroz",
+     "initials": "K",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Katarina Kasnik Kovac",
+     "last": "Kovac",
+     "initials": "KK",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Zrinko Madzar",
+     "last": "Madzar",
+     "initials": "Z",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Mislav Rakic",
+     "last": "Rakic",
+     "initials": "M",
+     "affiliation": "Department of Abdominal Surgery, Clinical Hospital Dubrava, 10040 Zagreb, Croatia."
+    },
+    {
+     "name": "Blazenka Miskic",
+     "last": "Miskic",
+     "initials": "B",
+     "affiliation": "Department of Clinical Medicine, Faculty of Dental Medicine and Health Osijek, 31000 Osijek, Croatia."
+    },
+    {
+     "name": "Suncana Sikiric",
+     "last": "Sikiric",
+     "initials": "S",
+     "affiliation": "Department of Pathology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Ivan Barisic",
+     "last": "Barisic",
+     "initials": "I",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Sanja Strbe",
+     "last": "Strbe",
+     "initials": "S",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Marko Antunovic",
+     "last": "Antunovic",
+     "initials": "M",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Luka Novosel",
+     "last": "Novosel",
+     "initials": "L",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Ivana Kavelj",
+     "last": "Kavelj",
+     "initials": "I",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Josipa Vlainic",
+     "last": "Vlainic",
+     "initials": "J",
+     "affiliation": "Laboratory for Advanced Genomics, Division of Molecular Medicine, Institute Ruder Boskovic, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Ivan Dobric",
+     "last": "Dobric",
+     "initials": "I",
+     "affiliation": "Department of Surgery, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Mario Staresinic",
+     "last": "Staresinic",
+     "initials": "M",
+     "affiliation": "Department of Surgery, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Anita Skrtic",
+     "last": "Skrtic",
+     "initials": "A",
+     "affiliation": "Department of Pathology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Sven Seiwerth",
+     "last": "Seiwerth",
+     "initials": "S",
+     "affiliation": "Department of Pathology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Alenka Boban Blagaic",
+     "last": "Blagaic",
+     "initials": "AB",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    },
+    {
+     "name": "Predrag Sikiric",
+     "last": "Sikiric",
+     "initials": "P",
+     "affiliation": "Department of Pharmacology, School of Medicine, University of Zagreb, 10000 Zagreb, Croatia."
+    }
+   ],
+   "extract": {
+    "fields": {
+     "population": "animal",
+     "species": "rat",
+     "study_type": "animal_study",
+     "n": 60,
+     "dose": 10.0,
+     "dose_unit": "µg/kg",
+     "route": "subcutaneous",
+     "outcome": "BPC 157 therapy counteracted decompression/reperfusion-induced occlusion/occlusion-like syndrome and reversed previous ischemia-course lesions"
+    },
+    "by_family": {
+     "local": {
+      "population": "animal",
+      "species": "rat",
+      "study_type": "animal_study",
+      "n": 60,
+      "dose": 10.0,
+      "dose_unit": "µg/kg",
+      "route": "subcutaneous",
+      "outcome": "BPC 157 therapy counteracted decompression/reperfusion-induced occlusion/occlusion-like syndrome and reversed previous ischemia-course lesions",
+      "_quotes": {
+       "population": "rats",
+       "dose": "10 µg/kg, 10 ng/kg",
+       "dose_unit": "sc",
+       "route": "given at 3 min reperfusion times"
+      }
+     }
+    },
+    "agree": {
+     "population": null,
+     "species": null,
+     "study_type": null,
+     "n": null,
+     "dose": null,
+     "dose_unit": null,
+     "route": null,
+     "outcome": null
+    }
+   },
+   "votes": [
+    {
+     "name": "Animal or cell study",
+     "vote": 0,
+     "detail": "Results in animals or cells often do not carry over to people."
+    }
+   ],
+   "tier": "CHECK",
+   "trust": 0.5,
+   "group": 1
   }
  ],
  "groups": [
@@ -7267,12 +7256,12 @@
     "41155565",
     "40573323",
     "40573261",
-    "39865815",
     "39861766",
     "39204186",
     "38980576",
     "38675421",
-    "38139825"
+    "38139825",
+    "38004420"
    ],
    "institution": "University of Zagreb",
    "papers": 19,
@@ -7305,24 +7294,11 @@
    "institution": "Medical University of Gdansk",
    "papers": 3,
    "human": 0,
-   "animal": 1,
-   "primary": 1
-  },
-  {
-   "id": 4,
-   "label": "Apostolakos J lab, Case Western Reserve University",
-   "pmids": [
-    "43065586",
-    "40756949"
-   ],
-   "institution": "Case Western Reserve University",
-   "papers": 2,
-   "human": 0,
    "animal": 0,
    "primary": 1
   },
   {
-   "id": 5,
+   "id": 4,
    "label": "LaValle J lab, Lincoln Memorial University",
    "pmids": [
     "43011877",
@@ -7335,31 +7311,19 @@
    "primary": 1
   },
   {
-   "id": 6,
-   "label": "Trofa D lab, Department of Orthopaedic Surgery New York-Presbyterian…",
-   "pmids": [
-    "43006127"
-   ],
-   "institution": "Department of Orthopaedic Surgery New York-Presbyterian…",
-   "papers": 1,
-   "human": 0,
-   "animal": 0,
-   "primary": 1
-  },
-  {
-   "id": 7,
+   "id": 5,
    "label": "Kennedy J lab",
    "pmids": [
     "42937313"
    ],
    "institution": "",
    "papers": 1,
-   "human": 1,
-   "animal": 0,
+   "human": 0,
+   "animal": 1,
    "primary": 1
   },
   {
-   "id": 8,
+   "id": 6,
    "label": "Zhang H lab, Tianjin University of Science & Technology",
    "pmids": [
     "42667535"
@@ -7371,19 +7335,7 @@
    "primary": 1
   },
   {
-   "id": 9,
-   "label": "Kremen T lab",
-   "pmids": [
-    "42578445"
-   ],
-   "institution": "",
-   "papers": 1,
-   "human": 0,
-   "animal": 1,
-   "primary": 1
-  },
-  {
-   "id": 10,
+   "id": 7,
    "label": "Bajpai S lab, Banaras Hindu University",
    "pmids": [
     "42555375"
@@ -7395,7 +7347,7 @@
    "primary": 1
   },
   {
-   "id": 11,
+   "id": 8,
    "label": "Bayrak B lab",
    "pmids": [
     "42542926"
@@ -7407,31 +7359,19 @@
    "primary": 1
   },
   {
-   "id": 12,
-   "label": "Van Eenoo P lab, Ghent University",
+   "id": 9,
+   "label": "Whitehouse M lab, Griffith University",
    "pmids": [
-    "42328738"
+    "40759852"
    ],
-   "institution": "Ghent University",
+   "institution": "Griffith University",
    "papers": 1,
    "human": 0,
-   "animal": 0,
+   "animal": 1,
    "primary": 1
   },
   {
-   "id": 13,
-   "label": "Pehlivanoglu B lab, Hacettepe University",
-   "pmids": [
-    "42123221"
-   ],
-   "institution": "Hacettepe University",
-   "papers": 1,
-   "human": 1,
-   "animal": 0,
-   "primary": 1
-  },
-  {
-   "id": 14,
+   "id": 10,
    "label": "Burgess K lab",
    "pmids": [
     "40131143"
@@ -7443,7 +7383,7 @@
    "primary": 1
   },
   {
-   "id": 15,
+   "id": 11,
    "label": "Nair K lab, University of Colorado Anschutz Medical Campus",
    "pmids": [
     "39776466"
@@ -7455,7 +7395,7 @@
    "primary": 1
   },
   {
-   "id": 16,
+   "id": 12,
    "label": "Ayadi B lab",
    "pmids": [
     "39325560"
@@ -7467,7 +7407,20 @@
    "primary": 1
   },
   {
-   "id": 17,
+   "id": 13,
+   "label": "Apostolakos J lab, Case Western Reserve University",
+   "pmids": [
+    "43065586",
+    "40756949"
+   ],
+   "institution": "Case Western Reserve University",
+   "papers": 2,
+   "human": 0,
+   "animal": 0,
+   "primary": 0
+  },
+  {
+   "id": 14,
    "label": "Dekker T lab",
    "pmids": [
     "39909207",
@@ -7480,7 +7433,7 @@
    "primary": 0
   },
   {
-   "id": 18,
+   "id": 15,
    "label": "Davila J lab",
    "pmids": [
     "43056390"
@@ -7492,7 +7445,7 @@
    "primary": 0
   },
   {
-   "id": 19,
+   "id": 16,
    "label": "Harris S lab",
    "pmids": [
     "43042351"
@@ -7504,7 +7457,19 @@
    "primary": 0
   },
   {
-   "id": 20,
+   "id": 17,
+   "label": "Trofa D lab, Department of Orthopaedic Surgery New York-Presbyterian…",
+   "pmids": [
+    "43006127"
+   ],
+   "institution": "Department of Orthopaedic Surgery New York-Presbyterian…",
+   "papers": 1,
+   "human": 0,
+   "animal": 0,
+   "primary": 0
+  },
+  {
+   "id": 18,
    "label": "Kazmi A lab",
    "pmids": [
     "42885452"
@@ -7516,7 +7481,7 @@
    "primary": 0
   },
   {
-   "id": 21,
+   "id": 19,
    "label": "O'Keefe J lab, The University of Missouri-Kansas City",
    "pmids": [
     "42757290"
@@ -7528,7 +7493,7 @@
    "primary": 0
   },
   {
-   "id": 22,
+   "id": 20,
    "label": "Vu N lab, University of Oklahoma College of Pharmacy",
    "pmids": [
     "42752426"
@@ -7540,7 +7505,7 @@
    "primary": 0
   },
   {
-   "id": 23,
+   "id": 21,
    "label": "Fonseca A lab, Harvard University",
    "pmids": [
     "42635865"
@@ -7552,12 +7517,36 @@
    "primary": 0
   },
   {
-   "id": 24,
+   "id": 22,
+   "label": "Kremen T lab",
+   "pmids": [
+    "42578445"
+   ],
+   "institution": "",
+   "papers": 1,
+   "human": 0,
+   "animal": 0,
+   "primary": 0
+  },
+  {
+   "id": 23,
    "label": "Fredericson M lab, Stanford University",
    "pmids": [
     "42385164"
    ],
    "institution": "Stanford University",
+   "papers": 1,
+   "human": 0,
+   "animal": 0,
+   "primary": 0
+  },
+  {
+   "id": 24,
+   "label": "Van Eenoo P lab, Ghent University",
+   "pmids": [
+    "42328738"
+   ],
+   "institution": "Ghent University",
    "papers": 1,
    "human": 0,
    "animal": 0,
@@ -7613,6 +7602,18 @@
   },
   {
    "id": 29,
+   "label": "Pehlivanoglu B lab, Hacettepe University",
+   "pmids": [
+    "42123221"
+   ],
+   "institution": "Hacettepe University",
+   "papers": 1,
+   "human": 0,
+   "animal": 0,
+   "primary": 0
+  },
+  {
+   "id": 30,
    "label": "Bolgova O lab, Alfaisal University",
    "pmids": [
     "42021992"
@@ -7624,7 +7625,7 @@
    "primary": 0
   },
   {
-   "id": 30,
+   "id": 31,
    "label": "Awan T lab, Performance Medicine Institute",
    "pmids": [
     "41966639"
@@ -7636,7 +7637,7 @@
    "primary": 0
   },
   {
-   "id": 31,
+   "id": 32,
    "label": "Robinson C lab, The Johns Hopkins University School of Medicine",
    "pmids": [
     "41898733"
@@ -7648,7 +7649,7 @@
    "primary": 0
   },
   {
-   "id": 32,
+   "id": 33,
    "label": "Seeds W lab",
    "pmids": [
     "41490200"
@@ -7660,7 +7661,7 @@
    "primary": 0
   },
   {
-   "id": 33,
+   "id": 34,
    "label": "Weber A lab",
    "pmids": [
     "41476424"
@@ -7672,24 +7673,12 @@
    "primary": 0
   },
   {
-   "id": 34,
+   "id": 35,
    "label": "Cushman D lab, University of Utah",
    "pmids": [
     "40789979"
    ],
    "institution": "University of Utah",
-   "papers": 1,
-   "human": 0,
-   "animal": 0,
-   "primary": 0
-  },
-  {
-   "id": 35,
-   "label": "Whitehouse M lab, Griffith University",
-   "pmids": [
-    "40759852"
-   ],
-   "institution": "Griffith University",
    "papers": 1,
    "human": 0,
    "animal": 0,
@@ -7700,17 +7689,17 @@
   {
    "name": "Three or more independent groups",
    "vote": 1,
-   "detail": "16 separate labs published original data."
+   "detail": "12 separate labs published original data (people, animals or cells)."
   },
   {
-   "name": "Human trial found",
-   "vote": 1,
-   "detail": "3 paper(s) report a trial in people."
+   "name": "No human trial",
+   "vote": -1,
+   "detail": "No paper reports a controlled trial in people. 2 uncontrolled study(ies) in people are listed but do not count."
   },
   {
-   "name": "Over 100 people studied",
-   "vote": 1,
-   "detail": "215 people across all human studies."
+   "name": "Few people studied",
+   "vote": 0,
+   "detail": "12 people across trials and case reports."
   },
   {
    "name": "Reader agreement unavailable",
@@ -7718,26 +7707,87 @@
    "detail": "Only one model family available"
   }
  ],
- "tier": "ACT_ON",
- "trust": 0.875,
+ "tier": "CHECK",
+ "trust": 0.5,
  "stats": {
   "papers": 60,
-  "groups": 16,
-  "human_papers": 6,
+  "groups": 12,
+  "human_papers": 4,
   "animal_papers": 13,
-  "human_n": 215,
+  "human_n": 12,
   "agreement": null,
   "pubmed_hits": 242,
   "all_groups": 35,
-  "top_group_share": 0.304
+  "top_group_share": 0.368,
+  "found": 322,
+  "sample": "All 322 papers found were grouped; the first 60 in PubMed's order (newest first, then papers only Europe PMC has) were read by model.",
+  "hit_groups": {
+   "groups": 113,
+   "top": [
+    {
+     "label": "Sikiric P lab, University of Zagreb",
+     "papers": 177
+    },
+    {
+     "label": "Awan T lab, Performance Medicine Institute",
+     "papers": 5
+    },
+    {
+     "label": "Pang J lab, Chang Gung University",
+     "papers": 5
+    },
+    {
+     "label": "Robinson C lab, The Johns Hopkins University School of Medicine",
+     "papers": 5
+    },
+    {
+     "label": "Kleczkowska P lab, Medical University of Gdansk",
+     "papers": 4
+    }
+   ],
+   "top_group_share": 0.55
+  },
+  "read_groups": {
+   "groups": 35,
+   "top": [
+    {
+     "label": "Skrtic A lab, University of Zagreb",
+     "papers": 19
+    },
+    {
+     "label": "Arslan M lab, Gazi University",
+     "papers": 3
+    },
+    {
+     "label": "Kleczkowska P lab, Medical University of Gdansk",
+     "papers": 3
+    },
+    {
+     "label": "Apostolakos J lab, Case Western Reserve University",
+     "papers": 2
+    },
+    {
+     "label": "Dekker T lab",
+     "papers": 2
+    }
+   ],
+   "top_group_share": 0.317
+  },
+  "human_trials": 0,
+  "retracted": [
+   {
+    "id": "39865815",
+    "title": "Withdrawn: Stable Gastric Pentadecapeptide BPC 157 as a Therapy of Severe Electrolyte Disturbances in Rats"
+   }
+  ]
  },
  "built": {
-  "seconds": 147.4,
-  "model_calls": 24,
+  "seconds": 203.7,
+  "model_calls": 26,
   "models": {
-   "local": "granite3.1-dense:8b at http://127.0.0.1:11434/v1"
+   "local": "granite3.1-dense:8b at http://localhost:11434/v1"
   },
   "spend": 0.0,
-  "at": "2026-11-29 00:52"
+  "at": "2026-11-29 01:08"
  }
 }
