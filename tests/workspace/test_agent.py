@@ -260,3 +260,129 @@ def test_tool_menu_lists_every_tool_and_is_fixed():
     assert all(f"- {name}: " in m for name in T.TOOLS)
     with pytest.raises(dataclasses.FrozenInstanceError):
         T.TOOLS["claim"].hosted_ok = False
+
+
+# --- fix round 1 -----------------------------------------------------------------------
+
+def _plan_with(claim=None, answer_q=Q):
+    steps = [{"tool": "evidence", "args": {"compound": "BPC-157"}, "why": "Get the tiered papers."}]
+    if claim:
+        steps.append({"tool": "claim", "args": {"text": claim}, "why": "Check the claim."})
+    steps.append({"tool": "answer", "args": {"question": answer_q, "compound": "BPC-157"}, "why": "Answer."})
+    return {"tools": steps}
+
+
+def test_answer_always_answers_the_researchers_question(ws):   # I1
+    llm = _llm(plan=_plan_with(answer_q="Does BPC-157 work in rats?"))
+    turn = _run(store.new_session(Q), llm=llm)
+    assert turn["plan"]["tools"][-1]["args"]["question"] == Q
+    assert turn["steps"][-1]["input"]["question"] == Q
+    answer_prompts = [p for f, sy, p in llm.asked if sy == chat.SYSTEM]
+    assert Q in answer_prompts[0] and "in rats" not in answer_prompts[0]
+
+
+def test_claim_keeps_the_population_the_question_names(ws):   # I2
+    # A claim about rats for a question about people is never traced as the researcher's claim.
+    p = agent.plan(Q, _llm(plan=_plan_with("BPC-157 heals tendons in rats")), "openai")
+    assert p["source"] == "fallback" and "population" in p["reason"]
+    assert all("rats" not in s["args"].get("text", "") for s in p["tools"])
+    # A claim with no population takes the question's.
+    p = agent.plan(Q, _llm(plan=_plan_with("BPC-157 heals tendons")), "openai")
+    assert p["source"] == "model" and p["tools"][1]["args"]["text"] == "BPC-157 heals tendons in humans"
+    # Matching populations are left alone.
+    p = agent.plan(Q, _llm(plan=_plan_with("BPC-157 heals tendons in patients")), "openai")
+    assert p["source"] == "model" and p["tools"][1]["args"]["text"] == "BPC-157 heals tendons in patients"
+    rq = "Does BPC-157 heal tendons in rats?"
+    p = agent.plan(rq, _llm(plan=_plan_with("BPC-157 heals tendons in rats", rq)), "openai")
+    assert p["source"] == "model" and p["tools"][1]["args"]["text"] == "BPC-157 heals tendons in rats"
+    p = agent.plan(rq, _llm(plan=_plan_with("BPC-157 heals tendons in humans", rq)), "openai")
+    assert p["source"] == "fallback"
+
+
+def _stale_session():
+    """A session whose turn was left "running" by a process that died."""
+    s = store.new_session(Q)
+    turn = agent.begin_turn(s, Q)
+    turn["steps"][0]["state"] = "running"
+    turn["steps"].append(agent._new_step(1, 1, "evidence", "Find and tier the evidence", {"compound": "BPC-157"}))
+    store.save(s)
+    return s
+
+
+def test_a_turn_left_running_by_a_dead_process_is_failed(ws, monkeypatch):   # I3
+    s = _stale_session()
+    shown = agent.load_session(s["id"])
+    old = shown["turns"][0]
+    assert old["state"] == "failed"
+    assert [(x["state"], x["summary"]) for x in old["steps"]] == [
+        ("failed", "Failed: the app stopped mid-run"), ("skipped", "the app stopped mid-run")]
+    assert "the app stopped mid-run" in old["answer"]["text"]
+    assert shown["log"][-1]["event"] == "fail" and shown["log"][-1]["turn"] == 1
+    assert store.load(s["id"]) == shown and runlog.verify(shown["log"]) is None
+    assert agent.load_session("20990101-000000-abcdef") is None
+
+
+def test_start_turn_fails_a_stale_turn_before_appending(ws, monkeypatch):   # I3
+    s = _stale_session()
+    monkeypatch.setattr(agent, "LLM", lambda **kw: _llm())
+    monkeypatch.setattr(agent, "_families", lambda hosted: ("openai", None))
+    agent.start_turn(s["id"], "And what dose?", False)
+    for _ in range(200):
+        if not agent.running(s["id"]):
+            break
+        time.sleep(0.02)
+    saved = store.load(s["id"])
+    assert [t["state"] for t in saved["turns"]] == ["failed", "done"]
+    assert runlog.verify(saved["log"]) is None
+
+
+def test_run_turn_refuses_a_second_question_while_one_runs(ws):   # I4
+    import threading
+    gate, started = threading.Event(), threading.Event()
+
+    def slow_plan(family, prompt):
+        started.set()
+        gate.wait(5)
+        return GOOD_PLAN
+    s = store.new_session(Q)
+    worker = threading.Thread(target=agent.run_turn, args=(s, Q, FakeLLM(json_reply=slow_plan), False),
+                              kwargs={"family": "openai"})
+    worker.start()
+    try:
+        assert started.wait(5)
+        with pytest.raises(RuntimeError):
+            agent.run_turn(s, "again?", _llm(), False, family="openai")
+        assert len(s["turns"]) == 1
+    finally:
+        gate.set()
+        worker.join(5)
+    assert not agent.running(s["id"])
+    _run(s, "And now?")   # free again once the first finishes
+    assert len(s["turns"]) == 2
+
+
+def test_a_key_never_reaches_a_preview_the_answer_or_a_note(ws, monkeypatch):   # M7
+    key = "sk-live-abcdefghijklmnop"
+    monkeypatch.setenv("OPENAI_API_KEY", key)
+
+    def echoing(text, llm, family):
+        out = _trace(text, llm, family)
+        out["reason"] = f"the server said {key}"
+        return out
+    monkeypatch.setattr(T, "trace", echoing)
+
+    def reply(family, prompt, system):
+        if system == agent.NOTE_SYSTEM:
+            return f"Note quoting {key}."
+        return f"Only animal studies show tendon healing [PMID:{PMID}] {key}."
+    s = store.new_session(Q)
+    _run(s, llm=FakeLLM(reply=reply, json_reply=lambda f, p: GOOD_PLAN))
+    text = (store.DIR / f"{s['id']}.json").read_text()
+    assert key not in text and "abcdefghijklmnop" not in text
+
+
+def test_plan_needs_an_explicit_family(monkeypatch):   # M9
+    import inspect
+    assert inspect.signature(agent.plan).parameters["family"].default is inspect.Parameter.empty
+    with pytest.raises(TypeError):
+        agent.plan(Q, _llm())
