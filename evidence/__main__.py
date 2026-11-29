@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from evidence import graph
-from evidence.llm import LLM, available_families
+from evidence.llm import LLM, LOCAL_MODEL, LOCAL_URL, available_families
 
 
 def main() -> int:
@@ -43,6 +43,8 @@ def main() -> int:
 
     g = graph.build(args.compound, families=families, limit=args.limit, llm=llm, on_step=on_step)
     g["built"] = {"seconds": round(time.time() - t0, 1), "model_calls": llm.calls,
+                  "models": {f: (llm.claude_model if f == "claude" else f"{LOCAL_MODEL} at {LOCAL_URL}")
+                             for f in families},
                   "spend": round(llm.spend, 4), "at": time.strftime("%Y-%m-%d %H:%M")}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(g, indent=1, ensure_ascii=False))

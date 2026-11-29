@@ -30,8 +30,11 @@ PRICES = {"claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.10, 0.50),
           "claude-opus-5-5": (4, 20),
           "gpt-4.1": (2, 8), "gpt-4.1-mini": (0.40, 1.60), "gpt-4o": (2.50, 10)}
 
-LOCAL_URL = "http://127.0.0.1:8000/v1"
-LOCAL_MODEL = "qwen3.6-35b-a3b-4bit"
+# The oMLX server and model by default. Both can be pointed elsewhere (for
+# example Ollama on :11434 with a smaller model when the big one does not fit
+# in memory); whatever runs is recorded in the saved graph.
+LOCAL_URL = os.environ.get("EVIDENCE_LOCAL_URL", "http://127.0.0.1:8000/v1")
+LOCAL_MODEL = os.environ.get("EVIDENCE_LOCAL_MODEL", "qwen3.6-35b-a3b-4bit")
 CLAUDE_MODEL = "claude-sonnet-5-5"
 THINKING_HEADROOM = 6000
 

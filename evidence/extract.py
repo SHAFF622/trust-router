@@ -8,8 +8,10 @@ different family makes different mistakes, so a field both landed on is more
 likely to be right, and a field they disagree on is flagged rather than
 hidden. Plain code does the comparing; no model judges another.
 
-Reviews are recognised from PubMed's publication types and never sent to a
-model: a review has no population of its own to extract.
+Reviews, letters and comments are recognised from PubMed's publication
+types and never sent to a model: they have no population of their own to
+extract. Nor is a paper with no abstract, since a model handed only a title
+fills in the rest from imagination.
 """
 
 from __future__ import annotations
@@ -37,10 +39,17 @@ Publication types: {pub_types}
 Abstract: {abstract}
 
 Reply with one JSON object and nothing else, with exactly these keys:
-  "population": one of "human", "animal", "in_vitro", "review", "other"
+  "population": one of
+      "human"    people were the subjects: a trial, case report, cohort, or patients treated or followed
+      "animal"   live animals were given the compound
+      "in_vitro" cells, tissue samples (even human tissue), enzymes or materials tested in the lab
+      "review"   a review, systematic review, meta-analysis or narrative overview of other studies
+      "other"    anything else: commentary, letter, editorial, withdrawal notice, a lab assay method,
+                 or an analysis of websites, search results, social media or AI chatbot answers
   "species": the main species studied, singular and lowercase (e.g. "rat", "mouse", "human"), or null
   "study_type": one of {study_types}
-  "n": total number of subjects (people or animals) as an integer, or null if not stated
+  "n": number of people or animals studied, as an integer; never a count of websites, questions,
+       samples, papers or chatbot answers; null if not stated
   "dose": the main dose as a number (if several, the first one given), or null
   "dose_unit": its unit exactly as written (e.g. "µg/kg", "mg/kg", "ng/kg", "mg"), or null
   "route": one of {routes}, or null
@@ -58,8 +67,36 @@ def _skill_text() -> str:
         return ""
 
 
+# Publication types that carry no study of their own.
+NOT_RESEARCH = ("letter", "editorial", "comment", "news", "retraction of publication")
+# The population each study type implies. A reading that says "human" and
+# "in_vitro" at once contradicts itself, so its population is not trusted.
+STUDY_POPULATION = {"rct": "human", "controlled_trial": "human", "uncontrolled_trial": "human",
+                    "case_report": "human", "animal_study": "animal", "in_vitro": "in_vitro",
+                    "review": "review"}
+
+
 def is_review(paper: dict) -> bool:
     return any("review" in (t or "").lower() for t in paper.get("pub_types") or [])
+
+
+def is_not_research(paper: dict) -> bool:
+    return any((t or "").lower() in NOT_RESEARCH for t in paper.get("pub_types") or [])
+
+
+def from_metadata(paper: dict) -> dict | None:
+    """
+    A reading made without a model, when the metadata already settles it: a
+    review, a letter or comment, or a paper with no abstract (a model given
+    only a title invents the rest). None when the paper needs reading.
+    """
+    if is_review(paper):
+        return _empty(population="review", study_type="review")
+    if is_not_research(paper):
+        return _empty(population="other", study_type="other")
+    if not (paper.get("abstract") or "").strip():
+        return _empty()
+    return None
 
 
 def _norm_text(v) -> str:
@@ -96,6 +133,9 @@ def _clean(raw: dict, abstract: str) -> dict:
     out["study_type"] = st if st in STUDY_TYPES else ("other" if st else None)
     rt = _norm_text(out["route"]).replace(" ", "_") if out["route"] else None
     out["route"] = rt if rt in ROUTES else ("other" if rt else None)
+    implied = STUDY_POPULATION.get(out["study_type"])
+    if out["population"] and implied and implied != out["population"]:
+        out["population"] = None
     if out["species"]:
         out["species"] = _norm_text(out["species"])
     n = _num(out["n"])
@@ -122,8 +162,9 @@ def extract_one(llm, paper: dict, family: str) -> dict:
     One family's reading of one paper: field -> value or None, plus "_quotes".
     Never raises; a failed or malformed reply gives all None and `"_failed": True`.
     """
-    if is_review(paper):
-        return _empty(population="review", study_type="review")
+    known = from_metadata(paper)
+    if known is not None:
+        return known
     prompt = PROMPT.format(title=paper.get("title") or "", abstract=(paper.get("abstract") or "(no abstract)")[:6000],
                            pub_types=", ".join(paper.get("pub_types") or []) or "unknown",
                            study_types=", ".join(f'"{s}"' for s in STUDY_TYPES),
@@ -183,11 +224,11 @@ def extract(llm, paper: dict, families: list[str]) -> dict:
     good = [fam for fam in families if not by_family[fam].get("_failed")]
     if good:
         first = by_family[good[0]]
-    else:  # no reader answered (or none was available); a review is still known from its metadata
-        first = _empty(population="review", study_type="review") if is_review(paper) else _empty()
+    else:  # no reader answered (or none was available); the metadata may still say what it is
+        first = from_metadata(paper) or _empty()
     fields = {f: first.get(f) for f in FIELDS}
-    if len(families) < 2 or is_review(paper):
-        agree = {f: None for f in FIELDS}  # one reader, or read from the metadata and not by a model
+    if len(families) < 2 or from_metadata(paper) is not None:
+        agree = {f: None for f in FIELDS}  # one reader, or settled by the metadata and not by a model
     elif len(good) < len(families):
         agree = {f: False for f in FIELDS}  # a reader that gave no answer agrees with nothing
     else:

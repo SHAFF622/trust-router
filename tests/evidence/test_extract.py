@@ -106,5 +106,20 @@ def test_off_menu_values_are_cleaned_and_fake_quotes_dropped():
 
 
 def test_in_vitro_spelling_is_normalised():
-    out = X.extract_one(FakeLLM({"local": reading(population="in vitro")}), PAPER, "local")
+    out = X.extract_one(FakeLLM({"local": reading(population="in vitro", study_type="in_vitro")}), PAPER, "local")
     assert out["population"] == "in_vitro"
+
+
+def test_letters_and_missing_abstracts_skip_the_model():
+    llm = FakeLLM({"local": reading()})
+    letter = X.extract(llm, {**PAPER, "pub_types": ["Letter"]}, ["local", "claude"])
+    assert letter["fields"]["population"] == "other"
+    bare = X.extract(llm, {**PAPER, "abstract": ""}, ["local"])
+    assert all(v is None for v in bare["fields"].values())
+    assert llm.asked == []
+    assert all(v is None for v in letter["agree"].values())
+
+
+def test_self_contradicting_reading_loses_its_population():
+    out = X.extract_one(FakeLLM({"local": reading(population="human", study_type="in_vitro")}), PAPER, "local")
+    assert out["population"] is None and out["study_type"] == "in_vitro"

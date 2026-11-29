@@ -35,6 +35,10 @@ SYNONYMS = {
 
 PRIMARY = {"human", "animal", "in_vitro"}
 TRIAL_TYPES = {"rct", "controlled_trial", "uncontrolled_trial"}
+# Study types whose n counts people given or observed on the compound. A
+# survey of websites tagged "human" by a careless reader must not add 300
+# people to the total.
+HUMAN_SUBJECT_TYPES = TRIAL_TYPES | {"observational", "case_report"}
 TRIAL_PUB_TYPES = ("clinical trial", "randomized controlled trial", "controlled clinical trial")
 
 
@@ -76,8 +80,10 @@ def _is_human_trial(p: dict) -> bool:
 
 
 def _human_n(papers: list[dict]) -> int:
+    """People studied, over human papers whose study type means the n is people (trials, cohorts, case reports)."""
     return sum(p["extract"]["fields"].get("n") or 0 for p in papers
-               if p["extract"]["fields"].get("population") == "human")
+               if p["extract"]["fields"].get("population") == "human"
+               and p["extract"]["fields"].get("study_type") in HUMAN_SUBJECT_TYPES)
 
 
 def paper_votes(p: dict) -> list[dict]:

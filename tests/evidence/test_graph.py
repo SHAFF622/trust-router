@@ -123,3 +123,16 @@ def test_synonym_lookup():
     assert graph.synonyms_for("BPC 157")[0] == "BPC-157"
     assert graph.synonyms_for("semaglutide") == []
     assert graph.slug("BPC-157") == "bpc-157"
+
+
+def test_human_n_counts_only_studies_of_people(monkeypatch):
+    # A reader that tags a survey of 300 Google results as "human" must not add 300 people.
+    survey = {"pmid": "77", "doi": None, "pmcid": None, "title": "Patients use Google", "year": 2026, "journal": "J",
+              "abstract": "300 results were analysed.", "pub_types": ["Journal Article"],
+              "authors": [{"name": "D Trofa", "last": "Trofa", "initials": "D", "affiliation": ""}]}
+    use_papers(monkeypatch, [survey])
+    careless = {"population": "human", "species": "human", "study_type": "other", "n": 300, "dose": None,
+                "dose_unit": None, "route": None, "outcome": None, "quotes": {}}
+    g = graph.build("X", families=["local"], llm=FakeLLM({"local": careless}))
+    assert g["stats"]["human_papers"] == 1 and g["stats"]["human_n"] == 0
+    assert any(v["name"] == "Few people studied" for v in g["votes"])
