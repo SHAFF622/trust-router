@@ -136,10 +136,11 @@ def test_predict_grades_files_under_predict_data_only(tmp_path):
 def test_answer_uses_the_graph_and_carries_tier_and_votes(tmp_path, monkeypatch):
     topics_in(tmp_path, monkeypatch)
     pmid = SAVED["papers"][0]["pmid"]
-    chat_llm = FakeLLM(reply=lambda f, p, s: f"Only animal studies show tendon healing [PMID:{pmid}].")
+    chat_llm = FakeLLM(reply=lambda f, p, s: f'Only animal studies show tendon healing <paper pmid="{pmid}">[PMID:{pmid}]</paper>.')
     ctx, _ = _ctx(llm=FakeLLM(), chat_llm=chat_llm, family="openai")
     r = tools.TOOLS["answer"].run({"question": "Does it heal tendons?", "compound": "BPC-157"}, ctx)
     assert r.output["cited"] == [str(pmid)] and r.output["tier"] == SAVED["tier"]
+    assert r.output["text"] == f"Only animal studies show tendon healing [PMID:{pmid}]."
     assert r.output["votes"] == SAVED["votes"] and r.output["model"] == "fake-openai (openai)"
     assert chat_llm.calls == 1
 

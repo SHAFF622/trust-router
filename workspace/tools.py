@@ -47,6 +47,8 @@ LAPTOP = "needs the laptop app"
 READ_LIMIT = 200          # papers read by a fresh build, graph.build's default
 PREDICT_TIMEOUT = 600     # seconds
 LABELS = chat.LABELS
+# The model sometimes echoes the <paper pmid="..."> wrappers it was shown around a citation.
+PAPER_TAG = re.compile(r"</?paper\b[^>]*>", re.I)
 
 
 @dataclass
@@ -361,7 +363,8 @@ def _answer(args: dict, ctx: Ctx) -> Result:
         return Result(error="No model is available to write the answer.")
     got = chat.answer(graph, ctx.history, args["question"].strip(), ctx.chat_llm,
                       family=ctx.family, fallback=ctx.fallback)
-    out = {"text": got["answer"], "cited": got["cited"], "tier": graph.get("tier"), "trust": graph.get("trust"),
+    text = re.sub(r"[ \t]{2,}", " ", PAPER_TAG.sub("", got["answer"])).strip()
+    out = {"text": text, "cited": got["cited"], "tier": graph.get("tier"), "trust": graph.get("trust"),
            "votes": graph.get("votes") or [], "model": got["model"], "compound": graph.get("compound")}
     tier = f"tier {LABELS.get(out['tier'], out['tier'])} (trust {out['trust']})"
     if not got["cited"]:

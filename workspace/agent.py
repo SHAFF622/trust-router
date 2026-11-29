@@ -70,7 +70,8 @@ Rules:
 NOTE_SYSTEM = """You are a research agent keeping a notebook of your own reasoning while you answer a
 researcher's question with fixed tools. Write one or two short, plain sentences: what this step's
 result means for the question, and what it does not show. Use only the result you are given; never
-add facts, numbers or papers that are not in it. No headings, no lists."""
+add facts, numbers or papers that are not in it. Never make it sound stronger than it is: animal or
+cell results are not results in people, and a middling tier is not support. No headings, no lists."""
 
 SAFETY_WORDS = re.compile(r"\b(?:safe|safety|side[- ]?effects?|adverse|fda|toxic\w*|harms?|risks?|dangers?|dangerous)\b",
                           re.I)
