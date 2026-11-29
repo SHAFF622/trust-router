@@ -170,7 +170,10 @@ def _case_reports(names: list[str], fetch: Fetch) -> list[dict]:
         status, body = fetch(f"{EUTILS}/esummary.fcgi?{urllib.parse.urlencode(params)}")
         if status != 200:
             raise RuntimeError(f"PubMed summary answered {status} for {name!r}")
-        result = json.loads(body).get("result", {})
+        summary = json.loads(body)
+        if "error" in summary or "result" not in summary:  # 200 with an error, as esearch can: never "not found"
+            raise RuntimeError(f"PubMed summary failed for {name!r}: {summary.get('error', 'no result')}")
+        result = summary["result"]
         for pmid in ids:
             item = result.get(pmid)
             if not item:
@@ -190,14 +193,28 @@ def record(compound: str, synonyms: Iterable[str] = (), fetch: Fetch | None = No
     faers = _faers(names, fetch)
     fda = _fda_lists(names, lists.load() if list_rows is None else list_rows)
     cases = _case_reports(names, fetch)
+    return {"faers": faers, "fda_lists": fda, "case_reports": cases, "summary": summarize(faers, fda, cases)}
 
+
+def _count(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
+
+
+def summarize(faers: dict, fda: list[dict], cases: list[dict]) -> dict:
+    """The record in words: what was reported, what FDA flagged, and where nothing was found."""
     reported: list[str] = []
     flagged: list[str] = []
     not_found: list[str] = []
     if faers["total"]:
-        top = [x["reaction"] for x in faers["top_reactions"][:5]]
-        line = f'FAERS: {faers["total"]} adverse event reports name it'
-        reported.append(line + (f'; most often {", ".join(top)}' if top else ""))
+        reactions = faers["top_reactions"]
+        line = "FAERS: " + _count(faers["total"], "adverse event report names it", "adverse event reports name it")
+        top = ", ".join(x["reaction"] for x in reactions[:5])
+        if len(reactions) > 5 and reactions[5]["count"] == reactions[4]["count"]:
+            # The fifth place is shared, so the five shown are not "the" five most often reported.
+            line += f'; most often reported (ties at {reactions[4]["count"]}): {top}'
+        elif top:
+            line += f"; most often {top}"
+        reported.append(line)
     else:
         not_found.append("FAERS adverse event reports")
     for entry in fda:
@@ -209,8 +226,7 @@ def record(compound: str, synonyms: Iterable[str] = (), fetch: Fetch | None = No
     if not fda:
         not_found.append("FDA bulk drug substance lists")
     if cases:
-        reported.append(f"PubMed: {len(cases)} case reports")
+        reported.append("PubMed: " + _count(len(cases), "case report", "case reports"))
     else:
         not_found.append("PubMed case reports")
-    return {"faers": faers, "fda_lists": fda, "case_reports": cases,
-            "summary": {"reported": reported, "flagged": flagged, "not_found": not_found}}
+    return {"reported": reported, "flagged": flagged, "not_found": not_found}

@@ -151,7 +151,7 @@ def test_case_reports_from_pubmed():
     assert paper["year"] == 2026 and paper["journal"] == "Front Oral Health"
     assert paper["title"].startswith("Case Report: Regenerative peptides")
     assert "Case Reports" in paper["pub_types"]
-    assert "PubMed: 1 case reports" in out["summary"]["reported"]
+    assert "PubMed: 1 case report" in out["summary"]["reported"]
 
 
 def test_nothing_found_anywhere_lists_all_three_as_not_found():
@@ -266,3 +266,25 @@ def test_ncbi_calls_share_the_evidence_graphs_rate_limiter(tmp_path, monkeypatch
     report_mod.fetch_cached("https://api.fda.gov/drug/event.json?search=x")
     assert turns == ["eutils.ncbi.nlm.nih.gov"]
     assert not hasattr(report_mod, "_last_ncbi")
+
+
+def _faers(total, counts):
+    return {"total": total, "reports": [],
+            "top_reactions": [{"reaction": f"R{i}", "count": c} for i, c in enumerate(counts, 1)]}
+
+
+def test_a_tie_at_fifth_place_is_said_and_counts_are_pluralised():
+    tied = report_mod.summarize(_faers(24, [3, 3, 3, 3, 2, 2, 2]), [], [{"pmid": "1"}])
+    assert tied["reported"] == ["FAERS: 24 adverse event reports name it; most often reported (ties at 2): "
+                                "R1, R2, R3, R4, R5", "PubMed: 1 case report"]
+    one = report_mod.summarize(_faers(1, [1]), [], [{"pmid": "1"}, {"pmid": "2"}])
+    assert one["reported"] == ["FAERS: 1 adverse event report names it; most often R1", "PubMed: 2 case reports"]
+    untied = report_mod.summarize(_faers(9, [5, 4, 3, 2, 2, 1]), [], [])
+    assert untied["reported"] == ["FAERS: 9 adverse event reports name it; most often R1, R2, R3, R4, R5"]
+
+
+def test_a_pubmed_summary_error_with_http_200_raises_instead_of_looking_like_not_found():
+    fetch = _router(esearch=_text("pubmed_esearch.json"),
+                    esummary=json.dumps({"error": "API rate limit exceeded"}))
+    with pytest.raises(RuntimeError, match="PubMed summary"):
+        record("BPC-157", fetch=fetch, list_rows=[])
