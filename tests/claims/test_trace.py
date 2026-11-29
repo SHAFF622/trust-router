@@ -312,3 +312,35 @@ def test_topic_terms_drop_compound_species_and_verbs():
 def test_biopsies_from_patients_stay_capped():
     paper = {"title": "BPC-157 tendon", "abstract": "Tendon biopsies from 12 patients were taken. BPC-157 improved tendon healing in 12 patients."}
     assert T.system("Tendon biopsies from 12 patients were taken.") == "ex_vivo_tissue"
+
+
+BPC_RAT = json.loads((Path(__file__).resolve().parents[1] / "fixtures" / "claims" / "pmid_14554208.json").read_text())
+BPC_BACKGROUND = "Currently in clinical trials for inflammatory bowel disease (PLD-116, PL 14736, Pliva), it ameliorates internal and external wound healing."
+BPC_RECOVERY = next(s for s in T._sentences(BPC_RAT["abstract"]) if s.startswith("In comparison, pentadecapeptide BPC 157 fully improves recovery"))
+
+
+def test_clinical_trials_background_is_not_human_enrolment(offline, monkeypatch):
+    assert T.classify(BPC_BACKGROUND)[0] != "human_in_vivo"
+    monkeypatch.setattr(T, "search", lambda compound, **kw: [BPC_RAT])
+    llm = FakeLLM({"Gastric pentadecapeptide": {"verdict": "SUPPORTED", "quote": BPC_BACKGROUND, "reason": "x"}})
+    out = T.trace("BPC-157 heals tendons in humans", llm)
+    assert out["verdict"] != "SUPPORTED"
+
+
+@pytest.mark.parametrize("text", ["In a clinical trial of 40 runners, pain fell.", "This was a randomized clinical trial."])
+def test_clinical_trial_with_enrolment_shape_is_human(text):
+    assert T.classify(text)[0] == "human_in_vivo"
+
+
+def test_fibroblasts_in_vivo_histology_is_not_in_vitro():
+    assert T.classify("In rats, superior formation of fibroblasts and collagen.")[0] == "animal_in_vivo"
+
+
+def test_unknown_quote_takes_earlier_sentence_system_not_next(offline, monkeypatch):
+    assert T.quote_system(BPC_RECOVERY, BPC_RAT["abstract"]) == ("animal_in_vivo", {"rat"})
+    abstract = "Controls healed. BPC-157 improved recovery. In cultured cells, growth rose."
+    assert T.quote_system("BPC-157 improved recovery.", abstract)[0] == "unknown"
+    monkeypatch.setattr(T, "search", lambda compound, **kw: [BPC_RAT])
+    llm = FakeLLM({"Gastric pentadecapeptide": {"verdict": "SUPPORTED", "quote": BPC_RECOVERY, "reason": "x"}})
+    out = T.trace("BPC-157 accelerates tendon healing in rats", llm)
+    assert out["verdict"] == "SUPPORTED" and out["quote_system"] == "animal_in_vivo"

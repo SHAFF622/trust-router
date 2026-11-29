@@ -69,14 +69,17 @@ SPECIES_RES = {sp: re.compile(rf"\b(?:{w})\b", re.I) for sp, w in SPECIES_WORDS.
 ANIMAL_RE = re.compile(r"\b(?:animals?|rodents?|xenografts?)\b|\bin vivo\b", re.I)
 EX_VIVO_RE = re.compile(r"\b(?:ex vivo|explants?|explanted|organoids?|biops(?:y|ies))\b", re.I)
 TISSUE_RE = re.compile(r"\btissues?\b", re.I)  # only decisive when nothing says the animal was alive
-IN_VITRO_RE = re.compile(r"\b(?:in vitro|cell lines?|cell culture|cultured|fibroblasts?)\b", re.I)
+IN_VITRO_RE = re.compile(r"\b(?:in vitro|cell lines?|cell culture|cultured)\b", re.I)
 
 _NUM = r"(?:\d[\d,]*|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)"
 _PEOPLE = r"(?:patients?|participants?|subjects?|volunteers?|individuals?|cases|men|women|adults?|children)"
 # Enrolment-style evidence: someone counted people, or the paper says it studied people.
 ENROLLED_RE = re.compile(rf"\b{_NUM}\s+(?:[\w-]+\s+){{0,3}}?{_PEOPLE}\b", re.I)
 HUMAN_STUDY_RE = re.compile(r"\b(?:in humans|human (?:study|studies|subjects?|participants?|volunteers?|patients?|trials?)"
-                            r"|clinical trials?|double-blind|placebo-controlled)\b", re.I)
+                            r"|double-blind|placebo-controlled"
+                            # "clinical trials" alone is background ("in clinical trials for IBD"); only enrolment shapes count
+                            r"|(?:was|is) an? (?:[\w-]+\s+){0,3}?clinical trial"
+                            rf"|in an? (?:[\w-]+\s+){{0,3}}?clinical trial of {_NUM})\b", re.I)
 WEAK_ENROLMENT_RE = re.compile(r"\b(?:randomi[sz]ed|enrolled)\b", re.I)  # animals get randomized into groups too
 
 SYSTEMS = ("human_in_vivo", "animal_in_vivo", "ex_vivo_tissue", "in_vitro", "unknown")
@@ -297,14 +300,18 @@ def _sentences(abstract: str) -> list[str]:
 
 
 def quote_system(quote: str, abstract: str) -> tuple[str, set[str]]:
-    """System and species of the quoted sentence; when it names none, of the sentences next to it."""
+    """System and species of the quoted sentence; when it names none, of the nearest earlier sentence that does."""
     sys_, species = classify(quote)
     if sys_ != "unknown":
         return sys_, species
     sents = _sentences(abstract)
     for i, sent in enumerate(sents):
         if sent == quote:
-            return classify(" ".join(sents[max(i - 1, 0):i + 2]))
+            for earlier in reversed(sents[:i]):  # never the following sentence: it can describe a different system
+                e_sys, e_species = classify(earlier)
+                if e_sys != "unknown":
+                    return e_sys, e_species
+            break
     return sys_, species
 
 
