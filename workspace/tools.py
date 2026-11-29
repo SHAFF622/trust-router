@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from claims.trace import trace
+from claims.trace import quote_system, trace
 from evidence import chat, topics
 from evidence.llm import LOCAL_MODEL, LOCAL_URL, available_families
 from safety import record as safety_record
@@ -231,18 +231,46 @@ def _paper_ref(p: dict | None) -> dict | None:
     return {k: p.get(k) for k in ("pmid", "title", "journal", "year")}
 
 
+PLURAL = {"mouse": "mice", "sheep": "sheep", "zebrafish": "zebrafish"}
+NOT_PEOPLE = {"animal_in_vivo": "animals", "ex_vivo_tissue": "tissue taken from the body (ex vivo)",
+              "in_vitro": "cell culture", "unknown": "an unstated system"}
+
+
+def only_in(out: dict) -> str:
+    """
+    Where a SUPPORTED claim was shown when that is not people: "rats",
+    "cell culture", ... ("" when it was shown in people, or not supported).
+    A claim that names no population is checked against any system, so this
+    is what keeps an animal result from reading as one in people.
+    """
+    if out.get("verdict") != "SUPPORTED" or out.get("quote_system") not in NOT_PEOPLE:
+        return ""
+    species = set()
+    if out.get("quote_system") == "animal_in_vivo":
+        _, species = quote_system(out.get("quote") or "", (out.get("primary") or {}).get("abstract") or "")
+    if species:
+        return "/".join(PLURAL.get(sp, sp + "s") for sp in sorted(species))
+    return NOT_PEOPLE[out["quote_system"]]
+
+
 def _claim(args: dict, ctx: Ctx) -> Result:
     if ctx.family is None:
         return Result(error="No model is available to read papers against the claim.")
     out = trace(args["text"].strip(), ctx.llm, family=ctx.family)
     closest = out.get("closest") or {}
+    where = only_in(out)
     preview = {"claim": out["claim"], "verdict": out["verdict"], "reason": out["reason"], "quote": out["quote"],
                "chain": out["chain"], "population_match": out["population_match"],
                "quote_system": out["quote_system"], "abstract_system": out["abstract_system"],
                "primary": _paper_ref(out["primary"]),
                "closest": {"paper": _paper_ref(closest.get("paper")), "verdict": closest.get("verdict"),
                            "quote": closest.get("quote")} if closest else None}
-    if out["primary"]:
+    if where:
+        pmid = out["primary"].get("pmid")
+        summary = f"SUPPORTED in {where} only, not shown in people: PMID {pmid}"
+        preview["caveat"] = (f"The claim \"{out['claim']}\" is supported in {where} only, not shown in people "
+                             f"(PMID {pmid}).")
+    elif out["primary"]:
         summary = f"SUPPORTED by PMID {out['primary'].get('pmid')}: {out['reason'] or 'quote found'}"
     elif closest.get("reason") == NO_ABSTRACT:
         summary = f"{out['verdict']}: no paper with an abstract could be checked against the claim"

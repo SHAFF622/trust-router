@@ -386,3 +386,118 @@ def test_plan_needs_an_explicit_family(monkeypatch):   # M9
     assert inspect.signature(agent.plan).parameters["family"].default is inspect.Parameter.empty
     with pytest.raises(TypeError):
         agent.plan(Q, _llm())
+
+
+# --- integration rulings -----------------------------------------------------------------
+
+NOPOP = "Does BPC-157 heal tendons?"
+RAT_ABSTRACT = ("We studied transected Achilles tendons in Wistar rats. "
+                "BPC-157 improved tendon healing in rats compared with controls.")
+
+
+def _rat_supported(text, llm, family):
+    return {"claim": text, "primary": {"pmid": "111", "title": "Tendon healing", "abstract": RAT_ABSTRACT},
+            "quote": "BPC-157 improved tendon healing in rats compared with controls.", "chain": ["111"],
+            "verdict": "SUPPORTED", "is_review_only": False, "population_match": None,
+            "quote_system": "animal_in_vivo", "abstract_system": "animal_in_vivo", "closest": None,
+            "reason": "the quote states it"}
+
+
+@pytest.mark.parametrize("claim, kept", [
+    ("BPC-157 heals tendons in rats", "BPC-157 heals tendons"),
+    ("BPC-157 heals tendons in male Wistar rats.", "BPC-157 heals tendons."),
+    ("BPC-157 heals tendons in vitro", "BPC-157 heals tendons"),
+    ("BPC-157 promotes tendon healing in cultured tendon fibroblasts", "BPC-157 promotes tendon healing"),
+    ("BPC-157 heals tendons in animal studies", "BPC-157 heals tendons"),
+    ("Rats heal faster with BPC-157", NOPOP),        # nothing clean is left: the question's own words
+    ("BPC-157 heals tendons", "BPC-157 heals tendons"),
+])
+def test_a_claim_never_adds_a_population_the_question_does_not_name(claim, kept):   # ruling A
+    p = agent.plan(NOPOP, _llm(plan=_plan_with(claim, NOPOP)), "openai")
+    assert p["source"] == "model" and p["tools"][1]["args"]["text"] == kept
+
+
+def test_an_animal_only_result_is_never_read_as_one_in_people(ws, monkeypatch):   # ruling A
+    traced = []
+    monkeypatch.setattr(T, "trace", lambda text, llm, family: (traced.append(text), _rat_supported(text, llm, family))[1])
+    turn = _run(store.new_session(NOPOP), NOPOP, llm=_llm(plan=_plan_with("BPC-157 heals tendons in rats", NOPOP)))
+    assert traced == ["BPC-157 heals tendons"]
+    claim = turn["steps"][2]
+    assert claim["state"] == "done" and claim["summary"] == "SUPPORTED in rats only, not shown in people: PMID 111"
+    first = turn["answer"]["text"].split("\n")[0]
+    assert first == 'The claim "BPC-157 heals tendons" is supported in rats only, not shown in people (PMID 111).'
+    assert turn["answer"]["cited"] == [PMID]   # the model's answer is still there, after the caveat
+
+
+@pytest.mark.parametrize("system, where", [("in_vitro", "cell culture"),
+                                           ("ex_vivo_tissue", "tissue taken from the body (ex vivo)"),
+                                           ("unknown", "an unstated system")])
+def test_cell_and_tissue_support_is_named_too(system, where):   # ruling A
+    out = {**_rat_supported("BPC-157 heals tendons", None, None), "quote_system": system}
+    assert T.only_in(out) == where
+    assert T.only_in({**out, "quote_system": "human_in_vivo"}) == ""
+    assert T.only_in({**out, "verdict": "UNCLEAR"}) == ""
+
+
+def test_the_plan_note_reads_as_a_numbered_list(ws):   # M4
+    turn = _run(store.new_session(Q))
+    note = turn["notebook"][0]["text"]
+    assert note == ("Plan: 1. evidence: Get the tiered papers. 2. claim: Check the tendon claim. "
+                    "3. safety: Check the harms. 4. answer: Answer from the papers.")
+
+
+class FakeClock:
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self):
+        return self.now
+
+
+def test_a_hosted_turn_stops_starting_steps_at_its_deadline(ws, monkeypatch):   # ruling C / I7
+    clock = FakeClock()
+    monkeypatch.setattr(agent, "_clock", clock)
+    slow = T.TOOLS["evidence"].run
+
+    def evidence_that_takes_four_minutes(args, ctx):
+        clock.now += agent.HOSTED_DEADLINE + 1
+        return slow(args, ctx)
+    monkeypatch.setitem(T.TOOLS, "evidence", dataclasses.replace(T.TOOLS["evidence"], run=evidence_that_takes_four_minutes))
+    llm = _llm()
+    turn = _run(store.new_session(Q), llm=llm, hosted=True)
+    assert _states(turn) == {"plan": "done", "evidence": "done", "claim": "skipped", "safety": "skipped",
+                             "answer": "done"}
+    assert turn["steps"][2]["summary"].startswith("out of time on the hosted site (240 s a question)")
+    assert turn["answer"]["cited"] == [PMID] and "out of time on the hosted site" in turn["answer"]["text"]
+    # Past the deadline the notebook is written by code, not by another model call.
+    assert [n["by"] for n in turn["notebook"][1:]] == ["code", "code", "code", "code"]
+
+
+def test_the_laptop_has_no_deadline_unless_given_one(ws, monkeypatch):   # ruling C
+    clock = FakeClock()
+    monkeypatch.setattr(agent, "_clock", clock)
+    real = T.TOOLS["evidence"].run
+
+    def slow(args, ctx):
+        clock.now += 10_000
+        return real(args, ctx)
+    monkeypatch.setitem(T.TOOLS, "evidence", dataclasses.replace(T.TOOLS["evidence"], run=slow))
+    assert set(_states(_run(store.new_session(Q))).values()) == {"done"}
+    turn = _run(store.new_session(Q), deadline=60)
+    assert _states(turn)["claim"] == "skipped" and turn["steps"][2]["summary"].startswith("out of time (60 s")
+
+
+def test_a_follow_up_that_names_no_compound_uses_the_earlier_one(ws):
+    follow = "What adverse events are reported?"
+    p = agent.fallback_plan(follow, "test", earlier=[Q])
+    assert [s["tool"] for s in p["tools"]] == ["evidence", "safety", "answer"]
+    assert p["tools"][1]["args"] == {"compound": "BPC-157"} and p["tools"][-1]["args"]["compound"] == "BPC-157"
+    assert [s["tool"] for s in agent.fallback_plan(follow, "test")["tools"]] == ["answer"]
+    # In a session, the planner is shown the earlier question, and the fallback finds the compound in it.
+    s = store.new_session(Q)
+    _run(s)
+    llm = _llm(plan=None)
+    turn = _run(s, follow, llm=llm)
+    assert f"<earlier>{Q}</earlier>" in [pr for f, sy, pr in llm.asked if sy == agent.PLANNER_SYSTEM][0]
+    assert turn["plan"]["source"] == "fallback" and _states(turn)["safety"] == "done"
+    assert turn["answer"]["cited"] == [PMID]
