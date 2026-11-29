@@ -21,7 +21,7 @@ is the claim specific enough to test, does the stated reasoning actually
 support it, and is it hedged into saying nothing.
 
 Run:  python3 kosmos_adapter.py --runs ~/ai-scientist/kosmos-community/artifacts
-      python3 kosmos_adapter.py --runs <dir> --llm      # adds a Claude reviewer
+      python3 kosmos_adapter.py --runs <dir> --llm      # adds an LLM reviewer (OpenAI or Anthropic key)
 """
 
 from __future__ import annotations
@@ -32,6 +32,8 @@ import os
 import re
 import sys
 from pathlib import Path
+
+import llm
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "kosmos_tiered.json"
@@ -139,9 +141,7 @@ def llm_review(h: dict, client, model: str) -> dict:
         "Reply with exactly WORTH_TESTING or TOO_VAGUE, a dash, and under 15 words."
     )
     try:
-        r = client.messages.create(model=model, max_tokens=120,
-                                   messages=[{"role": "user", "content": prompt}])
-        text = "".join(b.text for b in r.content if b.type == "text").strip()
+        text, _, _ = llm.complete(client, model, prompt, 120)
     except Exception as e:  # noqa: BLE001 - a failed call is no opinion, not a crash
         return {"name": "Reviewer unavailable", "vote": 0, "detail": e.__class__.__name__}
     vague = "TOO_VAGUE" in text.upper()
@@ -152,8 +152,9 @@ def llm_review(h: dict, client, model: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", required=True, help="Kosmos artifacts directory")
-    ap.add_argument("--llm", action="store_true", help="add a Claude reviewer (costs money)")
-    ap.add_argument("--model", default="claude-opus-5-5")
+    ap.add_argument("--llm", action="store_true", help="add an LLM reviewer (costs money)")
+    ap.add_argument("--model", default=llm.model("big"),
+                    help="default: claude-opus-5-5, or gpt-4o with only an OpenAI key")
     args = ap.parse_args()
 
     root = Path(os.path.expanduser(args.runs))
@@ -172,13 +173,8 @@ def main() -> int:
         seen[key] = seen.get(key, 0) + 1
 
     if args.llm:
-        try:
-            from anthropic import Anthropic
-        except ImportError:
-            sys.exit("pip install anthropic, or drop --llm")
-        if not os.environ.get("ANTHROPIC_API_KEY"):
-            sys.exit("Set ANTHROPIC_API_KEY, or drop --llm")
-        client = Anthropic()
+        llm.require_key("or drop --llm")
+        client = llm.make_api()
         print(f"Reviewing {len(hyps)} hypotheses on {args.model}...")
         for h in hyps:
             h["llm_vote"] = llm_review(h, client, args.model)

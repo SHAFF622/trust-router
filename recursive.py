@@ -20,9 +20,10 @@ The claim worth testing is simple: does gating produce better final findings
 than not gating? Run it both ways and compare. `--no-gate` keeps everything,
 so the loop behaves like Kosmos, and the two runs are otherwise identical.
 
-Run:  ANTHROPIC_API_KEY=... python3 recursive.py "your question" --cycles 3
-      ANTHROPIC_API_KEY=... python3 recursive.py "your question" --no-gate
-      ANTHROPIC_API_KEY=... python3 recursive.py "your question" --no-world
+Run:  OPENAI_API_KEY=... python3 recursive.py "your question" --cycles 3
+      OPENAI_API_KEY=... python3 recursive.py "your question" --no-gate
+      OPENAI_API_KEY=... python3 recursive.py "your question" --no-world
+      (ANTHROPIC_API_KEY works too, and wins if both are set.)
 
 The shared record lives in the world model (knowledge.py, Quorum's world model):
 every finding with its tier and checks, linked to what papers report about the
@@ -45,13 +46,13 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import llm
+
 HERE = Path(__file__).resolve().parent
-ORCHESTRATOR = "claude-opus-5-5"      # decides what to work on next
-ANALYST = "claude-sonnet-5-5"          # does the work
-LIBRARIAN = "claude-haiku-5-5"         # a different family, so it errs differently
-CRITIC = "claude-opus-5-5"             # judges, never writes
-PRICES = {"claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.10, 0.50),
-          "claude-opus-5-5": (4, 20)}
+ORCHESTRATOR = llm.model("big")       # decides what to work on next
+ANALYST = llm.model("mid")            # does the work
+LIBRARIAN = llm.model("small")        # a different model, so it errs differently
+CRITIC = llm.model("big")             # judges, never writes
 
 # The same copy of Quorum's code the app uses (paper search and the world model).
 sys.path.insert(0, str(HERE / "vendor"))
@@ -71,8 +72,7 @@ class Client:
     """Shared across threads, so the spend cap holds across parallel tasks."""
 
     def __init__(self, cap: float):
-        from anthropic import Anthropic
-        self.api, self.cap = Anthropic(), cap
+        self.api, self.cap = llm.make_api(), cap
         self.spent, self.calls = 0.0, 0
         self.lock = threading.Lock()
 
@@ -80,13 +80,12 @@ class Client:
         with self.lock:
             if self.spent >= self.cap:
                 raise Budget(f"Spent ${self.spent:.2f} of ${self.cap:.2f}.")
-        r = self.api.messages.create(model=model, max_tokens=max_tokens,
-                                     messages=[{"role": "user", "content": prompt}])
-        pin, pout = PRICES.get(model, (4, 20))
+        text, tin, tout = llm.complete(self.api, model, prompt, max_tokens)
+        pin, pout = llm.price(model)
         with self.lock:
-            self.spent += (r.usage.input_tokens * pin + r.usage.output_tokens * pout) / 1e6
+            self.spent += (tin * pin + tout * pout) / 1e6
             self.calls += 1
-        return "".join(b.text for b in r.content if b.type == "text").strip()
+        return text
 
 
 def lines_of(text: str, limit: int) -> list[str]:
@@ -339,8 +338,9 @@ def main() -> int:
                     help="the old shared record: a plain list, and a fresh paper search per task")
     a = ap.parse_args()
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("Set ANTHROPIC_API_KEY first.")
+    llm.require_key()
+    print(f"Models ({llm.PROVIDER}): {ORCHESTRATOR} plans, {ANALYST} works, "
+          f"{LIBRARIAN} reads papers, {CRITIC} judges")
     print(f"{a.cycles} cycles x {a.width} parallel tasks, cap ${a.budget:.2f}")
     print(f"Papers: {'on, via Quorum' if LIT else 'off'}")
     run(a.question, a.cycles, a.width, a.budget, gate=not a.no_gate, use_world=not a.no_world)

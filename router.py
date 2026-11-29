@@ -31,7 +31,7 @@ means different things in different files. Answers are compared by their TEXT,
 never by their letter. Comparing letters silently produces a wrong result.
 
 Run:  python3 router.py                 # free, uses the shipped results
-      python3 router.py --llm           # adds a Claude referee (costs money)
+      python3 router.py --llm           # adds an LLM referee (costs money; OpenAI or Anthropic key)
       python3 router.py --llm --limit 20
 """
 
@@ -46,6 +46,8 @@ import random
 import re
 import sys
 from pathlib import Path
+
+import llm
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "bixdata"
@@ -196,11 +198,7 @@ def llm_referee(q: dict, client, model: str) -> dict | None:
         "15 words of reason."
     )
     try:
-        resp = client.messages.create(
-            model=model, max_tokens=100,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        text = "".join(b.text for b in resp.content if b.type == "text").strip()
+        text, _, _ = llm.complete(client, model, prompt, 100)
     except Exception as e:  # noqa: BLE001 - one failed call must not stop the run
         return {"name": "Reviewer unavailable", "vote": 0, "detail": e.__class__.__name__}
     doubtful = text.upper().startswith("DOUBTFUL")
@@ -210,8 +208,9 @@ def llm_referee(q: dict, client, model: str) -> dict | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--llm", action="store_true", help="add a Claude referee (spends money)")
-    ap.add_argument("--model", default="claude-opus-5-5")
+    ap.add_argument("--llm", action="store_true", help="add an LLM referee (spends money)")
+    ap.add_argument("--model", default=llm.model("big"),
+                    help="default: claude-opus-5-5, or gpt-4o with only an OpenAI key")
     ap.add_argument("--limit", type=int, default=0, help="only the first N questions")
     ap.add_argument("--with-difficulty", action="store_true",
                     help="add the 'others find this easy' referee. It reads the answer "
@@ -232,13 +231,8 @@ def main() -> int:
         difficulty[qid] = sum(others) / len(others) if others else 0.5
 
     if args.llm:
-        try:
-            from anthropic import Anthropic
-        except ImportError:
-            sys.exit("pip install anthropic, or drop --llm")
-        if not os.environ.get("ANTHROPIC_API_KEY"):
-            sys.exit("Set ANTHROPIC_API_KEY, or drop --llm")
-        client = Anthropic()
+        llm.require_key("or drop --llm")
+        client = llm.make_api()
         todo = qids[: args.limit] if args.limit else qids
         print(f"Asking the reviewer about {len(todo)} questions on {args.model}...")
         for n, qid in enumerate(todo, 1):

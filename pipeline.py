@@ -24,7 +24,7 @@ Cost control, because this spends real money:
   - resumable: finished cases are skipped on a re-run
   - --limit for a cheap trial before committing
 
-Run:  export ANTHROPIC_API_KEY=...
+Run:  export OPENAI_API_KEY=...      # or ANTHROPIC_API_KEY (wins if both set)
       python3 pipeline.py --limit 10 --budget 2      # trial, about $1
       python3 pipeline.py --split dev --budget 25    # the real run
       python3 score.py                               # then score it
@@ -41,20 +41,17 @@ import sys
 import time
 from pathlib import Path
 
+import llm
+
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "bixdata"
 OUT = HERE / "agent_runs.jsonl"
 LOG = HERE / "llm_calls.jsonl"
 
-# Dollars per million tokens. Sonnet handles the answering; Opus judges,
-# because judging is where the harder reasoning sits and it is fewer calls.
-PRICES = {
-    "claude-sonnet-5-5": (2.00, 10.00),
-    "claude-opus-5-5": (4.00, 20.00),
-    "claude-haiku-5-5": (0.10, 0.50),
-}
-ANSWERER = "claude-sonnet-5-5"
-JUDGE = "claude-opus-5-5"
+# The mid model answers; the big one judges, because judging is where the
+# harder reasoning sits and it is fewer calls. (Sonnet/Opus, or gpt-4.1/gpt-4o.)
+ANSWERER = llm.model("mid")
+JUDGE = llm.model("big")
 
 
 class Budget(RuntimeError):
@@ -65,8 +62,7 @@ class Client:
     """A thin wrapper that will not let the run overspend."""
 
     def __init__(self, cap_usd: float):
-        from anthropic import Anthropic
-        self.api = Anthropic()
+        self.api = llm.make_api()
         self.cap = cap_usd
         self.spent = 0.0
         self.calls = 0
@@ -75,21 +71,18 @@ class Client:
         if self.spent >= self.cap:
             raise Budget(f"Spent ${self.spent:.2f} of ${self.cap:.2f}.")
         t0 = time.time()
-        resp = self.api.messages.create(
-            model=model, max_tokens=max_tokens,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        pin, pout = PRICES.get(model, PRICES[JUDGE])
-        cost = (resp.usage.input_tokens * pin + resp.usage.output_tokens * pout) / 1e6
+        text, tin, tout = llm.complete(self.api, model, prompt, max_tokens)
+        pin, pout = llm.price(model)
+        cost = (tin * pin + tout * pout) / 1e6
         self.spent += cost
         self.calls += 1
         with LOG.open("a") as f:
             f.write(json.dumps({
                 "role": role, "model": model,
-                "in": resp.usage.input_tokens, "out": resp.usage.output_tokens,
+                "in": tin, "out": tout,
                 "cost_usd": round(cost, 6), "seconds": round(time.time() - t0, 2),
             }) + "\n")
-        return "".join(b.text for b in resp.content if b.type == "text").strip()
+        return text
 
 
 def options_of(case: dict) -> list[tuple[str, str]]:
@@ -214,8 +207,8 @@ def main() -> int:
     ap.add_argument("--budget", type=float, default=5.0, help="hard dollar cap")
     args = ap.parse_args()
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("Set ANTHROPIC_API_KEY first.")
+    llm.require_key()
+    print(f"Models: {ANSWERER} answers, {JUDGE} judges ({llm.PROVIDER})")
     src = DATA / "agent_input.csv"
     if not src.exists():
         sys.exit("Run: python3 golden.py")

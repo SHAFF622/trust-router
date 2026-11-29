@@ -69,15 +69,19 @@ live app now runs its three agents on Sonnet, Haiku and Opus for that reason.
 
 ## Running it
 
+Every script takes either key. With only `OPENAI_API_KEY` set it uses gpt-4.1 /
+gpt-4.1-mini / gpt-4o; with `ANTHROPIC_API_KEY` set (even alongside the OpenAI
+key) it uses Claude Sonnet / Haiku / Opus. The choice lives in `llm.py`.
+
 ```bash
 # The live app: ask a question, get sorted findings
-ANTHROPIC_API_KEY=sk-ant-... python3 app.py      # http://localhost:8800
+OPENAI_API_KEY=sk-... python3 app.py      # http://localhost:8800
 
 # The free result, no API calls
 python3 router.py
 
 # A live benchmark run, hard-capped
-ANTHROPIC_API_KEY=sk-ant-... python3 pipeline.py --split dev --limit 40 --budget 8
+OPENAI_API_KEY=sk-... python3 pipeline.py --split dev --limit 40 --budget 8
 python3 score.py
 ```
 
